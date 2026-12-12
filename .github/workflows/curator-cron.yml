@@ -11,6 +11,6 @@ jobs:
     steps:
       - name: Ejecutar curador de fuentes aprobadas
         run: |
-          curl -fsS -m 25 "https://boca-me-desprolija.vercel.app/api/curator"
+          curl -fsS -m 45 "https://www.bocamedesprolija.com.ar/api/curator"
           echo ""
-          curl -fsS -m 25 "https://boca-me-desprolija.vercel.app/api/sync-club"
+          curl -fsS -m 25 "https://www.bocamedesprolija.com.ar/api/sync-club"

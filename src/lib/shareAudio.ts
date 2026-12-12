@@ -5,7 +5,7 @@ export async function shareAudioToWhatsApp(params: {
   transcript: string;
   audioUrl?: string;
 }) {
-  const origin = typeof window !== "undefined" ? window.location.origin : "https://boca-me-desprolija.vercel.app";
+  const origin = typeof window !== "undefined" ? window.location.origin : "https://www.bocamedesprolija.com.ar";
   const shareText = `💙💛 ${params.speaker} — "${params.transcript}"\n\nEscuchalo en Boca me desprolija: ${
     params.audioUrl ? `${origin}${params.audioUrl}` : origin
   }`;
