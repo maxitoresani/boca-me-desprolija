@@ -304,6 +304,18 @@ export const AUDIO_QUOTES: AudioQuoteItem[] = [
     approved: true,
   },
   {
+    id: "aq9",
+    speaker: "Diego Armando Maradona",
+    role: "Ídolo Eterno",
+    title: "Archivo Histórico #4 — Palabra de Diego",
+    transcript: "Frase directa e inolvidable de Diego Armando Maradona.",
+    duration: "0:08",
+    audioUrl: "/audio/voces/maradona-voz-4.mp3",
+    youtubeUrl: "https://www.youtube.com/shorts/Jto34B9NAwU",
+    sourceNote: "Voz original • Audio local MP3",
+    approved: true,
+  },
+  {
     id: "aq2",
     speaker: "Carlos Bianchi",
     role: "El Virrey",
