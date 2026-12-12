@@ -69,14 +69,13 @@ function AiAvatar({
 
   if (preset === "chucky-bostero") {
     return (
-      <div
-        className={`${dim} flex items-center justify-center rounded-full bg-[#003b7a] border-2 border-yellow-400 shadow-lg select-none`}
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src="/images/chucky-bostero.jpg"
+        alt="Chucky Bostero"
+        className={`${dim} rounded-full object-cover border-2 border-yellow-400 shadow-lg`}
         title="Chucky Bostero"
-      >
-        <span role="img" aria-label="Chucky Bostero">
-          😈
-        </span>
-      </div>
+      />
     );
   }
 

@@ -69,7 +69,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<ThemeId>("azul-noche");
   const [enabledModules, setEnabledModules] = useState<Record<ModuleKey, boolean>>(defaultModuleMap);
   const [manifestoOpen, setManifestoOpen] = useState(false);
-  const [aiIconPreset, setAiIconPresetState] = useState<AiIconPreset>("mono-bostero");
+  const [aiIconPreset, setAiIconPresetState] = useState<AiIconPreset>("chucky-bostero");
   const [aiCustomImageUrl, setAiCustomImageUrlState] = useState<string>("");
   const [isSubscriber, setIsSubscriber] = useState<boolean>(false);
   const [activeNavModal, setActiveNavModal] = useState<"stats" | "max-idols" | "idols" | null>(null);

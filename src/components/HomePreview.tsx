@@ -109,7 +109,7 @@ export function HomePreview() {
           .map((i) => ({
             id: i.id,
             author: i.author_or_source,
-            handle: i.platform || "Redes",
+            handle: i.platform || "X",
             platform: (["X", "Instagram", "YouTube", "Radio/TV"].includes(i.platform || "")
               ? i.platform
               : "X") as JournalistQuote["platform"],

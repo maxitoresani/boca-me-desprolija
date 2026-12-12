@@ -44,6 +44,59 @@ function extractSocialHandle(url: string, platform: string): string | null {
   }
 }
 
+async function fetchXPostDetails(
+  url: string
+): Promise<{ authorName?: string; text?: string } | null> {
+  try {
+    // 1. Endpoint oficial gratuito oEmbed de X/Twitter
+    const oembedUrl = `https://publish.twitter.com/oembed?url=${encodeURIComponent(
+      url.replace("x.com/", "twitter.com/")
+    )}&omit_script=true`;
+    const res = await fetch(oembedUrl, { signal: AbortSignal.timeout(4500) });
+    if (res.ok) {
+      const data = (await res.json()) as { author_name?: string; html?: string };
+      const pMatch = data.html?.match(/<p[^>]*>([\s\S]*?)<\/p>/i);
+      const cleanText = pMatch
+        ? pMatch[1]
+            .replace(/<a[^>]*>([\s\S]*?)<\/a>/gi, "$1")
+            .replace(/<[^>]+>/g, " ")
+            .replace(/&amp;/g, "&")
+            .replace(/&quot;/g, '"')
+            .replace(/&#39;/g, "'")
+            .replace(/\s+/g, " ")
+            .trim()
+        : undefined;
+      if (data.author_name || cleanText) {
+        return { authorName: data.author_name, text: cleanText };
+      }
+    }
+  } catch {
+    // intentar fallback
+  }
+
+  try {
+    // 2. Fallback público fxtwitter
+    const parsed = new URL(url);
+    const apiUrl = `https://api.fxtwitter.com${parsed.pathname}`;
+    const res = await fetch(apiUrl, { signal: AbortSignal.timeout(4500) });
+    if (res.ok) {
+      const data = (await res.json()) as {
+        tweet?: { text?: string; author?: { name?: string } };
+      };
+      if (data.tweet?.text || data.tweet?.author?.name) {
+        return {
+          authorName: data.tweet.author?.name,
+          text: data.tweet.text,
+        };
+      }
+    }
+  } catch {
+    // ignore
+  }
+
+  return null;
+}
+
 async function fetchPageTitle(url: string): Promise<string> {
   try {
     const res = await fetch(url, {
@@ -254,18 +307,24 @@ export async function POST(req: NextRequest) {
       const platform = detectPlatform(sharedUrl);
       const handle = extractSocialHandle(sharedUrl, platform);
       const extraText = text.replace(sharedUrl, "").trim();
-      const fetchedTitle = !extraText && (platform === "Sitio Oficial" || platform === "YouTube")
-        ? await fetchPageTitle(sharedUrl)
-        : "";
+      const xDetails = platform === "X" ? await fetchXPostDetails(sharedUrl) : null;
+      const fetchedTitle =
+        !extraText && !xDetails?.text && (platform === "Sitio Oficial" || platform === "YouTube")
+          ? await fetchPageTitle(sharedUrl)
+          : "";
 
       const bodyContent =
         extraText ||
+        xDetails?.text ||
         fetchedTitle ||
         (handle ? `Publicación de ${handle} en ${platform}` : `Publicación compartida desde ${platform}`);
       const defaultType = platform === "X" || platform === "Instagram" ? "quote" : "news";
-      const authorLabel =
-        handle ||
-        (platform === "X" || platform === "Instagram" ? `Redes (${platform})` : "Fuente compartida por Maxi");
+      const authorLabel = xDetails?.authorName
+        ? `${xDetails.authorName}${handle ? ` (${handle})` : ""}`
+        : handle ||
+          (platform === "X" || platform === "Instagram"
+            ? `Redes (${platform})`
+            : "Fuente compartida por Maxi");
 
       // Verificar si el influencer/periodista ya está en Fuentes Aprobadas
       let isKnownSource = true;
