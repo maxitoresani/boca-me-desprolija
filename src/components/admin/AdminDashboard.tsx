@@ -547,7 +547,7 @@ export function AdminDashboard() {
                 type="url"
                 value={socialLinks.instagram}
                 onChange={(e) => setSocialLinks({ ...socialLinks, instagram: e.target.value })}
-                placeholder="https://instagram.com/bocamedesprolija"
+                placeholder="https://www.instagram.com/bocadesprolija/"
                 className="w-full rounded-xl border border-[var(--border-subtle)] bg-black/25 px-3 py-1.5 text-xs text-[var(--text-primary)]"
               />
               <input

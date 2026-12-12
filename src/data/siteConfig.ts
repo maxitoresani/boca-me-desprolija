@@ -208,7 +208,7 @@ export const BOCA_CHICANAS: string[] = [
 ];
 
 export const DEFAULT_SOCIAL_LINKS = {
-  instagram: "https://instagram.com/bocamedesprolija",
+  instagram: "https://www.instagram.com/bocadesprolija/",
   x: "https://x.com/BocaDesprolija",
   email: "bocamedesprolija@gmail.com",
 };
