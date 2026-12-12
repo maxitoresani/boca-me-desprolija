@@ -1,50 +1,267 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
+async function sendTelegramMessage(
+  token: string,
+  chatId: string | number,
+  text: string,
+  replyMarkup?: Record<string, unknown>
+) {
+  await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      chat_id: chatId,
+      text,
+      parse_mode: "Markdown",
+      ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
+    }),
+  });
+}
+
+function detectPlatform(url: string): "X" | "Instagram" | "YouTube" | "Sitio Oficial" {
+  const lower = url.toLowerCase();
+  if (lower.includes("x.com") || lower.includes("twitter.com")) return "X";
+  if (lower.includes("instagram.com")) return "Instagram";
+  if (lower.includes("youtube.com") || lower.includes("youtu.be")) return "YouTube";
+  return "Sitio Oficial";
+}
+
+async function fetchPageTitle(url: string): Promise<string> {
+  try {
+    const res = await fetch(url, {
+      headers: { "User-Agent": "BocaMeDesprolijaBot/1.0" },
+      signal: AbortSignal.timeout(4500),
+    });
+    if (!res.ok) return "";
+    const html = await res.text();
+    const match = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+    return match ? match[1].replace(/\s+/g, " ").trim().slice(0, 160) : "";
+  } catch {
+    return "";
+  }
+}
+
 export async function POST(req: NextRequest) {
   const token = process.env.TELEGRAM_BOT_TOKEN;
+  const adminChatId = process.env.TELEGRAM_ADMIN_CHAT_ID;
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+  if (!token || !supabaseUrl || !serviceKey) {
+    return NextResponse.json({ ok: true });
+  }
+
+  const supabaseAdmin = createClient(supabaseUrl, serviceKey);
 
   try {
     const update = (await req.json()) as {
       callback_query?: {
         id: string;
+        from?: { id?: number };
         data?: string;
-        message?: { chat?: { id?: number }; message_id?: number };
+      };
+      message?: {
+        chat?: { id?: number };
+        from?: { id?: number };
+        text?: string;
       };
     };
 
-    const cq = update.callback_query;
-    if (!cq?.data || !supabaseUrl || !serviceKey) {
-      return NextResponse.json({ ok: true });
-    }
+    // 1. Manejo de botones inline (Aprobar / Rechazar / Cambiar tipo / Modo Web)
+    if (update.callback_query?.data) {
+      const cq = update.callback_query;
+      const senderId = String(cq.from?.id || "");
+      if (adminChatId && senderId !== adminChatId) {
+        return NextResponse.json({ ok: true });
+      }
 
-    const [action, itemId] = cq.data.split(":");
-    if (!itemId || (action !== "approve" && action !== "reject")) {
-      return NextResponse.json({ ok: true });
-    }
+      const [action, arg] = cq.data.split(":");
+      let feedback = "Listo.";
 
-    const nextStatus = action === "approve" ? "approved" : "rejected";
-    const supabaseAdmin = createClient(supabaseUrl, serviceKey);
+      if ((action === "approve" || action === "approve_quote" || action === "approve_news") && arg) {
+        const updatePayload: Record<string, string> = { status: "approved" };
+        if (action === "approve_quote") updatePayload.item_type = "quote";
+        if (action === "approve_news") updatePayload.item_type = "news";
 
-    await supabaseAdmin
-      .from("curated_items")
-      .update({ status: nextStatus })
-      .eq("id", itemId);
+        await supabaseAdmin.from("curated_items").update(updatePayload).eq("id", arg);
+        feedback =
+          action === "approve_quote"
+            ? "✅ Publicado en Panel de Citas"
+            : "✅ Publicado en Noticias";
+      } else if (action === "reject" && arg) {
+        await supabaseAdmin.from("curated_items").update({ status: "rejected" }).eq("id", arg);
+        feedback = "❌ Descartado.";
+      } else if (action === "mode" && (arg === "public" || arg === "coming_soon")) {
+        const isComingSoon = arg === "coming_soon";
+        await supabaseAdmin.from("site_settings").upsert({
+          id: 1,
+          modules_config: { comingSoonMode: isComingSoon },
+          updated_at: new Date().toISOString(),
+        });
+        feedback = isComingSoon ? "🔒 Modo Próximamente activado" : "🚀 Web Pública activada";
+      }
 
-    if (token) {
       await fetch(`https://api.telegram.org/bot${token}/answerCallbackQuery`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          callback_query_id: cq.id,
-          text: nextStatus === "approved" ? "¡Publicado en la web!" : "Descartado.",
-        }),
+        body: JSON.stringify({ callback_query_id: cq.id, text: feedback }),
       });
+
+      if (adminChatId) {
+        await sendTelegramMessage(token, adminChatId, feedback);
+      }
+      return NextResponse.json({ ok: true });
     }
 
-    return NextResponse.json({ ok: true, status: nextStatus });
+    // 2. Mensajes de texto enviados por Maxi al bot
+    const msg = update.message;
+    if (!msg?.text || !msg.chat?.id) {
+      return NextResponse.json({ ok: true });
+    }
+
+    const chatId = String(msg.chat.id);
+    if (adminChatId && chatId !== adminChatId) {
+      await sendTelegramMessage(
+        token,
+        chatId,
+        "Hola! Este bot es exclusivo de administración de Boca me desprolija."
+      );
+      return NextResponse.json({ ok: true });
+    }
+
+    const text = msg.text.trim();
+
+    // Comando /start o /ayuda o /menu
+    if (text === "/start" || text === "/ayuda" || text === "/menu") {
+      await sendTelegramMessage(
+        token,
+        chatId,
+        `💙💛 *Centro de Control — Boca me desprolija*\n\n` +
+          `Podés manejar todo desde acá:\n` +
+          `• *Compartime un link de X, Instagram o Noticia* (podés sumar una frase/cita al lado) y te pregunto cómo publicarlo.\n` +
+          `• \`/fuente Nombre | RSS | URL\` — Agrega una fuente aprobada.\n` +
+          `• \`/estado\` — Ver pendientes y fuentes activas.\n`,
+        {
+          inline_keyboard: [
+            [
+              { text: "🚀 Abrir Web Pública", callback_data: "mode:public" },
+              { text: "🔒 Modo Próximamente", callback_data: "mode:coming_soon" },
+            ],
+          ],
+        }
+      );
+      return NextResponse.json({ ok: true });
+    }
+
+    // Comando /estado
+    if (text === "/estado") {
+      const [{ count: pendingCount }, { count: sourcesCount }] = await Promise.all([
+        supabaseAdmin
+          .from("curated_items")
+          .select("*", { count: "exact", head: true })
+          .eq("status", "pending"),
+        supabaseAdmin
+          .from("approved_sources")
+          .select("*", { count: "exact", head: true })
+          .eq("is_active", true),
+      ]);
+
+      await sendTelegramMessage(
+        token,
+        chatId,
+        `📊 *Estado actual en Supabase:*\n• Fuentes activas: *${sourcesCount ?? 0}*\n• Ítems pendientes de aprobar: *${pendingCount ?? 0}*`
+      );
+      return NextResponse.json({ ok: true });
+    }
+
+    // Comando /fuente Nombre | Plataforma | URL
+    if (text.startsWith("/fuente ")) {
+      const parts = text
+        .replace("/fuente ", "")
+        .split("|")
+        .map((p) => p.trim());
+
+      if (parts.length < 3) {
+        await sendTelegramMessage(
+          token,
+          chatId,
+          "Formato: `/fuente Nombre | RSS o YouTube | https://...`"
+        );
+        return NextResponse.json({ ok: true });
+      }
+
+      const [name, platformRaw, urlOrHandle] = parts;
+      const validPlatforms = ["Sitio Oficial", "RSS", "YouTube", "X", "Instagram", "Radio/TV"];
+      const platform = validPlatforms.includes(platformRaw) ? platformRaw : "RSS";
+
+      await supabaseAdmin.from("approved_sources").insert({
+        name,
+        platform,
+        url_or_handle: urlOrHandle,
+        is_active: true,
+      });
+
+      await sendTelegramMessage(
+        token,
+        chatId,
+        `✅ Fuente agregada: *${name}* (${platform})\n${urlOrHandle}`
+      );
+      return NextResponse.json({ ok: true });
+    }
+
+    // Si Maxi comparte un link de X, Instagram, YouTube o Noticia
+    const urlMatch = text.match(/https?:\/\/[^\s]+/i);
+    if (urlMatch) {
+      const sharedUrl = urlMatch[0];
+      const platform = detectPlatform(sharedUrl);
+      const extraText = text.replace(sharedUrl, "").trim();
+      const fetchedTitle = !extraText && (platform === "Sitio Oficial" || platform === "YouTube")
+        ? await fetchPageTitle(sharedUrl)
+        : "";
+
+      const bodyContent =
+        extraText || fetchedTitle || `Publicación compartida desde ${platform}`;
+      const defaultType = platform === "X" || platform === "Instagram" ? "quote" : "news";
+
+      const { data: created } = await supabaseAdmin
+        .from("curated_items")
+        .insert({
+          item_type: defaultType,
+          body: bodyContent,
+          author_or_source: platform === "X" || platform === "Instagram" ? `Redes (${platform})` : "Fuente compartida por Maxi",
+          platform,
+          source_url: sharedUrl,
+          status: "pending",
+        })
+        .select("id")
+        .single();
+
+      if (created?.id) {
+        await sendTelegramMessage(
+          token,
+          chatId,
+          `📥 *Link recibido (${platform}):*\n\n${bodyContent}\n\n🔗 ${sharedUrl}\n\n¿Cómo lo querés publicar?`,
+          {
+            inline_keyboard: [
+              [
+                { text: "💬 Publicar en Citas", callback_data: `approve_quote:${created.id}` },
+                { text: "📰 Publicar en Noticias", callback_data: `approve_news:${created.id}` },
+              ],
+              [{ text: "❌ Descartar", callback_data: `reject:${created.id}` }],
+            ],
+          }
+        );
+      }
+      return NextResponse.json({ ok: true });
+    }
+
+    await sendTelegramMessage(
+      token,
+      chatId,
+      "Mandame un link de X, Instagram o una noticia para subirlo a la web, o escribí `/menu` para ver las opciones."
+    );
+    return NextResponse.json({ ok: true });
   } catch {
     return NextResponse.json({ ok: true });
   }

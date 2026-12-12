@@ -24,7 +24,7 @@ import {
 import { BOCA_CHICANAS, MODULES, ModuleKey } from "@/data/siteConfig";
 import { BOCA_EFEMERIDES, EfemerideItem, getTodayEfemeride } from "@/data/efemerides";
 import { SAFE_MEDIA_REPOSITORY } from "@/data/media";
-import { CURATED_NEWS, JOURNALIST_QUOTES } from "@/data/newsAndQuotes";
+import { CURATED_NEWS, CuratedNewsItem, JOURNALIST_QUOTES, JournalistQuote } from "@/data/newsAndQuotes";
 import { FIXTURE_MATCHES, SQUAD_PLAYERS } from "@/data/clubData";
 import { AUDIO_QUOTES } from "@/data/cultureData";
 import { useAppPreferences } from "./ThemeProvider";
@@ -67,9 +67,64 @@ export function HomePreview() {
   const [playingAudioQuoteId, setPlayingAudioQuoteId] = useState<string | null>(null);
   const [efemerideModalOpen, setEfemerideModalOpen] = useState(false);
   const [todayEfemeride, setTodayEfemeride] = useState<EfemerideItem | null>(null);
+  const [liveNews, setLiveNews] = useState<CuratedNewsItem[]>(CURATED_NEWS);
+  const [liveQuotes, setLiveQuotes] = useState<JournalistQuote[]>(JOURNALIST_QUOTES);
 
   useEffect(() => {
     setTodayEfemeride(getTodayEfemeride(new Date()));
+
+    fetch("/api/site-data")
+      .then((r) => r.json())
+      .then((data: {
+        connected?: boolean;
+        curatedItems?: Array<{
+          id: string;
+          item_type: string;
+          title?: string;
+          body: string;
+          author_or_source: string;
+          platform?: string;
+          source_url: string;
+          image_url?: string;
+          status: string;
+          created_at: string;
+        }>;
+      }) => {
+        if (!data.connected || !data.curatedItems) return;
+        const approved = data.curatedItems.filter((i) => i.status === "approved");
+        const dbNews: CuratedNewsItem[] = approved
+          .filter((i) => i.item_type === "news")
+          .map((i) => ({
+            id: i.id,
+            title: i.title || i.body.slice(0, 72),
+            summary: i.body,
+            source: i.author_or_source,
+            category: "Oficial",
+            publishedAt: "Recién aprobado",
+            url: i.source_url,
+            image: i.image_url || "/images/bombonera-noche.jpg",
+          }));
+        const dbQuotes: JournalistQuote[] = approved
+          .filter((i) => i.item_type === "quote")
+          .map((i) => ({
+            id: i.id,
+            author: i.author_or_source,
+            handle: i.platform || "Redes",
+            platform: (["X", "Instagram", "YouTube", "Radio/TV"].includes(i.platform || "")
+              ? i.platform
+              : "X") as JournalistQuote["platform"],
+            quote: i.body,
+            date: "Recién aprobado",
+            sourceUrl: i.source_url,
+            verifiedSource: true,
+          }));
+
+        if (dbNews.length > 0) setLiveNews([...dbNews, ...CURATED_NEWS]);
+        if (dbQuotes.length > 0) setLiveQuotes([...dbQuotes, ...JOURNALIST_QUOTES]);
+      })
+      .catch(() => {
+        // mantener datos iniciales
+      });
   }, []);
 
   useEffect(() => {
@@ -86,14 +141,14 @@ export function HomePreview() {
   const newsCategories = ["Todas", "Oficial", "Plantel", "Institucional", "Juveniles"];
   const filteredNews =
     newsFilter === "Todas"
-      ? CURATED_NEWS
-      : CURATED_NEWS.filter((n) => n.category === newsFilter);
+      ? liveNews
+      : liveNews.filter((n) => n.category === newsFilter);
 
   const quotePlatforms = ["Todas", "X", "Instagram", "YouTube", "Radio/TV"];
   const filteredQuotes =
     quotePlatform === "Todas"
-      ? JOURNALIST_QUOTES
-      : JOURNALIST_QUOTES.filter((q) => q.platform === quotePlatform);
+      ? liveQuotes
+      : liveQuotes.filter((q) => q.platform === quotePlatform);
 
   const matches = FIXTURE_MATCHES.filter((m) => m.status === matchTab);
   const players =

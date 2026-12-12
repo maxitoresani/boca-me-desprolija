@@ -125,6 +125,20 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         setComingSoonModeState(savedComingSoon === "1");
       }
 
+      fetch("/api/site-data")
+        .then((r) => r.json())
+        .then((data: { connected?: boolean; settings?: { modules_config?: { comingSoonMode?: boolean } } | null }) => {
+          if (
+            data.connected &&
+            typeof data.settings?.modules_config?.comingSoonMode === "boolean"
+          ) {
+            setComingSoonModeState(data.settings.modules_config.comingSoonMode);
+          }
+        })
+        .catch(() => {
+          // ignore
+        });
+
       if (params.get("sponsors") === "1") {
         setShowDemoSponsors(true);
       }
