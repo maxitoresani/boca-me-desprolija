@@ -3,8 +3,22 @@
 import React, { useEffect, useRef, useState } from "react";
 import { ExternalLink, Music, Pause, Play, SkipBack, SkipForward } from "lucide-react";
 import { SONGS_LIST } from "@/data/cultureData";
+import { useAppPreferences } from "../ThemeProvider";
+
+function getSpotifyEmbedUrl(url: string): string | null {
+  try {
+    const parsed = new URL(url);
+    if (!parsed.hostname.includes("spotify.com")) return null;
+    const cleanPath = parsed.pathname.replace(/^\/intl-[a-z]+\//, "/");
+    return `https://open.spotify.com/embed${cleanPath}?utm_source=generator&theme=0`;
+  } catch {
+    return null;
+  }
+}
 
 export function MusicPlayerPanel() {
+  const { spotifyPlaylistUrl } = useAppPreferences();
+  const spotifyEmbed = spotifyPlaylistUrl ? getSpotifyEmbedUrl(spotifyPlaylistUrl) : null;
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [showLyrics, setShowLyrics] = useState(true);
@@ -47,6 +61,20 @@ export function MusicPlayerPanel() {
 
   return (
     <div className="space-y-4">
+      {/* Reproductor oficial de Spotify si hay playlist configurada */}
+      {spotifyEmbed && (
+        <div className="overflow-hidden rounded-2xl border border-yellow-400/35 bg-black shadow-lg">
+          <iframe
+            src={spotifyEmbed}
+            width="100%"
+            height="352"
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+            loading="lazy"
+            title="Spotify Boca me desprolija"
+          />
+        </div>
+      )}
+
       {/* Reproductor Principal */}
       <div className="rounded-2xl border border-yellow-400/35 bg-[#041024]/90 p-4 text-white space-y-3">
         <div className="flex items-center justify-between gap-3">

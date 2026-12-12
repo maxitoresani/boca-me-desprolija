@@ -56,6 +56,8 @@ interface AppPreferencesContextValue {
   isPreviewBypass: boolean;
   showDemoSponsors: boolean;
   setShowDemoSponsors: (show: boolean) => void;
+  spotifyPlaylistUrl: string;
+  setSpotifyPlaylistUrl: (url: string) => void;
 }
 
 const defaultModuleMap = MODULES.reduce((acc, mod) => {
@@ -80,6 +82,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [comingSoonMode, setComingSoonModeState] = useState<boolean>(true);
   const [isPreviewBypass, setIsPreviewBypass] = useState<boolean>(false);
   const [showDemoSponsors, setShowDemoSponsors] = useState<boolean>(false);
+  const [spotifyPlaylistUrl, setSpotifyPlaylistUrlState] = useState<string>("");
 
   useEffect(() => {
     try {
@@ -142,6 +145,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       if (params.get("sponsors") === "1") {
         setShowDemoSponsors(true);
       }
+
+      const savedSpotify = localStorage.getItem("bmd_spotify_playlist");
+      if (savedSpotify) setSpotifyPlaylistUrlState(savedSpotify);
 
       if (params.get("pago") === "ok") {
         setIsSubscriber(true);
@@ -249,6 +255,15 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const setSpotifyPlaylistUrl = (url: string) => {
+    setSpotifyPlaylistUrlState(url);
+    try {
+      localStorage.setItem("bmd_spotify_playlist", url);
+    } catch {
+      // ignore
+    }
+  };
+
   return (
     <AppPreferencesContext.Provider
       value={{
@@ -280,6 +295,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         isPreviewBypass,
         showDemoSponsors,
         setShowDemoSponsors,
+        spotifyPlaylistUrl,
+        setSpotifyPlaylistUrl,
       }}
     >
       {children}

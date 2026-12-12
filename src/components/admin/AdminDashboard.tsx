@@ -104,6 +104,8 @@ export function AdminDashboard() {
     setSocialLinks,
     comingSoonMode,
     setComingSoonMode,
+    spotifyPlaylistUrl,
+    setSpotifyPlaylistUrl,
   } = useAppPreferences();
 
   const [tab, setTab] = useState<AdminTab>("config");
@@ -553,6 +555,20 @@ export function AdminDashboard() {
                 value={socialLinks.x}
                 onChange={(e) => setSocialLinks({ ...socialLinks, x: e.target.value })}
                 placeholder="https://x.com/bocamedesprolija"
+                className="w-full rounded-xl border border-[var(--border-subtle)] bg-black/25 px-3 py-1.5 text-xs text-[var(--text-primary)]"
+              />
+            </div>
+
+            {/* Playlist de Spotify */}
+            <div className="pt-3 border-t border-[var(--border-subtle)] space-y-2">
+              <div className="text-xs font-extrabold text-[var(--accent-gold)] uppercase tracking-wider">
+                Playlist de Spotify (Música La 12)
+              </div>
+              <input
+                type="url"
+                value={spotifyPlaylistUrl}
+                onChange={(e) => setSpotifyPlaylistUrl(e.target.value)}
+                placeholder="https://open.spotify.com/playlist/..."
                 className="w-full rounded-xl border border-[var(--border-subtle)] bg-black/25 px-3 py-1.5 text-xs text-[var(--text-primary)]"
               />
             </div>
