@@ -76,7 +76,7 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ ok: true });
       }
 
-      const [action, arg] = cq.data.split(":");
+      const [action, arg] = (cq.data || "").split(":");
       let feedback = "Listo.";
 
       if ((action === "approve" || action === "approve_quote" || action === "approve_news") && arg) {
