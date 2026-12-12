@@ -554,7 +554,7 @@ export function AdminDashboard() {
                 type="url"
                 value={socialLinks.x}
                 onChange={(e) => setSocialLinks({ ...socialLinks, x: e.target.value })}
-                placeholder="https://x.com/bocamedesprolija"
+                placeholder="https://x.com/BocaDesprolija"
                 className="w-full rounded-xl border border-[var(--border-subtle)] bg-black/25 px-3 py-1.5 text-xs text-[var(--text-primary)]"
               />
               <input
