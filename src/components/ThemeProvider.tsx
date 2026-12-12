@@ -1,9 +1,14 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from "react";
-import { MODULES, ModuleKey, ThemeId } from "@/data/siteConfig";
+import { DEFAULT_SOCIAL_LINKS, MODULES, ModuleKey, ThemeId } from "@/data/siteConfig";
 
 export type AiIconPreset = "mono-bostero" | "chucky-bostero" | "bot-azul-oro" | "custom";
+
+export interface SocialLinksConfig {
+  instagram: string;
+  x: string;
+}
 
 export interface NextMatchConfig {
   confirmed: boolean;
@@ -40,6 +45,8 @@ interface AppPreferencesContextValue {
   setStadiumEffectsEnabled: (enabled: boolean) => void;
   nextMatchConfig: NextMatchConfig;
   setNextMatchConfig: (config: NextMatchConfig) => void;
+  socialLinks: SocialLinksConfig;
+  setSocialLinks: (links: SocialLinksConfig) => void;
 }
 
 const defaultModuleMap = MODULES.reduce((acc, mod) => {
@@ -59,6 +66,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [activeNavModal, setActiveNavModal] = useState<"stats" | "max-idols" | "idols" | null>(null);
   const [stadiumEffectsEnabled, setStadiumEffectsEnabled] = useState<boolean>(true);
   const [nextMatchConfig, setNextMatchConfigState] = useState<NextMatchConfig>(DEFAULT_NEXT_MATCH);
+  const [socialLinks, setSocialLinksState] = useState<SocialLinksConfig>(DEFAULT_SOCIAL_LINKS);
 
   useEffect(() => {
     try {
@@ -83,6 +91,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
       const savedMatch = localStorage.getItem("bmd_next_match");
       if (savedMatch) setNextMatchConfigState(JSON.parse(savedMatch));
+
+      const savedSocial = localStorage.getItem("bmd_social_links");
+      if (savedSocial) setSocialLinksState(JSON.parse(savedSocial));
 
       const params = new URLSearchParams(window.location.search);
       const forceManifesto = params.get("manifiesto") === "1";
@@ -170,6 +181,15 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const setSocialLinks = (links: SocialLinksConfig) => {
+    setSocialLinksState(links);
+    try {
+      localStorage.setItem("bmd_social_links", JSON.stringify(links));
+    } catch {
+      // ignore
+    }
+  };
+
   return (
     <AppPreferencesContext.Provider
       value={{
@@ -191,6 +211,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         setStadiumEffectsEnabled,
         nextMatchConfig,
         setNextMatchConfig,
+        socialLinks,
+        setSocialLinks,
       }}
     >
       {children}

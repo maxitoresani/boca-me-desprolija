@@ -207,6 +207,11 @@ export const BOCA_CHICANAS: string[] = [
   "Un templo que no tiembla: late.",
 ];
 
+export const DEFAULT_SOCIAL_LINKS = {
+  instagram: "https://instagram.com/bocamedesprolija",
+  x: "https://x.com/bocamedesprolija",
+};
+
 export const MANIFESTO_DATA = {
   projectName: "Boca me desprolija",
   tagline: "Información precisa, mística bostera y cero humo.",

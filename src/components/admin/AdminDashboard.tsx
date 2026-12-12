@@ -100,6 +100,8 @@ export function AdminDashboard() {
     setAiCustomImageUrl,
     nextMatchConfig,
     setNextMatchConfig,
+    socialLinks,
+    setSocialLinks,
   } = useAppPreferences();
 
   const [tab, setTab] = useState<AdminTab>("config");
@@ -441,6 +443,27 @@ export function AdminDashboard() {
                     isoDate: e.target.value ? `${e.target.value}:00-03:00` : "",
                   })
                 }
+                className="w-full rounded-xl border border-[var(--border-subtle)] bg-black/25 px-3 py-1.5 text-xs text-[var(--text-primary)]"
+              />
+            </div>
+
+            {/* Redes Sociales del Proyecto */}
+            <div className="pt-3 border-t border-[var(--border-subtle)] space-y-2">
+              <div className="text-xs font-extrabold text-[var(--accent-gold)] uppercase tracking-wider">
+                Redes del Proyecto (Instagram & X)
+              </div>
+              <input
+                type="url"
+                value={socialLinks.instagram}
+                onChange={(e) => setSocialLinks({ ...socialLinks, instagram: e.target.value })}
+                placeholder="https://instagram.com/bocamedesprolija"
+                className="w-full rounded-xl border border-[var(--border-subtle)] bg-black/25 px-3 py-1.5 text-xs text-[var(--text-primary)]"
+              />
+              <input
+                type="url"
+                value={socialLinks.x}
+                onChange={(e) => setSocialLinks({ ...socialLinks, x: e.target.value })}
+                placeholder="https://x.com/bocamedesprolija"
                 className="w-full rounded-xl border border-[var(--border-subtle)] bg-black/25 px-3 py-1.5 text-xs text-[var(--text-primary)]"
               />
             </div>

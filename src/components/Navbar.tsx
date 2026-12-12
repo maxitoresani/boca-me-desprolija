@@ -14,6 +14,7 @@ import {
 import { THEME_OPTIONS } from "@/data/siteConfig";
 import { useAppPreferences } from "./ThemeProvider";
 import { ModuleConfiguratorModal } from "./ModuleConfiguratorModal";
+import { SocialLinksBar } from "./SocialLinksBar";
 
 export function Navbar() {
   const {
@@ -96,6 +97,10 @@ export function Navbar() {
 
           {/* Actions */}
           <div className="flex items-center gap-2">
+            <div className="hidden sm:flex">
+              <SocialLinksBar compact />
+            </div>
+
             {/* Stadium Confetti/Fireworks toggle */}
             <button
               onClick={() => setStadiumEffectsEnabled(!stadiumEffectsEnabled)}
