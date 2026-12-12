@@ -557,6 +557,13 @@ export function AdminDashboard() {
                 placeholder="https://x.com/bocamedesprolija"
                 className="w-full rounded-xl border border-[var(--border-subtle)] bg-black/25 px-3 py-1.5 text-xs text-[var(--text-primary)]"
               />
+              <input
+                type="email"
+                value={socialLinks.email || "bocamedesprolija@gmail.com"}
+                onChange={(e) => setSocialLinks({ ...socialLinks, email: e.target.value })}
+                placeholder="bocamedesprolija@gmail.com"
+                className="w-full rounded-xl border border-[var(--border-subtle)] bg-black/25 px-3 py-1.5 text-xs text-[var(--text-primary)]"
+              />
             </div>
 
             {/* Playlist de Spotify */}

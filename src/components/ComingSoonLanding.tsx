@@ -52,6 +52,12 @@ export function ComingSoonLanding() {
               Seguinos en nuestras redes para enterarte del lanzamiento
             </span>
             <SocialLinksBar />
+            <a
+              href="mailto:bocamedesprolija@gmail.com"
+              className="text-xs font-semibold text-slate-300 hover:text-yellow-300 transition"
+            >
+              bocamedesprolija@gmail.com
+            </a>
           </div>
 
           <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
