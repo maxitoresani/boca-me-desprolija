@@ -24,7 +24,11 @@ export function Navbar() {
     setActiveNavModal,
     stadiumEffectsEnabled,
     setStadiumEffectsEnabled,
+    comingSoonMode,
+    isPreviewBypass,
   } = useAppPreferences();
+
+  const lockedComingSoon = comingSoonMode && !isPreviewBypass;
   const [configOpen, setConfigOpen] = useState(false);
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -69,34 +73,36 @@ export function Navbar() {
             </div>
           </Link>
 
-          {/* Quick links (desktop) — sin duplicar tarjetas de abajo */}
-          <nav className="hidden lg:flex items-center gap-6 text-xs font-bold text-[var(--text-secondary)]">
-            <button
-              onClick={() => setActiveNavModal("stats")}
-              className="hover:text-[var(--accent-gold)] transition cursor-pointer"
-            >
-              Estadísticas
-            </button>
-            <Link
-              href="/historia"
-              onClick={() => setActiveNavModal(null)}
-              className="hover:text-[var(--accent-gold)] transition"
-            >
-              Historia
-            </Link>
-            <button
-              onClick={() => setActiveNavModal("max-idols")}
-              className="hover:text-[var(--accent-gold)] transition cursor-pointer"
-            >
-              Máximos Ídolos
-            </button>
-            <button
-              onClick={() => setActiveNavModal("idols")}
-              className="hover:text-[var(--accent-gold)] transition cursor-pointer"
-            >
-              Ídolos
-            </button>
-          </nav>
+          {/* Quick links (desktop) — ocultos en Modo Próximamente */}
+          {!lockedComingSoon && (
+            <nav className="hidden lg:flex items-center gap-6 text-xs font-bold text-[var(--text-secondary)]">
+              <button
+                onClick={() => setActiveNavModal("stats")}
+                className="hover:text-[var(--accent-gold)] transition cursor-pointer"
+              >
+                Estadísticas
+              </button>
+              <Link
+                href="/historia"
+                onClick={() => setActiveNavModal(null)}
+                className="hover:text-[var(--accent-gold)] transition"
+              >
+                Historia
+              </Link>
+              <button
+                onClick={() => setActiveNavModal("max-idols")}
+                className="hover:text-[var(--accent-gold)] transition cursor-pointer"
+              >
+                Máximos Ídolos
+              </button>
+              <button
+                onClick={() => setActiveNavModal("idols")}
+                className="hover:text-[var(--accent-gold)] transition cursor-pointer"
+              >
+                Ídolos
+              </button>
+            </nav>
+          )}
 
           {/* Actions */}
           <div className="flex items-center gap-2">
@@ -167,15 +173,17 @@ export function Navbar() {
               )}
             </div>
 
-            {/* Module configurator (solo ícono) */}
-            <button
-              onClick={() => setConfigOpen(true)}
-              className="inline-flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-black/15 p-2 text-[var(--text-primary)] hover:border-[var(--accent-gold)] transition cursor-pointer"
-              title="Configurar módulos visibles"
-              aria-label="Módulos"
-            >
-              <SlidersHorizontal className="h-4 w-4 text-[var(--accent-gold)]" />
-            </button>
+            {/* Module configurator (solo visible en modo activo/preview) */}
+            {!lockedComingSoon && (
+              <button
+                onClick={() => setConfigOpen(true)}
+                className="inline-flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-black/15 p-2 text-[var(--text-primary)] hover:border-[var(--accent-gold)] transition cursor-pointer"
+                title="Configurar módulos visibles"
+                aria-label="Módulos"
+              >
+                <SlidersHorizontal className="h-4 w-4 text-[var(--accent-gold)]" />
+              </button>
+            )}
 
             {/* Share (solo ícono) */}
             <button
