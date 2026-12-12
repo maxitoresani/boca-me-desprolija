@@ -7,16 +7,17 @@ async function sendTelegramMessage(
   text: string,
   replyMarkup?: Record<string, unknown>
 ) {
-  await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+  // Usar texto plano para evitar errores 400 de Markdown cuando hay URLs con "_" o caracteres especiales
+  const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       chat_id: chatId,
       text,
-      parse_mode: "Markdown",
       ...(replyMarkup ? { reply_markup: replyMarkup } : {}),
     }),
   });
+  return res.status;
 }
 
 function detectPlatform(url: string): "X" | "Instagram" | "YouTube" | "Sitio Oficial" {
@@ -49,7 +50,14 @@ export async function POST(req: NextRequest) {
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
   if (!token || !supabaseUrl || !serviceKey) {
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({
+      ok: true,
+      missingEnv: {
+        token: !token,
+        supabaseUrl: !supabaseUrl,
+        serviceKey: !serviceKey,
+      },
+    });
   }
 
   const supabaseAdmin = createClient(supabaseUrl, serviceKey);
@@ -169,12 +177,12 @@ export async function POST(req: NextRequest) {
           .eq("is_active", true),
       ]);
 
-      await sendTelegramMessage(
+      const tgStatus = await sendTelegramMessage(
         token,
         chatId,
-        `📊 *Estado actual en Supabase:*\n• Fuentes activas: *${sourcesCount ?? 0}*\n• Ítems pendientes de aprobar: *${pendingCount ?? 0}*`
+        `📊 Estado actual en Supabase:\n• Fuentes activas: ${sourcesCount ?? 0}\n• Ítems pendientes de aprobar: ${pendingCount ?? 0}`
       );
-      return NextResponse.json({ ok: true });
+      return NextResponse.json({ ok: true, action: "estado", tgStatus });
     }
 
     // Comando /fuente Nombre | Plataforma | URL
@@ -248,10 +256,10 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ ok: true });
       }
 
-      await sendTelegramMessage(
+      const tgStatus = await sendTelegramMessage(
         token,
         chatId,
-        `📥 *Link recibido (${platform}):*\n\n${bodyContent}\n\n🔗 ${sharedUrl}\n\n¿Cómo lo querés publicar?`,
+        `📥 Link recibido (${platform}):\n\n${bodyContent}\n\n🔗 ${sharedUrl}\n\n¿Cómo lo querés publicar?`,
         {
           inline_keyboard: [
             [
@@ -262,7 +270,7 @@ export async function POST(req: NextRequest) {
           ],
         }
       );
-      return NextResponse.json({ ok: true });
+      return NextResponse.json({ ok: true, action: "link_received", tgStatus });
     }
 
     await sendTelegramMessage(
