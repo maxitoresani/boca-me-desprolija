@@ -51,10 +51,13 @@ export function Navbar() {
             onClick={() => setActiveNavModal(null)}
             className="flex items-center gap-3 group"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl boca-stripe shadow-md ring-1 ring-yellow-400/50">
-              <span className="text-xs font-black tracking-tighter text-white drop-shadow">
-                BMD
-              </span>
+            <div className="h-10 w-10 overflow-hidden rounded-xl shadow-md ring-1 ring-yellow-400/60 shrink-0">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/logo-bmd.jpg"
+                alt="Logo BMD"
+                className="h-full w-full object-cover"
+              />
             </div>
             <div>
               <div className="text-base sm:text-lg font-extrabold tracking-tight text-[var(--text-primary)] leading-none group-hover:text-[var(--accent-gold)] transition">
