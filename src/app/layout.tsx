@@ -6,6 +6,7 @@ import { NavModals } from "@/components/NavModals";
 import { FloatingAIAssistant } from "@/components/FloatingAIAssistant";
 import { FloatingMusicPlayer } from "@/components/FloatingMusicPlayer";
 import { StadiumEffectsCanvas } from "@/components/StadiumEffectsCanvas";
+import { SponsorsSideRails } from "@/components/SponsorsSideRails";
 
 export const metadata: Metadata = {
   title: "Boca me desprolija — Pasión, Información y Mística Azul y Oro",
@@ -30,6 +31,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col">
         <ThemeProvider>
           <StadiumEffectsCanvas />
+          <SponsorsSideRails />
           {children}
           <ManifestoModal />
           <NavModals />

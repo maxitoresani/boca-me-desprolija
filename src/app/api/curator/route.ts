@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { sendTelegramModerationAlert } from "@/lib/telegram";
 
 interface ExtractedQuote {
   id: string;
@@ -163,14 +164,27 @@ export async function GET() {
           .maybeSingle();
 
         if (!existing) {
-          await supabaseAdmin.from("curated_items").insert({
-            item_type: "news",
-            body: item.content,
-            author_or_source: item.authorOrSpeaker,
-            platform: src.platform,
-            source_url: item.sourceUrl,
-            status: "pending",
-          });
+          const { data: created } = await supabaseAdmin
+            .from("curated_items")
+            .insert({
+              item_type: "news",
+              body: item.content,
+              author_or_source: item.authorOrSpeaker,
+              platform: src.platform,
+              source_url: item.sourceUrl,
+              status: "pending",
+            })
+            .select("id")
+            .single();
+
+          if (created?.id) {
+            await sendTelegramModerationAlert({
+              id: created.id,
+              source: item.authorOrSpeaker,
+              content: item.content,
+              sourceUrl: item.sourceUrl,
+            });
+          }
           inserted++;
         }
       }

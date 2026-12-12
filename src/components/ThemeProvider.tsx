@@ -54,6 +54,8 @@ interface AppPreferencesContextValue {
   comingSoonMode: boolean;
   setComingSoonMode: (enabled: boolean) => void;
   isPreviewBypass: boolean;
+  showDemoSponsors: boolean;
+  setShowDemoSponsors: (show: boolean) => void;
 }
 
 const defaultModuleMap = MODULES.reduce((acc, mod) => {
@@ -77,6 +79,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [aiOpen, setAiOpen] = useState<boolean>(false);
   const [comingSoonMode, setComingSoonModeState] = useState<boolean>(true);
   const [isPreviewBypass, setIsPreviewBypass] = useState<boolean>(false);
+  const [showDemoSponsors, setShowDemoSponsors] = useState<boolean>(false);
 
   useEffect(() => {
     try {
@@ -120,6 +123,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       const savedComingSoon = localStorage.getItem("bmd_coming_soon");
       if (savedComingSoon !== null) {
         setComingSoonModeState(savedComingSoon === "1");
+      }
+
+      if (params.get("sponsors") === "1") {
+        setShowDemoSponsors(true);
       }
 
       if (params.get("pago") === "ok") {
@@ -257,6 +264,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         comingSoonMode,
         setComingSoonMode,
         isPreviewBypass,
+        showDemoSponsors,
+        setShowDemoSponsors,
       }}
     >
       {children}

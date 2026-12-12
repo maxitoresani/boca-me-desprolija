@@ -58,13 +58,13 @@ export function SocialLinksBar({ compact = false }: { compact?: boolean }) {
       <button
         type="button"
         onClick={openAiContactGuide}
-        className={`inline-flex items-center gap-1.5 rounded-xl border border-yellow-400/40 bg-yellow-400/10 text-[var(--accent-gold)] hover:bg-yellow-400 hover:text-[#041024] transition cursor-pointer ${
-          compact ? "p-2" : "px-3 py-1.5 text-xs font-bold"
+        className={`inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-black/15 text-[var(--text-primary)] hover:border-[var(--accent-gold)] hover:text-[var(--accent-gold)] transition cursor-pointer ${
+          compact ? "p-2" : "px-3 py-1.5 text-xs font-semibold"
         }`}
         title="Contacto guiado por IA para escribir a Maxi"
         aria-label="Contacto"
       >
-        <Mail className="h-4 w-4" />
+        <Mail className="h-4 w-4 text-[var(--accent-gold)]" />
         {!compact && <span>Contacto</span>}
       </button>
     </div>
