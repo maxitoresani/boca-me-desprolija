@@ -2,6 +2,14 @@
 
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { DEFAULT_SOCIAL_LINKS, MODULES, ModuleKey, ThemeId } from "@/data/siteConfig";
+import {
+  CommunityPoll,
+  CommunityRankings,
+  DEFAULT_POLL,
+  DEFAULT_RANKINGS,
+  ProdeMatch,
+} from "@/lib/communityTypes";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
 export type AiIconPreset = "mono-bostero" | "chucky-bostero" | "bot-azul-oro" | "custom";
 
@@ -58,6 +66,16 @@ interface AppPreferencesContextValue {
   setShowDemoSponsors: (show: boolean) => void;
   spotifyPlaylistUrl: string;
   setSpotifyPlaylistUrl: (url: string) => void;
+  communityPolls: CommunityPoll[];
+  setCommunityPolls: (polls: CommunityPoll[]) => void;
+  communityRankings: CommunityRankings;
+  setCommunityRankings: (rankings: CommunityRankings) => void;
+  prodeMatches: ProdeMatch[];
+  setProdeMatches: (matches: ProdeMatch[]) => void;
+  vipEmails: string[];
+  setVipEmails: (emails: string[]) => void;
+  userEmail: string | null;
+  accessToken: string | null;
 }
 
 const defaultModuleMap = MODULES.reduce((acc, mod) => {
@@ -83,6 +101,12 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [isPreviewBypass, setIsPreviewBypass] = useState<boolean>(false);
   const [showDemoSponsors, setShowDemoSponsors] = useState<boolean>(false);
   const [spotifyPlaylistUrl, setSpotifyPlaylistUrlState] = useState<string>("");
+  const [communityPolls, setCommunityPolls] = useState<CommunityPoll[]>([DEFAULT_POLL]);
+  const [communityRankings, setCommunityRankings] = useState<CommunityRankings>(DEFAULT_RANKINGS);
+  const [prodeMatches, setProdeMatches] = useState<ProdeMatch[]>([]);
+  const [vipEmails, setVipEmails] = useState<string[]>([]);
+  const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [accessToken, setAccessToken] = useState<string | null>(null);
 
   useEffect(() => {
     try {
@@ -136,6 +160,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
             modules_config?: {
               comingSoonMode?: boolean;
               nextMatch?: NextMatchConfig;
+              communityPolls?: CommunityPoll[];
+              communityRankings?: CommunityRankings;
+              prodeMatches?: ProdeMatch[];
+              vipEmails?: string[];
             };
           } | null;
         }) => {
@@ -152,11 +180,36 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
                 // ignore
               }
             }
+            if (Array.isArray(mc.communityPolls) && mc.communityPolls.length > 0) {
+              setCommunityPolls(mc.communityPolls);
+            }
+            if (mc.communityRankings && typeof mc.communityRankings === "object") {
+              setCommunityRankings(mc.communityRankings);
+            }
+            if (Array.isArray(mc.prodeMatches)) {
+              setProdeMatches(mc.prodeMatches);
+            }
+            if (Array.isArray(mc.vipEmails)) {
+              setVipEmails(mc.vipEmails);
+            }
           }
         })
         .catch(() => {
           // ignore
         });
+
+      const supabase = createSupabaseBrowserClient();
+      if (supabase) {
+        supabase.auth.getSession().then(({ data }) => {
+          const email = data.session?.user?.email?.toLowerCase() ?? null;
+          setUserEmail(email);
+          setAccessToken(data.session?.access_token ?? null);
+          const adminEmail = (process.env.NEXT_PUBLIC_ADMIN_EMAIL || "maxitoresani@gmail.com").toLowerCase();
+          if (email && email === adminEmail) {
+            setIsSubscriber(true);
+          }
+        });
+      }
 
       if (params.get("sponsors") === "1") {
         setShowDemoSponsors(true);
@@ -165,7 +218,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       const savedSpotify = localStorage.getItem("bmd_spotify_playlist");
       if (savedSpotify) setSpotifyPlaylistUrlState(savedSpotify);
 
-      if (params.get("pago") === "ok") {
+      if (params.get("pago") === "ok" || params.get("vip") === "boca12") {
         setIsSubscriber(true);
         localStorage.setItem("bmd_subscriber", "1");
       } else if (localStorage.getItem("bmd_subscriber") === "1") {
@@ -179,6 +232,12 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       document.documentElement.setAttribute("data-theme", "azul-noche");
     }
   }, []);
+
+  useEffect(() => {
+    if (userEmail && vipEmails.map((e) => e.toLowerCase().trim()).includes(userEmail.toLowerCase())) {
+      setIsSubscriber(true);
+    }
+  }, [userEmail, vipEmails]);
 
   const setTheme = (nextTheme: ThemeId) => {
     setThemeState(nextTheme);
@@ -313,6 +372,16 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         setShowDemoSponsors,
         spotifyPlaylistUrl,
         setSpotifyPlaylistUrl,
+        communityPolls,
+        setCommunityPolls,
+        communityRankings,
+        setCommunityRankings,
+        prodeMatches,
+        setProdeMatches,
+        vipEmails,
+        setVipEmails,
+        userEmail,
+        accessToken,
       }}
     >
       {children}

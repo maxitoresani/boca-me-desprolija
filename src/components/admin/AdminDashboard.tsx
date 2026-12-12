@@ -106,6 +106,12 @@ export function AdminDashboard() {
     setComingSoonMode,
     spotifyPlaylistUrl,
     setSpotifyPlaylistUrl,
+    communityPolls,
+    setCommunityPolls,
+    prodeMatches,
+    setProdeMatches,
+    vipEmails,
+    setVipEmails,
   } = useAppPreferences();
 
   const [tab, setTab] = useState<AdminTab>("config");
@@ -129,6 +135,20 @@ export function AdminDashboard() {
   const [curatorStatus, setCuratorStatus] = useState<string | null>(null);
   const [curatorLoading, setCuratorLoading] = useState(false);
   const [matchSaveStatus, setMatchSaveStatus] = useState<string | null>(null);
+
+  // Community: Polls, Prode & VIP emails
+  const [vipEmailsInput, setVipEmailsInput] = useState("");
+  const [vipSaveMsg, setVipSaveMsg] = useState<string | null>(null);
+  const [pollQuestion, setPollQuestion] = useState("");
+  const [pollOptionsInput, setPollOptionsInput] = useState("");
+  const [pollSubsOnly, setPollSubsOnly] = useState(false);
+  const [pollAdminMsg, setPollAdminMsg] = useState<string | null>(null);
+  const [prodeRival, setProdeRival] = useState("");
+  const [prodeComp, setProdeComp] = useState("Liga Profesional");
+  const [prodeDate, setProdeDate] = useState("");
+  const [prodeScoreBoca, setProdeScoreBoca] = useState(2);
+  const [prodeScoreRival, setProdeScoreRival] = useState(0);
+  const [prodeAdminMsg, setProdeAdminMsg] = useState<string | null>(null);
 
   // Auth state (Supabase Google Sign-In when configured)
   const supabaseReady = isSupabaseConfigured();
@@ -909,55 +929,311 @@ export function AdminDashboard() {
 
       {/* TAB 4: USERS & MANUAL OVERRIDE */}
       {tab === "users" && (
-        <div className="rounded-3xl border border-[var(--border-subtle)] boca-glass p-6 space-y-4">
-          <div>
-            <h2 className="text-lg font-extrabold text-[var(--text-primary)]">
-              Usuarios, Suscriptores y Habilitación Manual
-            </h2>
-            <p className="text-xs text-[var(--text-muted)]">
-              Habilitá o quitá acceso total con un clic a quienes donen por fuera o a quienes vos
-              elijas.
-            </p>
+        <div className="space-y-6">
+          <div className="rounded-3xl border border-[var(--border-subtle)] boca-glass p-6 space-y-4">
+            <div>
+              <h2 className="text-lg font-extrabold text-[var(--text-primary)]">
+                Usuarios, Suscriptores y Habilitación Manual
+              </h2>
+              <p className="text-xs text-[var(--text-muted)]">
+                Habilitá o quitá acceso total con un clic a quienes donen por fuera o a quienes vos
+                elijas.
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              {users.map((u) => (
+                <div
+                  key={u.id}
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-black/20 px-4 py-3"
+                >
+                  <div>
+                    <div className="text-sm font-bold text-[var(--text-primary)]">{u.name}</div>
+                    <div className="text-xs text-[var(--text-muted)]">
+                      {u.email} • <span className="text-[var(--accent-gold)]">{u.tier}</span>
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={() =>
+                      setUsers((prev) =>
+                        prev.map((row) =>
+                          row.id === u.id
+                            ? {
+                                ...row,
+                                manualOverride: !row.manualOverride,
+                                tier: !row.manualOverride ? "Habilitado por Maxi" : "Gratuito",
+                              }
+                            : row
+                        )
+                      )
+                    }
+                    className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold cursor-pointer ${
+                      u.manualOverride
+                        ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/35"
+                        : "border border-yellow-400/40 bg-yellow-400/10 text-[var(--accent-gold)]"
+                    }`}
+                  >
+                    <UserCheck className="h-4 w-4" />
+                    {u.manualOverride ? "Acceso Total Activo" : "Habilitar Acceso Total"}
+                  </button>
+                </div>
+              ))}
+            </div>
           </div>
 
-          <div className="space-y-2">
-            {users.map((u) => (
-              <div
-                key={u.id}
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-black/20 px-4 py-3"
-              >
-                <div>
-                  <div className="text-sm font-bold text-[var(--text-primary)]">{u.name}</div>
-                  <div className="text-xs text-[var(--text-muted)]">
-                    {u.email} • <span className="text-[var(--accent-gold)]">{u.tier}</span>
-                  </div>
-                </div>
-
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Accesos VIP / Cercanos */}
+            <div className="rounded-3xl border border-[var(--border-subtle)] boca-glass p-5 space-y-3">
+              <div className="text-sm font-extrabold text-[var(--accent-gold)]">
+                Cercanos Habilitados (Suscriptores VIP)
+              </div>
+              <p className="text-xs text-[var(--text-muted)]">
+                Agregá los emails de Google de tus amigos/familia (separados por coma) o compartiles el link VIP directo:{" "}
+                <code className="text-yellow-300">https://boca-me-desprolija.vercel.app/?preview=1&amp;vip=boca12</code>
+              </p>
+              <textarea
+                rows={2}
+                value={vipEmailsInput || vipEmails.join(", ")}
+                onChange={(e) => setVipEmailsInput(e.target.value)}
+                placeholder="amigo1@gmail.com, amigo2@gmail.com"
+                className="w-full rounded-xl border border-[var(--border-subtle)] bg-black/25 px-3 py-2 text-xs text-[var(--text-primary)]"
+              />
+              <div className="flex items-center justify-between gap-2">
                 <button
-                  onClick={() =>
-                    setUsers((prev) =>
-                      prev.map((row) =>
-                        row.id === u.id
-                          ? {
-                              ...row,
-                              manualOverride: !row.manualOverride,
-                              tier: !row.manualOverride ? "Habilitado por Maxi" : "Gratuito",
-                            }
-                          : row
-                      )
-                    )
-                  }
-                  className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold cursor-pointer ${
-                    u.manualOverride
-                      ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/35"
-                      : "border border-yellow-400/40 bg-yellow-400/10 text-[var(--accent-gold)]"
-                  }`}
+                  type="button"
+                  onClick={async () => {
+                    const list = (vipEmailsInput || vipEmails.join(", "))
+                      .split(",")
+                      .map((s) => s.trim().toLowerCase())
+                      .filter(Boolean);
+                    setVipEmails(list);
+                    if (supabaseReady && accessToken) {
+                      const res = await fetch("/api/admin/manage", {
+                        method: "POST",
+                        headers: {
+                          "Content-Type": "application/json",
+                          Authorization: `Bearer ${accessToken}`,
+                        },
+                        body: JSON.stringify({
+                          action: "save_settings",
+                          payload: { modules_config: { vipEmails: list } },
+                        }),
+                      });
+                      setVipSaveMsg(res.ok ? "✅ Cercanos guardados en Supabase." : "⚠️ Error al guardar.");
+                    }
+                  }}
+                  className="boca-gold-gradient rounded-xl px-3.5 py-2 text-xs font-extrabold text-[#041024] cursor-pointer"
                 >
-                  <UserCheck className="h-4 w-4" />
-                  {u.manualOverride ? "Acceso Total Activo" : "Habilitar Acceso Total"}
+                  Guardar Cercanos VIP
+                </button>
+                {vipSaveMsg && <span className="text-[11px] font-semibold text-emerald-300">{vipSaveMsg}</span>}
+              </div>
+            </div>
+
+            {/* Crear & Cerrar Encuesta Real */}
+            <div className="rounded-3xl border border-[var(--border-subtle)] boca-glass p-5 space-y-3">
+              <div className="text-sm font-extrabold text-[var(--accent-gold)]">
+                Encuestas Reales (Web + Telegram)
+              </div>
+              <input
+                type="text"
+                value={pollQuestion}
+                onChange={(e) => setPollQuestion(e.target.value)}
+                placeholder="Pregunta (ej: ¿Quién tiene que ser el 9 titular?)"
+                className="w-full rounded-xl border border-[var(--border-subtle)] bg-black/25 px-3 py-2 text-xs text-[var(--text-primary)]"
+              />
+              <input
+                type="text"
+                value={pollOptionsInput}
+                onChange={(e) => setPollOptionsInput(e.target.value)}
+                placeholder="Opciones separadas por coma (ej: Merentiel, Cavani, Giménez)"
+                className="w-full rounded-xl border border-[var(--border-subtle)] bg-black/25 px-3 py-2 text-xs text-[var(--text-primary)]"
+              />
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label className="inline-flex items-center gap-1.5 text-xs text-[var(--text-secondary)] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={pollSubsOnly}
+                    onChange={(e) => setPollSubsOnly(e.target.checked)}
+                  />
+                  Solo suscriptores
+                </label>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      if (!pollQuestion.trim() || !pollOptionsInput.trim() || !accessToken) return;
+                      const res = await fetch("/api/admin/manage", {
+                        method: "POST",
+                        headers: {
+                          "Content-Type": "application/json",
+                          Authorization: `Bearer ${accessToken}`,
+                        },
+                        body: JSON.stringify({
+                          action: "create_poll",
+                          payload: {
+                            question: pollQuestion,
+                            options: pollOptionsInput.split(","),
+                            subscribersOnly: pollSubsOnly,
+                          },
+                        }),
+                      });
+                      const json = (await res.json()) as { ok?: boolean; polls?: typeof communityPolls };
+                      if (json.ok && json.polls) {
+                        setCommunityPolls(json.polls);
+                        setPollQuestion("");
+                        setPollOptionsInput("");
+                        setPollAdminMsg("✅ Encuesta publicada en la web.");
+                      }
+                    }}
+                    className="boca-gold-gradient rounded-xl px-3 py-1.5 text-xs font-extrabold text-[#041024] cursor-pointer"
+                  >
+                    Publicar Encuesta
+                  </button>
+                  {communityPolls[0] && !communityPolls[0].closed && (
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        if (!accessToken) return;
+                        const res = await fetch("/api/admin/manage", {
+                          method: "POST",
+                          headers: {
+                            "Content-Type": "application/json",
+                            Authorization: `Bearer ${accessToken}`,
+                          },
+                          body: JSON.stringify({
+                            action: "close_poll",
+                            payload: { pollId: communityPolls[0].id },
+                          }),
+                        });
+                        const json = (await res.json()) as { ok?: boolean; polls?: typeof communityPolls };
+                        if (json.ok && json.polls) {
+                          setCommunityPolls(json.polls);
+                          setPollAdminMsg("✅ Encuesta cerrada y resumen enviado a tu Telegram.");
+                        }
+                      }}
+                      className="rounded-xl border border-yellow-400/40 px-3 py-1.5 text-xs font-bold text-[var(--accent-gold)] cursor-pointer"
+                    >
+                      Cerrar Actual
+                    </button>
+                  )}
+                </div>
+              </div>
+              {pollAdminMsg && <p className="text-[11px] font-semibold text-emerald-300">{pollAdminMsg}</p>}
+            </div>
+          </div>
+
+          {/* Prode Xeneize Admin */}
+          <div className="rounded-3xl border border-[var(--border-subtle)] boca-glass p-5 space-y-4">
+            <div className="text-sm font-extrabold text-[var(--accent-gold)]">
+              Prode Xeneize — Abrir Partido y Cargar Resultado Final
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
+              <input
+                type="text"
+                value={prodeRival}
+                onChange={(e) => setProdeRival(e.target.value)}
+                placeholder="Rival (ej: Racing)"
+                className="rounded-xl border border-[var(--border-subtle)] bg-black/25 px-3 py-2 text-xs text-[var(--text-primary)]"
+              />
+              <input
+                type="text"
+                value={prodeComp}
+                onChange={(e) => setProdeComp(e.target.value)}
+                placeholder="Torneo"
+                className="rounded-xl border border-[var(--border-subtle)] bg-black/25 px-3 py-2 text-xs text-[var(--text-primary)]"
+              />
+              <input
+                type="datetime-local"
+                value={prodeDate}
+                onChange={(e) => setProdeDate(e.target.value)}
+                className="rounded-xl border border-[var(--border-subtle)] bg-black/25 px-3 py-2 text-xs text-[var(--text-primary)]"
+              />
+              <button
+                type="button"
+                onClick={async () => {
+                  if (!prodeRival.trim() || !accessToken) return;
+                  const res = await fetch("/api/admin/manage", {
+                    method: "POST",
+                    headers: {
+                      "Content-Type": "application/json",
+                      Authorization: `Bearer ${accessToken}`,
+                    },
+                    body: JSON.stringify({
+                      action: "create_prode_match",
+                      payload: {
+                        rival: prodeRival,
+                        competition: prodeComp,
+                        isoDate: prodeDate ? `${prodeDate}:00-03:00` : "",
+                      },
+                    }),
+                  });
+                  const json = (await res.json()) as { ok?: boolean; prodeMatches?: typeof prodeMatches };
+                  if (json.ok && json.prodeMatches) {
+                    setProdeMatches(json.prodeMatches);
+                    setProdeRival("");
+                    setProdeAdminMsg("✅ Partido abierto en el Prode Xeneize.");
+                  }
+                }}
+                className="boca-gold-gradient rounded-xl px-3 py-2 text-xs font-extrabold text-[#041024] cursor-pointer"
+              >
+                Abrir Partido Prode
+              </button>
+            </div>
+
+            {prodeMatches[0] && prodeMatches[0].status === "open" && (
+              <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-[var(--border-subtle)] bg-black/20 p-3 text-xs">
+                <span className="font-bold text-[var(--text-primary)]">
+                  Cerrar y puntuar: Boca vs. {prodeMatches[0].rival} ({prodeMatches[0].predictions.length} jugadas)
+                </span>
+                <input
+                  type="number"
+                  min={0}
+                  value={prodeScoreBoca}
+                  onChange={(e) => setProdeScoreBoca(Number(e.target.value))}
+                  className="w-12 rounded-lg border border-[var(--border-subtle)] bg-black/30 px-2 py-1 text-center font-bold"
+                />
+                <span>-</span>
+                <input
+                  type="number"
+                  min={0}
+                  value={prodeScoreRival}
+                  onChange={(e) => setProdeScoreRival(Number(e.target.value))}
+                  className="w-12 rounded-lg border border-[var(--border-subtle)] bg-black/30 px-2 py-1 text-center font-bold"
+                />
+                <button
+                  type="button"
+                  onClick={async () => {
+                    if (!accessToken) return;
+                    const res = await fetch("/api/admin/manage", {
+                      method: "POST",
+                      headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${accessToken}`,
+                      },
+                      body: JSON.stringify({
+                        action: "score_prode_match",
+                        payload: {
+                          matchId: prodeMatches[0].id,
+                          realBocaGoals: prodeScoreBoca,
+                          realRivalGoals: prodeScoreRival,
+                        },
+                      }),
+                    });
+                    const json = (await res.json()) as { ok?: boolean; prodeMatches?: typeof prodeMatches };
+                    if (json.ok && json.prodeMatches) {
+                      setProdeMatches(json.prodeMatches);
+                      setProdeAdminMsg("✅ Puntos del Prode calculados y tabla actualizada.");
+                    }
+                  }}
+                  className="rounded-xl bg-emerald-500/20 border border-emerald-500/35 px-3 py-1 font-bold text-emerald-300 cursor-pointer"
+                >
+                  Calcular Puntos
                 </button>
               </div>
-            ))}
+            )}
+            {prodeAdminMsg && <p className="text-[11px] font-semibold text-emerald-300">{prodeAdminMsg}</p>}
           </div>
         </div>
       )}

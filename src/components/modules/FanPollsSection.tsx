@@ -1,249 +1,457 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { BarChart3, Check, Flame, Trophy } from "lucide-react";
+import { BarChart3, Check, Flame, Lock, Medal, Trophy } from "lucide-react";
+import { useAppPreferences } from "../ThemeProvider";
 
-interface PollOption {
-  id: string;
-  label: string;
-  votes: number;
+function getOrCreateVoterId(userEmail: string | null): string {
+  if (userEmail) return userEmail.toLowerCase();
+  try {
+    const existing = localStorage.getItem("bmd_voter_id");
+    if (existing) return existing;
+    const generated = `anon-${Math.random().toString(36).slice(2, 10)}-${Date.now().toString(36)}`;
+    localStorage.setItem("bmd_voter_id", generated);
+    return generated;
+  } catch {
+    return `anon-${Date.now()}`;
+  }
 }
 
-const INITIAL_POLL_OPTIONS: PollOption[] = [
-  { id: "opt1", label: "Madrid 2000 (2-1 al Real Madrid)", votes: 428 },
-  { id: "opt2", label: "Yokohama 2003 (Penales vs. Milan)", votes: 315 },
-  { id: "opt3", label: "Palmeiras 2000 / 2001 (La Bombonera y Morumbí)", votes: 249 },
-  { id: "opt4", label: "Copa Libertadores 2007 (Recital de Román)", votes: 291 },
-];
-
-const INITIAL_IDOL_RANKING: PollOption[] = [
-  { id: "r1", label: "Juan Román Riquelme", votes: 612 },
-  { id: "r2", label: "Martín Palermo", votes: 540 },
-  { id: "r3", label: "Diego Armando Maradona", votes: 498 },
-  { id: "r4", label: "Guillermo Barros Schelotto", votes: 310 },
-];
-
-const INITIAL_DT_RANKING: PollOption[] = [
-  { id: "d1", label: "Carlos Bianchi", votes: 890 },
-  { id: "d2", label: "Juan Carlos 'Toto' Lorenzo", votes: 345 },
-  { id: "d3", label: "Alfio 'Coco' Basile", votes: 210 },
-  { id: "d4", label: "Guillermo Barros Schelotto", votes: 140 },
-];
-
 export function FanPollsSection() {
-  const [pollOptions, setPollOptions] = useState<PollOption[]>(INITIAL_POLL_OPTIONS);
-  const [votedPoll, setVotedPoll] = useState<string | null>(null);
+  const {
+    communityPolls,
+    setCommunityPolls,
+    communityRankings,
+    setCommunityRankings,
+    prodeMatches,
+    setProdeMatches,
+    isSubscriber,
+    userEmail,
+    accessToken,
+  } = useAppPreferences();
 
+  const [voterId, setVoterId] = useState<string>("");
+  const [pollError, setPollError] = useState<string | null>(null);
   const [rankingTab, setRankingTab] = useState<"idols" | "dts">("idols");
-  const [idolRanking, setIdolRanking] = useState<PollOption[]>(INITIAL_IDOL_RANKING);
-  const [dtRanking, setDtRanking] = useState<PollOption[]>(INITIAL_DT_RANKING);
-  const [votedIdol, setVotedIdol] = useState<string | null>(null);
-  const [votedDt, setVotedDt] = useState<string | null>(null);
+
+  // Prode state
+  const [prodeName, setProdeName] = useState("");
+  const [bocaGoals, setBocaGoals] = useState<number>(2);
+  const [rivalGoals, setRivalGoals] = useState<number>(0);
+  const [prodeMsg, setProdeMsg] = useState<string | null>(null);
+  const [prodeSaving, setProdeSaving] = useState(false);
 
   useEffect(() => {
-    try {
-      const p = localStorage.getItem("bmd_poll_vote");
-      if (p) setVotedPoll(p);
-      const i = localStorage.getItem("bmd_idol_vote");
-      if (i) setVotedIdol(i);
-      const d = localStorage.getItem("bmd_dt_vote");
-      if (d) setVotedDt(d);
-    } catch {
-      // ignore
+    setVoterId(getOrCreateVoterId(userEmail));
+    if (userEmail) {
+      setProdeName((prev) => prev || userEmail.split("@")[0]);
     }
-  }, []);
+  }, [userEmail]);
 
+  const activePoll = communityPolls[0];
+  const pollOptions = activePoll?.options ?? [];
   const totalPollVotes = pollOptions.reduce((sum, o) => sum + o.votes, 0);
+  const hasVotedPoll = Boolean(voterId && activePoll?.voterIds?.includes(voterId));
 
-  const handleVotePoll = (id: string) => {
-    if (votedPoll) return;
-    setPollOptions((prev) =>
-      prev.map((o) => (o.id === id ? { ...o, votes: o.votes + 1 } : o))
-    );
-    setVotedPoll(id);
+  const handleVotePoll = async (optionId: string) => {
+    if (!activePoll || hasVotedPoll || activePoll.closed) return;
+    setPollError(null);
+    const currentVoter = voterId || getOrCreateVoterId(userEmail);
+
     try {
-      localStorage.setItem("bmd_poll_vote", id);
+      const res = await fetch("/api/community", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+        },
+        body: JSON.stringify({
+          action: "vote_poll",
+          pollId: activePoll.id,
+          optionId,
+          voterId: currentVoter,
+          hasLocalVip: isSubscriber,
+        }),
+      });
+      const json = (await res.json()) as {
+        ok?: boolean;
+        polls?: typeof communityPolls;
+        error?: string;
+      };
+      if (res.ok && json.polls) {
+        setCommunityPolls(json.polls);
+      } else {
+        setPollError(json.error || "No se pudo registrar el voto.");
+      }
+    } catch {
+      setPollError("Error de conexión al votar.");
+    }
+  };
+
+  const isIdols = rankingTab === "idols";
+  const activeRanking = isIdols ? communityRankings.idols : communityRankings.dts;
+  const hasVotedRanking = Boolean(
+    voterId &&
+      (isIdols ? communityRankings.idolVoterIds : communityRankings.dtVoterIds).includes(voterId)
+  );
+  const sortedRanking = [...activeRanking].sort((a, b) => b.votes - a.votes);
+  const maxRankVotes = Math.max(...sortedRanking.map((r) => r.votes), 1);
+
+  const handleVoteRanking = async (optionId: string) => {
+    if (hasVotedRanking) return;
+    const currentVoter = voterId || getOrCreateVoterId(userEmail);
+
+    try {
+      const res = await fetch("/api/community", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "vote_ranking",
+          kind: rankingTab,
+          optionId,
+          voterId: currentVoter,
+        }),
+      });
+      const json = (await res.json()) as {
+        ok?: boolean;
+        rankings?: typeof communityRankings;
+      };
+      if (res.ok && json.rankings) {
+        setCommunityRankings(json.rankings);
+      }
     } catch {
       // ignore
     }
   };
 
-  const activeRanking = rankingTab === "idols" ? idolRanking : dtRanking;
-  const activeVote = rankingTab === "idols" ? votedIdol : votedDt;
-  const sortedRanking = [...activeRanking].sort((a, b) => b.votes - a.votes);
-  const maxRankVotes = Math.max(...sortedRanking.map((r) => r.votes), 1);
+  const openMatch = prodeMatches.find((m) => m.status === "open") || prodeMatches[0];
+  const leaderboardMap = new Map<string, { name: string; points: number }>();
+  for (const m of prodeMatches) {
+    for (const p of m.predictions) {
+      const prev = leaderboardMap.get(p.userId) || { name: p.displayName, points: 0 };
+      leaderboardMap.set(p.userId, {
+        name: p.displayName || prev.name,
+        points: prev.points + (p.points ?? 0),
+      });
+    }
+  }
+  const leaderboard = Array.from(leaderboardMap.entries())
+    .map(([id, v]) => ({ id, ...v }))
+    .sort((a, b) => b.points - a.points)
+    .slice(0, 6);
 
-  const handleVoteRanking = (id: string) => {
-    if (rankingTab === "idols") {
-      if (votedIdol) return;
-      setIdolRanking((prev) =>
-        prev.map((r) => (r.id === id ? { ...r, votes: r.votes + 1 } : r))
-      );
-      setVotedIdol(id);
-      try {
-        localStorage.setItem("bmd_idol_vote", id);
-      } catch {
-        // ignore
+  const handleSubmitProde = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!openMatch || prodeSaving) return;
+    setProdeSaving(true);
+    setProdeMsg(null);
+    const currentVoter = voterId || getOrCreateVoterId(userEmail);
+
+    try {
+      const res = await fetch("/api/community", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+        },
+        body: JSON.stringify({
+          action: "submit_prode",
+          matchId: openMatch.id,
+          voterId: currentVoter,
+          displayName: prodeName.trim() || "Hincha Xeneize",
+          bocaGoals,
+          rivalGoals,
+          hasLocalVip: isSubscriber,
+        }),
+      });
+      const json = (await res.json()) as {
+        ok?: boolean;
+        prodeMatches?: typeof prodeMatches;
+        error?: string;
+      };
+      if (res.ok && json.prodeMatches) {
+        setProdeMatches(json.prodeMatches);
+        setProdeMsg(`✅ Pronóstico guardado: Boca ${bocaGoals} - ${rivalGoals} ${openMatch.rival}`);
+      } else {
+        setProdeMsg(json.error || "No se pudo guardar el pronóstico.");
       }
-    } else {
-      if (votedDt) return;
-      setDtRanking((prev) =>
-        prev.map((r) => (r.id === id ? { ...r, votes: r.votes + 1 } : r))
-      );
-      setVotedDt(id);
-      try {
-        localStorage.setItem("bmd_dt_vote", id);
-      } catch {
-        // ignore
-      }
+    } catch {
+      setProdeMsg("Error de conexión al guardar tu pronóstico.");
+    } finally {
+      setProdeSaving(false);
     }
   };
 
   return (
-    <section className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-      {/* Encuesta del Hincha */}
-      <div className="lg:col-span-6 rounded-3xl border border-[var(--border-subtle)] boca-glass p-5 sm:p-6 space-y-4 shadow-xl">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-yellow-400/15 text-[var(--accent-gold)]">
-              <BarChart3 className="h-5 w-5" />
-            </div>
-            <div>
-              <h2 className="text-base sm:text-lg font-extrabold text-[var(--text-primary)]">
-                Encuesta Bostera
-              </h2>
-              <p className="text-[11px] text-[var(--text-muted)]">
-                ¿Cuál fue la noche más inolvidable de nuestra historia?
-              </p>
-            </div>
-          </div>
-          <span className="text-[11px] font-bold text-[var(--accent-gold)]">
-            {totalPollVotes.toLocaleString("es-AR")} votos
-          </span>
-        </div>
-
-        <div className="space-y-2.5">
-          {pollOptions.map((opt) => {
-            const pct = Math.round((opt.votes / Math.max(totalPollVotes, 1)) * 100);
-            const selected = votedPoll === opt.id;
-            return (
-              <button
-                key={opt.id}
-                onClick={() => handleVotePoll(opt.id)}
-                disabled={Boolean(votedPoll)}
-                className={`relative w-full overflow-hidden rounded-2xl border p-3 text-left transition cursor-pointer disabled:cursor-default ${
-                  selected
-                    ? "border-yellow-400 bg-yellow-400/10"
-                    : "border-[var(--border-subtle)] bg-black/20 hover:border-yellow-400/50"
-                }`}
-              >
-                <div
-                  className="absolute inset-y-0 left-0 bg-yellow-400/15 transition-all duration-500"
-                  style={{ width: votedPoll ? `${pct}%` : "0%" }}
-                />
-                <div className="relative z-10 flex items-center justify-between gap-2 text-xs">
-                  <span className="font-bold text-[var(--text-primary)] flex items-center gap-1.5">
-                    {selected && <Check className="h-3.5 w-3.5 text-[var(--accent-gold)]" />}
-                    {opt.label}
-                  </span>
-                  {votedPoll && (
-                    <span className="font-mono font-extrabold text-[var(--accent-gold)]">
-                      {pct}%
+    <section className="space-y-5">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        {/* Encuesta Real del Hincha */}
+        <div className="lg:col-span-6 rounded-3xl border border-[var(--border-subtle)] boca-glass p-5 sm:p-6 space-y-4 shadow-xl">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-yellow-400/15 text-[var(--accent-gold)]">
+                <BarChart3 className="h-5 w-5" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h2 className="text-base sm:text-lg font-extrabold text-[var(--text-primary)]">
+                    Encuesta Bostera
+                  </h2>
+                  {activePoll?.subscribersOnly && (
+                    <span className="rounded-full bg-yellow-400/20 px-2 py-0.5 text-[10px] font-bold text-[var(--accent-gold)]">
+                      Solo Socios
+                    </span>
+                  )}
+                  {activePoll?.closed && (
+                    <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold text-[var(--text-muted)]">
+                      Cerrada
                     </span>
                   )}
                 </div>
+                <p className="text-[11px] text-[var(--text-muted)]">{activePoll?.question}</p>
+              </div>
+            </div>
+            <span className="text-[11px] font-bold text-[var(--accent-gold)] shrink-0">
+              {totalPollVotes.toLocaleString("es-AR")} votos
+            </span>
+          </div>
+
+          <div className="space-y-2.5">
+            {pollOptions.map((opt) => {
+              const pct = totalPollVotes > 0 ? Math.round((opt.votes / totalPollVotes) * 100) : 0;
+              const showBar = hasVotedPoll || activePoll?.closed;
+              return (
+                <button
+                  key={opt.id}
+                  onClick={() => handleVotePoll(opt.id)}
+                  disabled={hasVotedPoll || Boolean(activePoll?.closed)}
+                  className="relative w-full overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-black/20 p-3 text-left transition hover:border-yellow-400/50 cursor-pointer disabled:cursor-default"
+                >
+                  <div
+                    className="absolute inset-y-0 left-0 bg-yellow-400/15 transition-all duration-500"
+                    style={{ width: showBar ? `${pct}%` : "0%" }}
+                  />
+                  <div className="relative z-10 flex items-center justify-between gap-2 text-xs">
+                    <span className="font-bold text-[var(--text-primary)] flex items-center gap-1.5">
+                      {hasVotedPoll && <Check className="h-3.5 w-3.5 text-[var(--accent-gold)]" />}
+                      {opt.label}
+                    </span>
+                    {showBar && (
+                      <span className="font-mono font-extrabold text-[var(--accent-gold)]">
+                        {pct}% ({opt.votes})
+                      </span>
+                    )}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+          {pollError && <p className="text-[11px] font-semibold text-amber-300">{pollError}</p>}
+        </div>
+
+        {/* Rankings de Ídolos & DTs */}
+        <div className="lg:col-span-6 rounded-3xl border border-[var(--border-subtle)] boca-glass p-5 sm:p-6 space-y-4 shadow-xl">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-yellow-400/15 text-[var(--accent-gold)]">
+                <Trophy className="h-5 w-5" />
+              </div>
+              <div>
+                <h2 className="text-base sm:text-lg font-extrabold text-[var(--text-primary)]">
+                  Ranking de la Gente
+                </h2>
+                <p className="text-[11px] text-[var(--text-muted)]">
+                  Voto real en vivo: armá el podio histórico.
+                </p>
+              </div>
+            </div>
+
+            <div className="inline-flex rounded-xl border border-[var(--border-subtle)] bg-black/20 p-0.5 self-start">
+              <button
+                onClick={() => setRankingTab("idols")}
+                className={`rounded-lg px-3 py-1 text-xs font-bold cursor-pointer ${
+                  rankingTab === "idols"
+                    ? "bg-yellow-400 text-[#041024]"
+                    : "text-[var(--text-muted)]"
+                }`}
+              >
+                Ídolos
               </button>
-            );
-          })}
+              <button
+                onClick={() => setRankingTab("dts")}
+                className={`rounded-lg px-3 py-1 text-xs font-bold cursor-pointer ${
+                  rankingTab === "dts"
+                    ? "bg-yellow-400 text-[#041024]"
+                    : "text-[var(--text-muted)]"
+                }`}
+              >
+                DTs
+              </button>
+            </div>
+          </div>
+
+          <div className="space-y-2.5">
+            {sortedRanking.map((item, idx) => {
+              const barWidth = Math.round((item.votes / maxRankVotes) * 100);
+              return (
+                <div
+                  key={item.id}
+                  className="rounded-2xl border border-[var(--border-subtle)] bg-black/20 p-3 space-y-1.5"
+                >
+                  <div className="flex items-center justify-between gap-2 text-xs">
+                    <div className="flex items-center gap-2 font-bold text-[var(--text-primary)]">
+                      <span className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-yellow-400/20 font-mono text-[11px] font-black text-[var(--accent-gold)]">
+                        {idx + 1}
+                      </span>
+                      {item.label}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-mono text-[11px] text-[var(--text-muted)]">
+                        {item.votes} votos
+                      </span>
+                      <button
+                        onClick={() => handleVoteRanking(item.id)}
+                        disabled={hasVotedRanking}
+                        className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[10px] font-extrabold transition cursor-pointer disabled:cursor-default ${
+                          hasVotedRanking
+                            ? "bg-white/5 text-[var(--text-muted)] opacity-60"
+                            : "boca-gold-gradient text-[#041024] hover:brightness-105"
+                        }`}
+                      >
+                        <Flame className="h-3 w-3" />
+                        {hasVotedRanking ? "Votado" : "Votar"}
+                      </button>
+                    </div>
+                  </div>
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                    <div
+                      className="h-full boca-gold-gradient transition-all duration-500"
+                      style={{ width: `${item.votes > 0 ? barWidth : 0}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
 
-      {/* Rankings de Ídolos & DTs */}
-      <div className="lg:col-span-6 rounded-3xl border border-[var(--border-subtle)] boca-glass p-5 sm:p-6 space-y-4 shadow-xl">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-yellow-400/15 text-[var(--accent-gold)]">
-              <Trophy className="h-5 w-5" />
-            </div>
-            <div>
-              <h2 className="text-base sm:text-lg font-extrabold text-[var(--text-primary)]">
-                Ranking de la Gente
-              </h2>
-              <p className="text-[11px] text-[var(--text-muted)]">
-                Votá a tu favorito y armá el podio histórico.
-              </p>
-            </div>
-          </div>
-
-          <div className="inline-flex rounded-xl border border-[var(--border-subtle)] bg-black/20 p-0.5 self-start">
-            <button
-              onClick={() => setRankingTab("idols")}
-              className={`rounded-lg px-3 py-1 text-xs font-bold cursor-pointer ${
-                rankingTab === "idols"
-                  ? "bg-yellow-400 text-[#041024]"
-                  : "text-[var(--text-muted)]"
-              }`}
-            >
-              Ídolos
-            </button>
-            <button
-              onClick={() => setRankingTab("dts")}
-              className={`rounded-lg px-3 py-1 text-xs font-bold cursor-pointer ${
-                rankingTab === "dts"
-                  ? "bg-yellow-400 text-[#041024]"
-                  : "text-[var(--text-muted)]"
-              }`}
-            >
-              DTs
-            </button>
-          </div>
-        </div>
-
-        <div className="space-y-2.5">
-          {sortedRanking.map((item, idx) => {
-            const barWidth = Math.round((item.votes / maxRankVotes) * 100);
-            const selected = activeVote === item.id;
-            return (
-              <div
-                key={item.id}
-                className="rounded-2xl border border-[var(--border-subtle)] bg-black/20 p-3 space-y-1.5"
-              >
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <div className="flex items-center gap-2 font-bold text-[var(--text-primary)]">
-                    <span className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-yellow-400/20 font-mono text-[11px] font-black text-[var(--accent-gold)]">
-                      {idx + 1}
-                    </span>
-                    {item.label}
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-[11px] text-[var(--text-muted)]">
-                      {item.votes} votos
-                    </span>
-                    <button
-                      onClick={() => handleVoteRanking(item.id)}
-                      disabled={Boolean(activeVote)}
-                      className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[10px] font-extrabold transition cursor-pointer disabled:cursor-default ${
-                        selected
-                          ? "bg-emerald-500/20 text-emerald-300"
-                          : activeVote
-                          ? "bg-white/5 text-[var(--text-muted)] opacity-50"
-                          : "boca-gold-gradient text-[#041024] hover:brightness-105"
-                      }`}
-                    >
-                      <Flame className="h-3 w-3" />
-                      {selected ? "Votado" : "Votar"}
-                    </button>
-                  </div>
-                </div>
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-                  <div
-                    className="h-full boca-gold-gradient transition-all duration-500"
-                    style={{ width: `${barWidth}%` }}
-                  />
-                </div>
+      {/* Prode Xeneize (Suscriptores & Cercanos, 100% por puntos sin apuestas) */}
+      <div className="rounded-3xl border border-yellow-400/30 boca-glass p-5 sm:p-6 shadow-xl">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div className="lg:col-span-7 space-y-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-yellow-400/15 text-[var(--accent-gold)]">
+                <Medal className="h-5 w-5" />
               </div>
-            );
-          })}
+              <div>
+                <div className="flex items-center gap-2">
+                  <h2 className="text-base sm:text-lg font-extrabold text-[var(--text-primary)]">
+                    Prode Xeneize (Por Puntos — Sin Apuestas)
+                  </h2>
+                  <span className="rounded-full bg-yellow-400/20 px-2.5 py-0.5 text-[10px] font-bold text-[var(--accent-gold)]">
+                    Suscriptores
+                  </span>
+                </div>
+                <p className="text-[11px] text-[var(--text-muted)]">
+                  +3 pts por resultado exacto • +1 pt por acertar ganador/empate • Cierra 15 min antes del partido.
+                </p>
+              </div>
+            </div>
+
+            {!isSubscriber ? (
+              <div className="rounded-2xl border border-[var(--border-subtle)] bg-black/25 p-4 flex items-center gap-3 text-xs text-[var(--text-secondary)]">
+                <Lock className="h-4 w-4 text-[var(--accent-gold)] shrink-0" />
+                <span>
+                  Juego exclusivo para quienes bancan el proyecto (suscriptores y cercanos habilitados).
+                </span>
+              </div>
+            ) : openMatch ? (
+              <form
+                onSubmit={handleSubmitProde}
+                className="rounded-2xl border border-[var(--border-subtle)] bg-black/25 p-4 space-y-3"
+              >
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-extrabold text-[var(--accent-gold)]">
+                    Boca Juniors vs. {openMatch.rival}
+                  </span>
+                  <span className="text-[11px] text-[var(--text-muted)]">
+                    {openMatch.competition} • {openMatch.predictions.length} pronósticos
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 items-center">
+                  <input
+                    type="text"
+                    value={prodeName}
+                    onChange={(e) => setProdeName(e.target.value)}
+                    placeholder="Tu apodo"
+                    className="sm:col-span-2 rounded-xl border border-[var(--border-subtle)] bg-black/30 px-3 py-2 text-xs text-[var(--text-primary)]"
+                    required
+                  />
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[11px] font-bold text-[var(--text-secondary)]">Boca</span>
+                    <input
+                      type="number"
+                      min={0}
+                      max={20}
+                      value={bocaGoals}
+                      onChange={(e) => setBocaGoals(Number(e.target.value))}
+                      className="w-14 rounded-xl border border-[var(--border-subtle)] bg-black/30 px-2 py-2 text-center text-xs font-bold text-[var(--text-primary)]"
+                    />
+                    <span className="text-xs font-bold text-[var(--text-muted)]">-</span>
+                    <input
+                      type="number"
+                      min={0}
+                      max={20}
+                      value={rivalGoals}
+                      onChange={(e) => setRivalGoals(Number(e.target.value))}
+                      className="w-14 rounded-xl border border-[var(--border-subtle)] bg-black/30 px-2 py-2 text-center text-xs font-bold text-[var(--text-primary)]"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={prodeSaving || openMatch.status !== "open"}
+                    className="boca-gold-gradient rounded-xl px-3 py-2 text-xs font-extrabold text-[#041024] cursor-pointer disabled:opacity-50"
+                  >
+                    {prodeSaving ? "Guardando..." : "Enviar Prode"}
+                  </button>
+                </div>
+                {prodeMsg && <p className="text-[11px] font-semibold text-emerald-300">{prodeMsg}</p>}
+              </form>
+            ) : (
+              <div className="rounded-2xl border border-[var(--border-subtle)] bg-black/25 p-4 text-xs text-[var(--text-muted)]">
+                Próximo partido de Prode listo para abrir cuando se confirme la fecha (o desde el panel Admin para pruebas).
+              </div>
+            )}
+          </div>
+
+          <div className="lg:col-span-5 rounded-2xl border border-[var(--border-subtle)] bg-black/25 p-4 space-y-2.5">
+            <div className="text-xs font-extrabold uppercase tracking-wider text-[var(--accent-gold)]">
+              Tabla de Posiciones — Prode
+            </div>
+            {leaderboard.length === 0 ? (
+              <p className="text-xs text-[var(--text-muted)]">
+                Todavía no hay puntos sumados. Apenas se juegue el primer partido verás el ranking acá.
+              </p>
+            ) : (
+              <div className="space-y-1.5">
+                {leaderboard.map((row, i) => (
+                  <div
+                    key={row.id}
+                    className="flex items-center justify-between rounded-xl bg-white/5 px-3 py-1.5 text-xs"
+                  >
+                    <span className="font-bold text-[var(--text-primary)]">
+                      {i + 1}. {row.name}
+                    </span>
+                    <span className="font-mono font-extrabold text-[var(--accent-gold)]">
+                      {row.points} pts
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </section>

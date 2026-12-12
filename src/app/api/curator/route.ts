@@ -139,57 +139,67 @@ export async function GET() {
   }
 
   let inserted = 0;
-  for (const src of sources) {
-    try {
-      const feedUrl = String(src.url_or_handle || "");
-      if (!feedUrl.startsWith("http")) continue;
+  let telegramSent = 0;
+  const MAX_NEW_PER_RUN = 8;
 
+  const feedResults = await Promise.allSettled(
+    sources.map(async (src) => {
+      const feedUrl = String(src.url_or_handle || "");
+      if (!feedUrl.startsWith("http")) return [];
       const res = await fetch(feedUrl, {
         headers: { "User-Agent": "BocaMeDesprolijaCurator/1.0" },
-        signal: AbortSignal.timeout(7000),
+        signal: AbortSignal.timeout(4500),
       });
-      if (!res.ok) continue;
-
+      if (!res.ok) return [];
       const xml = await res.text();
-      const candidates = parseRssItems(xml, String(src.name || "Fuente Aprobada"));
+      return parseRssItems(xml, String(src.name || "Fuente Aprobada")).map((item) => ({
+        item,
+        platform: String(src.platform || "RSS"),
+      }));
+    })
+  );
 
-      for (const item of candidates) {
-        const relevant = await isRelevantWithGemini(item.content);
-        if (!relevant) continue;
+  const allCandidates = feedResults.flatMap((r) => (r.status === "fulfilled" ? r.value : []));
 
-        const { data: existing } = await supabaseAdmin
-          .from("curated_items")
-          .select("id")
-          .eq("source_url", item.sourceUrl)
-          .maybeSingle();
+  for (const { item, platform } of allCandidates) {
+    if (inserted >= MAX_NEW_PER_RUN) break;
+    try {
+      const { data: existing } = await supabaseAdmin
+        .from("curated_items")
+        .select("id")
+        .eq("source_url", item.sourceUrl)
+        .maybeSingle();
 
-        if (!existing) {
-          const { data: created } = await supabaseAdmin
-            .from("curated_items")
-            .insert({
-              item_type: "news",
-              body: item.content,
-              author_or_source: item.authorOrSpeaker,
-              platform: src.platform,
-              source_url: item.sourceUrl,
-              status: "pending",
-            })
-            .select("id")
-            .single();
+      if (existing) continue;
 
-          if (created?.id) {
-            await sendTelegramModerationAlert({
-              id: created.id,
-              source: item.authorOrSpeaker,
-              content: item.content,
-              sourceUrl: item.sourceUrl,
-            });
-          }
-          inserted++;
-        }
+      const relevant = await isRelevantWithGemini(item.content);
+      if (!relevant) continue;
+
+      const { data: created } = await supabaseAdmin
+        .from("curated_items")
+        .insert({
+          item_type: "news",
+          body: item.content,
+          author_or_source: item.authorOrSpeaker,
+          platform,
+          source_url: item.sourceUrl,
+          status: "pending",
+        })
+        .select("id")
+        .single();
+
+      if (created?.id && telegramSent < 5) {
+        await sendTelegramModerationAlert({
+          id: created.id,
+          source: item.authorOrSpeaker,
+          content: item.content,
+          sourceUrl: item.sourceUrl,
+        });
+        telegramSent++;
       }
+      inserted++;
     } catch {
-      // continuar con la siguiente fuente
+      // continuar con el siguiente ítem
     }
   }
 
@@ -198,6 +208,7 @@ export async function GET() {
     checkedAt: new Date().toISOString(),
     sourcesChecked: sources.length,
     inserted,
+    telegramSent,
   });
 }
 

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { CommunityPoll, computeProdePoints, DEFAULT_POLL, ProdeMatch } from "@/lib/communityTypes";
 
 async function verifyAdminRequest(req: NextRequest): Promise<boolean> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -43,7 +44,11 @@ export async function POST(req: NextRequest) {
         | "toggle_source"
         | "delete_source"
         | "add_curated"
-        | "update_curated_status";
+        | "update_curated_status"
+        | "create_poll"
+        | "close_poll"
+        | "create_prode_match"
+        | "score_prode_match";
       payload: Record<string, unknown>;
     };
 
@@ -123,6 +128,148 @@ export async function POST(req: NextRequest) {
         .eq("id", id);
       if (error) return NextResponse.json({ error: error.message }, { status: 400 });
       return NextResponse.json({ ok: true });
+    }
+
+    if (
+      body.action === "create_poll" ||
+      body.action === "close_poll" ||
+      body.action === "create_prode_match" ||
+      body.action === "score_prode_match"
+    ) {
+      const { data: current } = await supabaseAdmin
+        .from("site_settings")
+        .select("modules_config")
+        .eq("id", 1)
+        .maybeSingle();
+      const mc =
+        current?.modules_config && typeof current.modules_config === "object"
+          ? (current.modules_config as Record<string, unknown>)
+          : {};
+
+      if (body.action === "create_poll") {
+        const { question, options, subscribersOnly } = body.payload as {
+          question: string;
+          options: string[];
+          subscribersOnly?: boolean;
+        };
+        const existingPolls: CommunityPoll[] = Array.isArray(mc.communityPolls)
+          ? (mc.communityPolls as CommunityPoll[])
+          : [DEFAULT_POLL];
+        const newPoll: CommunityPoll = {
+          id: `poll-${Date.now()}`,
+          question: question.trim(),
+          subscribersOnly: Boolean(subscribersOnly),
+          closed: false,
+          createdAt: new Date().toISOString(),
+          options: options
+            .map((o) => o.trim())
+            .filter(Boolean)
+            .map((label, i) => ({ id: `opt-${Date.now()}-${i}`, label, votes: 0 })),
+          voterIds: [],
+        };
+        const updatedPolls = [newPoll, ...existingPolls];
+        await supabaseAdmin.from("site_settings").upsert({
+          id: 1,
+          modules_config: { ...mc, communityPolls: updatedPolls },
+          updated_at: new Date().toISOString(),
+        });
+        return NextResponse.json({ ok: true, polls: updatedPolls });
+      }
+
+      if (body.action === "close_poll") {
+        const { pollId } = body.payload as { pollId: string };
+        const existingPolls: CommunityPoll[] = Array.isArray(mc.communityPolls)
+          ? (mc.communityPolls as CommunityPoll[])
+          : [DEFAULT_POLL];
+        const updatedPolls = existingPolls.map((p) =>
+          p.id === pollId ? { ...p, closed: true } : p
+        );
+        await supabaseAdmin.from("site_settings").upsert({
+          id: 1,
+          modules_config: { ...mc, communityPolls: updatedPolls },
+          updated_at: new Date().toISOString(),
+        });
+        const closed = updatedPolls.find((p) => p.id === pollId);
+        const token = process.env.TELEGRAM_BOT_TOKEN;
+        const chatId = process.env.TELEGRAM_ADMIN_CHAT_ID;
+        if (closed && token && chatId) {
+          const total = closed.options.reduce((s, o) => s + o.votes, 0);
+          const lines = closed.options
+            .map((o) => `• ${o.label}: ${o.votes} votos (${Math.round((o.votes / Math.max(total, 1)) * 100)}%)`)
+            .join("\n");
+          await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              chat_id: chatId,
+              text: `📊 Encuesta cerrada: ${closed.question}\nTotal: ${total} votos\n\n${lines}`,
+            }),
+          }).catch(() => {});
+        }
+        return NextResponse.json({ ok: true, polls: updatedPolls });
+      }
+
+      if (body.action === "create_prode_match") {
+        const { rival, competition, isoDate } = body.payload as {
+          rival: string;
+          competition: string;
+          isoDate: string;
+        };
+        const existingMatches: ProdeMatch[] = Array.isArray(mc.prodeMatches)
+          ? (mc.prodeMatches as ProdeMatch[])
+          : [];
+        const newMatch: ProdeMatch = {
+          id: `prode-${Date.now()}`,
+          rival: rival.trim(),
+          competition: competition.trim() || "Liga Profesional",
+          isoDate,
+          status: "open",
+          predictions: [],
+        };
+        const updatedMatches = [newMatch, ...existingMatches];
+        await supabaseAdmin.from("site_settings").upsert({
+          id: 1,
+          modules_config: { ...mc, prodeMatches: updatedMatches },
+          updated_at: new Date().toISOString(),
+        });
+        return NextResponse.json({ ok: true, prodeMatches: updatedMatches });
+      }
+
+      if (body.action === "score_prode_match") {
+        const { matchId, realBocaGoals, realRivalGoals } = body.payload as {
+          matchId: string;
+          realBocaGoals: number;
+          realRivalGoals: number;
+        };
+        const existingMatches: ProdeMatch[] = Array.isArray(mc.prodeMatches)
+          ? (mc.prodeMatches as ProdeMatch[])
+          : [];
+        const updatedMatches = existingMatches.map((m) =>
+          m.id !== matchId
+            ? m
+            : {
+                ...m,
+                status: "scored" as const,
+                realBocaGoals,
+                realRivalGoals,
+                predictions: m.predictions.map((p) => ({
+                  ...p,
+                  points: computeProdePoints(
+                    p.bocaGoals,
+                    p.rivalGoals,
+                    realBocaGoals,
+                    realRivalGoals
+                  ),
+                })),
+              }
+        );
+        await supabaseAdmin.from("site_settings").upsert({
+          id: 1,
+          modules_config: { ...mc, prodeMatches: updatedMatches },
+          updated_at: new Date().toISOString(),
+        });
+        return NextResponse.json({ ok: true, prodeMatches: updatedMatches });
+      }
     }
 
     return NextResponse.json({ error: "Acción inválida" }, { status: 400 });
