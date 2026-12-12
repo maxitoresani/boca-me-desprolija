@@ -3,6 +3,10 @@
 
 create extension if not exists "pgcrypto";
 
+grant usage on schema public to anon, authenticated, service_role;
+grant all on all tables in schema public to anon, authenticated, service_role;
+grant all on all sequences in schema public to anon, authenticated, service_role;
+
 -- 1. Perfiles de usuarios (Google Sign-In + estado de suscripción / habilitación manual)
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,

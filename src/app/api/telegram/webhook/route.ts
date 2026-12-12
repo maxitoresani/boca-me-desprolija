@@ -28,6 +28,22 @@ function detectPlatform(url: string): "X" | "Instagram" | "YouTube" | "Sitio Ofi
   return "Sitio Oficial";
 }
 
+function extractSocialHandle(url: string, platform: string): string | null {
+  try {
+    const parsed = new URL(url);
+    const segments = parsed.pathname.split("/").filter(Boolean);
+    if (platform === "X" && segments[0] && !["i", "search", "explore", "home"].includes(segments[0])) {
+      return `@${segments[0].replace(/^@/, "")}`;
+    }
+    if (platform === "Instagram" && segments[0] && !["p", "reel", "reels", "stories", "explore"].includes(segments[0])) {
+      return `@${segments[0].replace(/^@/, "")}`;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 async function fetchPageTitle(url: string): Promise<string> {
   try {
     const res = await fetch(url, {
@@ -109,6 +125,17 @@ export async function POST(req: NextRequest) {
           updated_at: new Date().toISOString(),
         });
         feedback = isComingSoon ? "🔒 Modo Próximamente activado" : "🚀 Web Pública activada";
+      } else if (action === "add_src") {
+        const [, plat, handle] = (cq.data || "").split(":");
+        if (plat && handle) {
+          await supabaseAdmin.from("approved_sources").insert({
+            name: handle,
+            platform: plat,
+            url_or_handle: handle,
+            is_active: true,
+          });
+          feedback = `✅ ${handle} (${plat}) agregado a Fuentes Aprobadas.`;
+        }
       }
 
       await fetch(`https://api.telegram.org/bot${token}/answerCallbackQuery`, {
@@ -225,21 +252,38 @@ export async function POST(req: NextRequest) {
     if (urlMatch) {
       const sharedUrl = urlMatch[0];
       const platform = detectPlatform(sharedUrl);
+      const handle = extractSocialHandle(sharedUrl, platform);
       const extraText = text.replace(sharedUrl, "").trim();
       const fetchedTitle = !extraText && (platform === "Sitio Oficial" || platform === "YouTube")
         ? await fetchPageTitle(sharedUrl)
         : "";
 
       const bodyContent =
-        extraText || fetchedTitle || `Publicación compartida desde ${platform}`;
+        extraText ||
+        fetchedTitle ||
+        (handle ? `Publicación de ${handle} en ${platform}` : `Publicación compartida desde ${platform}`);
       const defaultType = platform === "X" || platform === "Instagram" ? "quote" : "news";
+      const authorLabel =
+        handle ||
+        (platform === "X" || platform === "Instagram" ? `Redes (${platform})` : "Fuente compartida por Maxi");
+
+      // Verificar si el influencer/periodista ya está en Fuentes Aprobadas
+      let isKnownSource = true;
+      if (handle) {
+        const { data: existingSource } = await supabaseAdmin
+          .from("approved_sources")
+          .select("id")
+          .ilike("url_or_handle", `%${handle.replace(/^@/, "")}%`)
+          .maybeSingle();
+        isKnownSource = Boolean(existingSource);
+      }
 
       const { data: created, error: insertError } = await supabaseAdmin
         .from("curated_items")
         .insert({
           item_type: defaultType,
           body: bodyContent,
-          author_or_source: platform === "X" || platform === "Instagram" ? `Redes (${platform})` : "Fuente compartida por Maxi",
+          author_or_source: authorLabel,
           platform,
           source_url: sharedUrl,
           status: "pending",
@@ -256,19 +300,34 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ ok: true });
       }
 
+      const keyboard: Array<Array<{ text: string; callback_data: string }>> = [
+        [
+          { text: "💬 Publicar en Citas", callback_data: `approve_quote:${created.id}` },
+          { text: "📰 Publicar en Noticias", callback_data: `approve_news:${created.id}` },
+        ],
+      ];
+
+      if (handle && !isKnownSource) {
+        keyboard.push([
+          {
+            text: `➕ Agregar ${handle} a Fuentes Aprobadas`,
+            callback_data: `add_src:${platform}:${handle}`,
+          },
+        ]);
+      }
+
+      keyboard.push([{ text: "❌ Descartar", callback_data: `reject:${created.id}` }]);
+
+      const unknownNote =
+        handle && !isKnownSource
+          ? `\n\n🔎 ${handle} todavía no está en tus Fuentes Aprobadas. ¿Querés agregarlo?`
+          : "";
+
       const tgStatus = await sendTelegramMessage(
         token,
         chatId,
-        `📥 Link recibido (${platform}):\n\n${bodyContent}\n\n🔗 ${sharedUrl}\n\n¿Cómo lo querés publicar?`,
-        {
-          inline_keyboard: [
-            [
-              { text: "💬 Publicar en Citas", callback_data: `approve_quote:${created.id}` },
-              { text: "📰 Publicar en Noticias", callback_data: `approve_news:${created.id}` },
-            ],
-            [{ text: "❌ Descartar", callback_data: `reject:${created.id}` }],
-          ],
-        }
+        `📥 Link recibido (${platform}${handle ? ` • ${handle}` : ""}):\n\n${bodyContent}\n\n🔗 ${sharedUrl}${unknownNote}\n\n¿Cómo lo querés publicar?`,
+        { inline_keyboard: keyboard }
       );
       return NextResponse.json({ ok: true, action: "link_received", tgStatus });
     }

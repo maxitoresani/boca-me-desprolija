@@ -73,7 +73,7 @@ export function HomePreview() {
   useEffect(() => {
     setTodayEfemeride(getTodayEfemeride(new Date()));
 
-    fetch("/api/site-data")
+    fetch("/api/site-data", { cache: "no-store" })
       .then((r) => r.json())
       .then((data: {
         connected?: boolean;
