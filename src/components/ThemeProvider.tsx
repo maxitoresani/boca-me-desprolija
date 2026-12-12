@@ -1,0 +1,207 @@
+"use client";
+
+import React, { createContext, useContext, useEffect, useState } from "react";
+import { MODULES, ModuleKey, ThemeId } from "@/data/siteConfig";
+
+export type AiIconPreset = "mono-bostero" | "chucky-bostero" | "bot-azul-oro" | "custom";
+
+export interface NextMatchConfig {
+  confirmed: boolean;
+  rival: string;
+  competition: string;
+  stadium: string;
+  isoDate: string;
+}
+
+const DEFAULT_NEXT_MATCH: NextMatchConfig = {
+  confirmed: false,
+  rival: "A confirmar",
+  competition: "Liga Profesional / AFA",
+  stadium: "La Bombonera",
+  isoDate: "",
+};
+
+interface AppPreferencesContextValue {
+  theme: ThemeId;
+  setTheme: (theme: ThemeId) => void;
+  enabledModules: Record<ModuleKey, boolean>;
+  toggleModule: (key: ModuleKey) => void;
+  resetModules: () => void;
+  manifestoOpen: boolean;
+  setManifestoOpen: (open: boolean) => void;
+  aiIconPreset: AiIconPreset;
+  setAiIconPreset: (preset: AiIconPreset) => void;
+  aiCustomImageUrl: string;
+  setAiCustomImageUrl: (url: string) => void;
+  isSubscriber: boolean;
+  activeNavModal: "stats" | "max-idols" | "idols" | null;
+  setActiveNavModal: (modal: "stats" | "max-idols" | "idols" | null) => void;
+  stadiumEffectsEnabled: boolean;
+  setStadiumEffectsEnabled: (enabled: boolean) => void;
+  nextMatchConfig: NextMatchConfig;
+  setNextMatchConfig: (config: NextMatchConfig) => void;
+}
+
+const defaultModuleMap = MODULES.reduce((acc, mod) => {
+  acc[mod.key] = mod.defaultEnabled;
+  return acc;
+}, {} as Record<ModuleKey, boolean>);
+
+const AppPreferencesContext = createContext<AppPreferencesContextValue | null>(null);
+
+export function ThemeProvider({ children }: { children: React.ReactNode }) {
+  const [theme, setThemeState] = useState<ThemeId>("azul-noche");
+  const [enabledModules, setEnabledModules] = useState<Record<ModuleKey, boolean>>(defaultModuleMap);
+  const [manifestoOpen, setManifestoOpen] = useState(false);
+  const [aiIconPreset, setAiIconPresetState] = useState<AiIconPreset>("mono-bostero");
+  const [aiCustomImageUrl, setAiCustomImageUrlState] = useState<string>("");
+  const [isSubscriber, setIsSubscriber] = useState<boolean>(false);
+  const [activeNavModal, setActiveNavModal] = useState<"stats" | "max-idols" | "idols" | null>(null);
+  const [stadiumEffectsEnabled, setStadiumEffectsEnabled] = useState<boolean>(true);
+  const [nextMatchConfig, setNextMatchConfigState] = useState<NextMatchConfig>(DEFAULT_NEXT_MATCH);
+
+  useEffect(() => {
+    try {
+      const savedTheme = localStorage.getItem("bmd_theme") as ThemeId | null;
+      if (savedTheme) {
+        setThemeState(savedTheme);
+        document.documentElement.setAttribute("data-theme", savedTheme);
+      } else {
+        document.documentElement.setAttribute("data-theme", "azul-noche");
+      }
+
+      const savedModules = localStorage.getItem("bmd_modules");
+      if (savedModules) {
+        setEnabledModules({ ...defaultModuleMap, ...JSON.parse(savedModules) });
+      }
+
+      const savedAiIcon = localStorage.getItem("bmd_ai_icon") as AiIconPreset | null;
+      if (savedAiIcon) setAiIconPresetState(savedAiIcon);
+
+      const savedAiUrl = localStorage.getItem("bmd_ai_custom_url");
+      if (savedAiUrl) setAiCustomImageUrlState(savedAiUrl);
+
+      const savedMatch = localStorage.getItem("bmd_next_match");
+      if (savedMatch) setNextMatchConfigState(JSON.parse(savedMatch));
+
+      const params = new URLSearchParams(window.location.search);
+      const forceManifesto = params.get("manifiesto") === "1";
+      if (params.get("pago") === "ok") {
+        setIsSubscriber(true);
+        localStorage.setItem("bmd_subscriber", "1");
+      } else if (localStorage.getItem("bmd_subscriber") === "1") {
+        setIsSubscriber(true);
+      }
+      const seenManifesto = localStorage.getItem("bmd_seen_manifesto");
+      if (forceManifesto || !seenManifesto) {
+        setManifestoOpen(true);
+      }
+    } catch {
+      document.documentElement.setAttribute("data-theme", "azul-noche");
+    }
+  }, []);
+
+  const setTheme = (nextTheme: ThemeId) => {
+    setThemeState(nextTheme);
+    document.documentElement.setAttribute("data-theme", nextTheme);
+    try {
+      localStorage.setItem("bmd_theme", nextTheme);
+    } catch {
+      // ignore
+    }
+  };
+
+  const toggleModule = (key: ModuleKey) => {
+    setEnabledModules((prev) => {
+      const updated = { ...prev, [key]: !prev[key] };
+      try {
+        localStorage.setItem("bmd_modules", JSON.stringify(updated));
+      } catch {
+        // ignore
+      }
+      return updated;
+    });
+  };
+
+  const resetModules = () => {
+    setEnabledModules(defaultModuleMap);
+    try {
+      localStorage.removeItem("bmd_modules");
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleSetManifestoOpen = (open: boolean) => {
+    setManifestoOpen(open);
+    if (!open) {
+      try {
+        localStorage.setItem("bmd_seen_manifesto", "1");
+      } catch {
+        // ignore
+      }
+    }
+  };
+
+  const setAiIconPreset = (preset: AiIconPreset) => {
+    setAiIconPresetState(preset);
+    try {
+      localStorage.setItem("bmd_ai_icon", preset);
+    } catch {
+      // ignore
+    }
+  };
+
+  const setAiCustomImageUrl = (url: string) => {
+    setAiCustomImageUrlState(url);
+    try {
+      localStorage.setItem("bmd_ai_custom_url", url);
+    } catch {
+      // ignore
+    }
+  };
+
+  const setNextMatchConfig = (config: NextMatchConfig) => {
+    setNextMatchConfigState(config);
+    try {
+      localStorage.setItem("bmd_next_match", JSON.stringify(config));
+    } catch {
+      // ignore
+    }
+  };
+
+  return (
+    <AppPreferencesContext.Provider
+      value={{
+        theme,
+        setTheme,
+        enabledModules,
+        toggleModule,
+        resetModules,
+        manifestoOpen,
+        setManifestoOpen: handleSetManifestoOpen,
+        aiIconPreset,
+        setAiIconPreset,
+        aiCustomImageUrl,
+        setAiCustomImageUrl,
+        isSubscriber,
+        activeNavModal,
+        setActiveNavModal,
+        stadiumEffectsEnabled,
+        setStadiumEffectsEnabled,
+        nextMatchConfig,
+        setNextMatchConfig,
+      }}
+    >
+      {children}
+    </AppPreferencesContext.Provider>
+  );
+}
+
+export function useAppPreferences() {
+  const ctx = useContext(AppPreferencesContext);
+  if (!ctx) {
+    throw new Error("useAppPreferences must be used within ThemeProvider");
+  }
+  return ctx;
+}

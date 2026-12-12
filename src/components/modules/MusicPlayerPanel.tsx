@@ -1,0 +1,161 @@
+"use client";
+
+import React, { useState } from "react";
+import { ExternalLink, Music, Pause, Play, SkipBack, SkipForward } from "lucide-react";
+import { SONGS_LIST } from "@/data/cultureData";
+
+export function MusicPlayerPanel() {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [showLyrics, setShowLyrics] = useState(true);
+
+  const currentSong = SONGS_LIST[currentIndex] ?? SONGS_LIST[0];
+
+  const handlePrev = () => {
+    setCurrentIndex((i) => (i - 1 + SONGS_LIST.length) % SONGS_LIST.length);
+    setIsPlaying(true);
+  };
+
+  const handleNext = () => {
+    setCurrentIndex((i) => (i + 1) % SONGS_LIST.length);
+    setIsPlaying(true);
+  };
+
+  const handleSelectTrack = (idx: number) => {
+    setCurrentIndex(idx);
+    setIsPlaying(true);
+  };
+
+  const isValidVideoId = /^[a-zA-Z0-9_-]{11}$/.test(currentSong.youtubeId);
+  const embedSrc = isValidVideoId
+    ? `https://www.youtube.com/embed/${currentSong.youtubeId}?autoplay=1&rel=0`
+    : `https://www.youtube.com/embed/ZSmnIHhGdVs?autoplay=1&rel=0`;
+
+  return (
+    <div className="space-y-4">
+      {/* Reproductor Principal */}
+      <div className="rounded-2xl border border-yellow-400/35 bg-[#041024]/90 p-4 text-white space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl boca-gold-gradient text-[#041024] shadow">
+              <Music className="h-5 w-5" />
+            </div>
+            <div className="min-w-0">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-yellow-300">
+                {isPlaying ? "Sonando en la web" : "Listo para sonar"} • {currentSong.type}
+              </span>
+              <h4 className="text-sm font-black leading-tight truncate">{currentSong.title}</h4>
+              <p className="text-[11px] text-slate-300 truncate">{currentSong.artist}</p>
+            </div>
+          </div>
+
+          {/* Controles: Anterior, Play/Pausa, Siguiente */}
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={handlePrev}
+              className="rounded-full border border-white/20 bg-white/10 p-2 text-white hover:bg-white/20 cursor-pointer"
+              aria-label="Tema anterior"
+            >
+              <SkipBack className="h-3.5 w-3.5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setIsPlaying((p) => !p)}
+              className="boca-gold-gradient rounded-full p-2.5 text-[#041024] shadow-lg hover:scale-105 cursor-pointer"
+              aria-label={isPlaying ? "Pausar" : "Reproducir"}
+            >
+              {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4 ml-0.5" />}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleNext}
+              className="rounded-full border border-white/20 bg-white/10 p-2 text-white hover:bg-white/20 cursor-pointer"
+              aria-label="Tema siguiente"
+            >
+              <SkipForward className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Reproductor oculto (solo audio, sin miniatura visual de YouTube) */}
+        {isPlaying && (
+          <div className="h-px w-px overflow-hidden opacity-0 pointer-events-none" aria-hidden="true">
+            <iframe
+              key={`${currentSong.id}-${isPlaying}`}
+              src={embedSrc}
+              title={currentSong.title}
+              width="1"
+              height="1"
+              allow="autoplay; encrypted-media"
+            />
+          </div>
+        )}
+
+        <div className="flex items-center justify-between text-[11px] text-slate-300">
+          <button
+            type="button"
+            onClick={() => setShowLyrics((s) => !s)}
+            className="text-yellow-300 font-semibold hover:underline cursor-pointer"
+          >
+            {showLyrics ? "Ocultar letra" : "Ver letra"}
+          </button>
+          <a
+            href={`https://www.youtube.com/watch?v=${
+              isValidVideoId ? currentSong.youtubeId : "ZSmnIHhGdVs"
+            }`}
+            className="inline-flex items-center gap-1 text-slate-300 hover:text-yellow-300"
+          >
+            Ver video en YouTube <ExternalLink className="h-3 w-3" />
+          </a>
+        </div>
+
+        {showLyrics && (
+          <div className="rounded-xl bg-black/35 p-3 text-xs text-slate-200 italic border-l-2 border-yellow-400">
+            “{currentSong.lyricsPreview}”
+          </div>
+        )}
+      </div>
+
+      {/* Lista desplegada */}
+      <div className="space-y-1.5">
+        <div className="text-[11px] font-bold uppercase tracking-wider text-yellow-300">
+          Lista de Temas ({SONGS_LIST.length})
+        </div>
+        <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+          {SONGS_LIST.map((song, idx) => {
+            const active = idx === currentIndex;
+            return (
+              <button
+                key={song.id}
+                type="button"
+                onClick={() => handleSelectTrack(idx)}
+                className={`flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left transition cursor-pointer ${
+                  active
+                    ? "border-yellow-400 bg-yellow-400/15"
+                    : "border-white/10 bg-black/25 hover:border-yellow-400/40"
+                }`}
+              >
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-white truncate">
+                    {idx + 1}. {song.title}
+                  </div>
+                  <div className="text-[10px] text-slate-300 truncate">{song.artist}</div>
+                </div>
+                <span className="shrink-0 text-yellow-300">
+                  {active && isPlaying ? (
+                    <Pause className="h-3.5 w-3.5" />
+                  ) : (
+                    <Play className="h-3.5 w-3.5" />
+                  )}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}

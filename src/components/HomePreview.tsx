@@ -1,0 +1,673 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import {
+  Bot,
+  Calendar,
+  ChevronDown,
+  ChevronUp,
+  Download,
+  ExternalLink,
+  Flame,
+  HeartHandshake,
+  History,
+  Image as ImageIcon,
+  MessageSquareQuote,
+  Music,
+  Newspaper,
+  ShieldCheck,
+  Star,
+  Trophy,
+  Users,
+  Volume2,
+} from "lucide-react";
+import { BOCA_CHICANAS, MODULES, ModuleKey } from "@/data/siteConfig";
+import { SAFE_MEDIA_REPOSITORY } from "@/data/media";
+import { CURATED_NEWS, JOURNALIST_QUOTES } from "@/data/newsAndQuotes";
+import { FIXTURE_MATCHES, SQUAD_PLAYERS } from "@/data/clubData";
+import { AUDIO_QUOTES } from "@/data/cultureData";
+import { useAppPreferences } from "./ThemeProvider";
+import { CountdownBanner } from "./CountdownBanner";
+import { TopSupportBar } from "./modules/TopSupportBar";
+import { FanPollsSection } from "./modules/FanPollsSection";
+
+const MODULE_ICONS: Record<ModuleKey, React.ReactNode> = {
+  countdown: <Calendar className="h-5 w-5" />,
+  news: <Newspaper className="h-5 w-5" />,
+  quotes: <MessageSquareQuote className="h-5 w-5" />,
+  fixture: <Calendar className="h-5 w-5" />,
+  squad: <Users className="h-5 w-5" />,
+  stats: <Trophy className="h-5 w-5" />,
+  history: <History className="h-5 w-5" />,
+  idols: <Star className="h-5 w-5" />,
+  audio_quotes: <Volume2 className="h-5 w-5" />,
+  music: <Music className="h-5 w-5" />,
+  wallpapers: <ImageIcon className="h-5 w-5" />,
+  ai_assistant: <Bot className="h-5 w-5" />,
+  support: <HeartHandshake className="h-5 w-5" />,
+};
+
+const LOWER_CARD_KEYS: ModuleKey[] = [
+  "fixture",
+  "squad",
+  "audio_quotes",
+];
+
+export function HomePreview() {
+  const { enabledModules, setManifestoOpen } = useAppPreferences();
+  const [chicanaIdx, setChicanaIdx] = useState(0);
+  const [newsFilter, setNewsFilter] = useState<string>("Todas");
+  const [quotePlatform, setQuotePlatform] = useState<string>("Todas");
+  const [expandedCard, setExpandedCard] = useState<ModuleKey | null>(null);
+  const [matchTab, setMatchTab] = useState<"upcoming" | "finished">("upcoming");
+  const [posFilter, setPosFilter] = useState<string>("Todos");
+  const [playingAudioQuoteId, setPlayingAudioQuoteId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setChicanaIdx((i) => (i + 1) % BOCA_CHICANAS.length);
+    }, 5000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const lowerCards = MODULES.filter(
+    (m) => LOWER_CARD_KEYS.includes(m.key) && enabledModules[m.key]
+  );
+
+  const newsCategories = ["Todas", "Oficial", "Plantel", "Institucional", "Juveniles"];
+  const filteredNews =
+    newsFilter === "Todas"
+      ? CURATED_NEWS
+      : CURATED_NEWS.filter((n) => n.category === newsFilter);
+
+  const quotePlatforms = ["Todas", "X", "Instagram", "YouTube", "Radio/TV"];
+  const filteredQuotes =
+    quotePlatform === "Todas"
+      ? JOURNALIST_QUOTES
+      : JOURNALIST_QUOTES.filter((q) => q.platform === quotePlatform);
+
+  const matches = FIXTURE_MATCHES.filter((m) => m.status === matchTab);
+  const players =
+    posFilter === "Todos"
+      ? SQUAD_PLAYERS
+      : SQUAD_PLAYERS.filter((p) => p.position === posFilter);
+
+  return (
+    <main className="relative z-20 mx-auto w-full max-w-7xl flex-1 px-4 py-5 sm:px-6 space-y-6">
+      {/* FILA 1: 50% Panel Principal | 50% Banca el Proyecto + Cuenta Regresiva */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <div className="lg:col-span-6 relative overflow-hidden rounded-3xl border border-[var(--border-subtle)] shadow-2xl flex flex-col justify-between min-h-[260px]">
+          <div
+            className="absolute inset-0 bg-cover bg-center"
+            style={{ backgroundImage: "url('/images/hinchada-azul-oro.jpg')" }}
+          />
+          <div className="absolute inset-0" style={{ background: "var(--hero-overlay)" }} />
+
+          <div className="relative z-10 p-6 sm:p-7 flex flex-col justify-between h-full gap-4">
+            <div className="space-y-3">
+              <div className="inline-flex items-center gap-2 rounded-full border border-yellow-400/40 bg-[#041024]/75 px-3 py-1 text-[11px] font-bold text-yellow-300 backdrop-blur">
+                <Flame className="h-3.5 w-3.5 text-yellow-400" />
+                <span>{BOCA_CHICANAS[chicanaIdx]}</span>
+              </div>
+
+              <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white leading-tight">
+                Todo el Mundo Boca,{" "}
+                <span className="text-yellow-300">sin humo y en tus manos.</span>
+              </h1>
+
+              <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                Información precisa de fuentes validadas, citas de periodistas, voces originales de
+                ídolos, música de cancha y comunidad bostera.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-2.5 pt-1">
+              <a
+                href="#modulo-news"
+                className="boca-gold-gradient inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-extrabold text-[#041024] shadow-lg transition hover:brightness-105"
+              >
+                Ver noticias del día
+              </a>
+              <button
+                onClick={() => setManifestoOpen(true)}
+                className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-xs font-semibold text-white backdrop-blur transition hover:bg-white/20 cursor-pointer"
+              >
+                <HeartHandshake className="h-4 w-4 text-yellow-300" />
+                Sobre el proyecto
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div className="lg:col-span-6 flex flex-col justify-between gap-4">
+          <TopSupportBar />
+          {enabledModules.countdown && <CountdownBanner />}
+        </div>
+      </section>
+
+      {/* FILA 2: 50% Noticias Filtradas (Sin Humo) | 50% Panel de Citas (Con un poco de humo) */}
+      {(enabledModules.news || enabledModules.quotes) && (
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          {/* Mitad Izquierda: Noticias Filtradas (Sin Humo) */}
+          {enabledModules.news && (
+            <div
+              id="modulo-news"
+              className={`${
+                enabledModules.quotes ? "lg:col-span-6" : "lg:col-span-12"
+              } rounded-3xl border border-[var(--border-subtle)] boca-glass p-5 space-y-4 shadow-xl flex flex-col`}
+            >
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-yellow-400/15 text-[var(--accent-gold)]">
+                    <Newspaper className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h2 className="text-base sm:text-lg font-extrabold text-[var(--text-primary)]">
+                      Noticias Filtradas (Sin Humo)
+                    </h2>
+                    <p className="text-[11px] text-[var(--text-muted)]">
+                      Fuentes oficiales y aprobadas • Scrolleá y hacé clic para leer.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-1.5">
+                {newsCategories.map((cat) => (
+                  <button
+                    key={cat}
+                    onClick={() => setNewsFilter(cat)}
+                    className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
+                      newsFilter === cat
+                        ? "bg-yellow-400 text-[#041024]"
+                        : "border border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                    }`}
+                  >
+                    {cat}
+                  </button>
+                ))}
+              </div>
+
+              <div className="space-y-3 max-h-[340px] overflow-y-auto pr-1.5">
+                {filteredNews.map((item) => (
+                  <a
+                    key={item.id}
+                    href={item.url}
+                    className="group relative flex items-end overflow-hidden rounded-2xl border border-[var(--border-subtle)] min-h-[125px] shadow transition hover:border-yellow-400/60"
+                  >
+                    <div
+                      className="absolute inset-0 bg-cover bg-center transition duration-500 group-hover:scale-105"
+                      style={{ backgroundImage: `url('${item.image}')` }}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-r from-[#030d1d]/95 via-[#041024]/85 to-[#041024]/45" />
+
+                    <div className="relative z-10 p-4 text-white space-y-1 w-full">
+                      <div className="flex items-center justify-between text-[10px]">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-yellow-400/20 border border-yellow-400/40 px-2 py-0.5 font-bold text-yellow-300">
+                          <ShieldCheck className="h-3 w-3" />
+                          {item.source}
+                        </span>
+                        <span className="text-slate-300">{item.publishedAt}</span>
+                      </div>
+                      <h3 className="text-sm font-extrabold leading-snug group-hover:text-yellow-300 transition">
+                        {item.title}
+                      </h3>
+                      <p className="text-[11px] text-slate-200 line-clamp-2">{item.summary}</p>
+                    </div>
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Mitad Derecha: Panel de Citas (Con un poco de humo) */}
+          {enabledModules.quotes && (
+            <div
+              id="modulo-quotes"
+              className={`${
+                enabledModules.news ? "lg:col-span-6" : "lg:col-span-12"
+              } rounded-3xl border border-[var(--border-subtle)] boca-glass p-5 space-y-4 shadow-xl flex flex-col`}
+            >
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-yellow-400/15 text-[var(--accent-gold)]">
+                  <MessageSquareQuote className="h-5 w-5" />
+                </div>
+                <div>
+                  <h2 className="text-base sm:text-lg font-extrabold text-[var(--text-primary)]">
+                    Panel de Citas (Con un poco de humo)
+                  </h2>
+                  <p className="text-[11px] text-[var(--text-muted)]">
+                    Lo que dicen periodistas e influencers en redes • Scrolleá el minuto a minuto.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-1.5">
+                {quotePlatforms.map((plat) => (
+                  <button
+                    key={plat}
+                    onClick={() => setQuotePlatform(plat)}
+                    className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition cursor-pointer ${
+                      quotePlatform === plat
+                        ? "bg-yellow-400 text-[#041024]"
+                        : "border border-[var(--border-subtle)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                    }`}
+                  >
+                    {plat}
+                  </button>
+                ))}
+              </div>
+
+              <div className="space-y-3 max-h-[340px] overflow-y-auto pr-1.5">
+                {filteredQuotes.map((q) => (
+                  <div
+                    key={q.id}
+                    className="rounded-2xl border border-[var(--border-subtle)] bg-black/25 p-4 space-y-2"
+                  >
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <div className="text-sm font-bold text-[var(--text-primary)]">
+                          {q.author}
+                        </div>
+                        <div className="text-[11px] text-[var(--accent-gold)]">
+                          {q.handle} • {q.platform}
+                        </div>
+                      </div>
+                      <span className="text-[10px] text-[var(--text-muted)]">{q.date}</span>
+                    </div>
+
+                    <blockquote className="text-xs sm:text-sm italic text-[var(--text-secondary)] border-l-2 border-yellow-400 pl-3 leading-relaxed">
+                      “{q.quote}”
+                    </blockquote>
+
+                    <div className="flex justify-end">
+                      <a
+                        href={q.sourceUrl}
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--accent-gold)] hover:underline"
+                      >
+                        Ver publicación original <ExternalLink className="h-3 w-3" />
+                      </a>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* FILA 3: Tarjetas que se expanden IN-PLACE desde donde están */}
+      <section id="modulos-grid" className="space-y-4">
+        <div>
+          <h2 className="text-lg sm:text-xl font-extrabold text-[var(--text-primary)]">
+            Explorá las Secciones
+          </h2>
+          <p className="text-xs text-[var(--text-muted)]">
+            Tocá cualquier tarjeta para agrandarla desde su lugar y ver todo su contenido.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-start">
+          {lowerCards.map((mod) => {
+            const isExpanded = expandedCard === mod.key;
+            return (
+              <div
+                key={mod.key}
+                className={`relative overflow-hidden rounded-3xl border shadow-lg transition-all duration-300 ${
+                  isExpanded
+                    ? "sm:col-span-2 lg:col-span-3 border-yellow-400 ring-2 ring-yellow-400/40 boca-glass"
+                    : "min-h-[175px] border-[var(--border-subtle)] hover:-translate-y-1 hover:border-yellow-400/60"
+                }`}
+              >
+                {/* Header clickeable de la tarjeta */}
+                <button
+                  type="button"
+                  onClick={() => setExpandedCard(isExpanded ? null : mod.key)}
+                  className={`group relative w-full text-left cursor-pointer ${
+                    isExpanded ? "p-5 sm:p-6 border-b border-[var(--border-subtle)]" : "h-full min-h-[175px] p-5 flex flex-col justify-between"
+                  }`}
+                >
+                  {!isExpanded && (
+                    <>
+                      <div
+                        className="absolute inset-0 bg-cover bg-center transition duration-500 group-hover:scale-105"
+                        style={{ backgroundImage: `url('${mod.image}')` }}
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#030d1d] via-[#041024]/75 to-[#041024]/45" />
+                    </>
+                  )}
+
+                  <div
+                    className={`relative z-10 flex w-full ${
+                      isExpanded
+                        ? "items-center justify-between gap-4"
+                        : "flex-col justify-between h-full"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-3 w-full">
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-yellow-400/35 bg-[#041024]/80 text-yellow-300 backdrop-blur">
+                          {MODULE_ICONS[mod.key]}
+                        </div>
+                        {isExpanded && (
+                          <div>
+                            <h3 className="text-lg font-extrabold text-[var(--text-primary)]">
+                              {mod.key === "audio_quotes"
+                                ? "Voces Eternas & Fondos HD"
+                                : mod.title}
+                            </h3>
+                            <p className="text-xs text-[var(--text-muted)]">
+                              {mod.key === "audio_quotes"
+                                ? "Frases originales de ídolos y galería de fondos de pantalla descargables"
+                                : mod.subtitle}
+                            </p>
+                          </div>
+                        )}
+                      </div>
+
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold backdrop-blur shrink-0 ${
+                          isExpanded
+                            ? "bg-yellow-400 text-[#041024]"
+                            : "bg-white/10 text-yellow-300"
+                        }`}
+                      >
+                        {isExpanded ? (
+                          <>
+                            Cerrar <ChevronUp className="h-3 w-3" />
+                          </>
+                        ) : (
+                          <>
+                            Abrir <ChevronDown className="h-3 w-3" />
+                          </>
+                        )}
+                      </span>
+                    </div>
+
+                    {!isExpanded && (
+                      <div className="mt-4 space-y-1 text-white">
+                        <h3 className="text-base font-extrabold tracking-tight">
+                          {mod.key === "audio_quotes" ? "Voces Eternas & Fondos HD" : mod.title}
+                        </h3>
+                        <p className="text-xs text-slate-200 leading-relaxed line-clamp-2">
+                          {mod.key === "audio_quotes"
+                            ? "Frases originales de ídolos y galería de fondos de pantalla descargables"
+                            : mod.subtitle}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </button>
+
+                {/* Contenido expandido IN-PLACE dentro de la misma tarjeta */}
+                {isExpanded && (
+                  <div className="p-5 sm:p-6">
+                    {mod.key === "quotes" && (
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {JOURNALIST_QUOTES.map((q) => (
+                          <div
+                            key={q.id}
+                            className="rounded-2xl border border-[var(--border-subtle)] bg-black/20 p-4 space-y-2.5"
+                          >
+                            <div className="flex items-center justify-between">
+                              <div>
+                                <div className="text-sm font-bold text-[var(--text-primary)]">
+                                  {q.author}
+                                </div>
+                                <div className="text-xs text-[var(--accent-gold)]">
+                                  {q.handle} • {q.platform}
+                                </div>
+                              </div>
+                              <span className="text-[11px] text-[var(--text-muted)]">{q.date}</span>
+                            </div>
+                            <blockquote className="text-sm italic text-[var(--text-secondary)] border-l-2 border-yellow-400 pl-3">
+                              “{q.quote}”
+                            </blockquote>
+                            <a
+                              href={q.sourceUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-gold)] hover:underline"
+                            >
+                              Ver publicación original <ExternalLink className="h-3 w-3" />
+                            </a>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {mod.key === "fixture" && (
+                      <div className="space-y-4">
+                        <div className="inline-flex rounded-xl border border-[var(--border-subtle)] p-0.5 bg-black/20">
+                          <button
+                            onClick={() => setMatchTab("upcoming")}
+                            className={`rounded-lg px-3 py-1 text-xs font-bold cursor-pointer ${
+                              matchTab === "upcoming"
+                                ? "bg-yellow-400 text-[#041024]"
+                                : "text-[var(--text-muted)]"
+                            }`}
+                          >
+                            Próximos
+                          </button>
+                          <button
+                            onClick={() => setMatchTab("finished")}
+                            className={`rounded-lg px-3 py-1 text-xs font-bold cursor-pointer ${
+                              matchTab === "finished"
+                                ? "bg-yellow-400 text-[#041024]"
+                                : "text-[var(--text-muted)]"
+                            }`}
+                          >
+                            Resultados
+                          </button>
+                        </div>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          {matches.map((m) => (
+                            <div
+                              key={m.id}
+                              className="rounded-2xl border border-[var(--border-subtle)] bg-black/20 p-4 space-y-2"
+                            >
+                              <div className="flex justify-between text-[11px]">
+                                <span className="font-bold text-[var(--accent-gold)]">
+                                  {m.competition}
+                                </span>
+                                <span className="text-[var(--text-muted)]">
+                                  {m.dateLabel} • {m.timeLabel}
+                                </span>
+                              </div>
+                              <div className="flex justify-between items-center text-sm font-extrabold text-[var(--text-primary)]">
+                                <span>{m.homeTeam}</span>
+                                {m.score ? (
+                                  <span className="rounded-lg bg-yellow-400 px-2.5 py-0.5 text-xs font-black text-[#041024]">
+                                    {m.score}
+                                  </span>
+                                ) : (
+                                  <span className="text-xs text-[var(--text-muted)]">vs</span>
+                                )}
+                                <span>{m.awayTeam}</span>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {mod.key === "squad" && (
+                      <div className="space-y-4">
+                        <div className="flex flex-wrap gap-1.5">
+                          {["Todos", "Arquero", "Defensor", "Volante", "Delantero"].map((pos) => (
+                            <button
+                              key={pos}
+                              onClick={() => setPosFilter(pos)}
+                              className={`rounded-full px-3 py-1 text-xs font-semibold cursor-pointer ${
+                                posFilter === pos
+                                  ? "bg-yellow-400 text-[#041024]"
+                                  : "border border-[var(--border-subtle)] text-[var(--text-muted)]"
+                              }`}
+                            >
+                              {pos}
+                            </button>
+                          ))}
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                          {players.map((p) => (
+                            <div
+                              key={p.id}
+                              className="flex items-center justify-between rounded-2xl border border-[var(--border-subtle)] bg-black/20 px-3.5 py-2.5"
+                            >
+                              <div className="flex items-center gap-3">
+                                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-yellow-400/15 font-mono text-xs font-black text-[var(--accent-gold)]">
+                                  {p.number}
+                                </span>
+                                <div>
+                                  <div className="text-xs font-bold text-[var(--text-primary)]">
+                                    {p.name}
+                                  </div>
+                                  <div className="text-[11px] text-[var(--text-muted)]">
+                                    {p.position} • {p.nationality}
+                                  </div>
+                                </div>
+                              </div>
+                              <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] text-[var(--text-secondary)]">
+                                {p.status}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {mod.key === "audio_quotes" && (
+                      <div className="space-y-6">
+                        <div className="space-y-3">
+                          <h4 className="text-sm font-extrabold text-[var(--accent-gold)] uppercase tracking-wider">
+                            Voces Eternas (Audios Originales)
+                          </h4>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            {AUDIO_QUOTES.map((aq) => {
+                              const isQuotePlaying = playingAudioQuoteId === aq.id;
+                              const quoteEmbed = `https://www.youtube.com/embed?listType=search&list=${encodeURIComponent(
+                                `${aq.speaker} ${aq.title} boca`
+                              )}&autoplay=1`;
+
+                              return (
+                                <div
+                                  key={aq.id}
+                                  className="rounded-2xl border border-[var(--border-subtle)] bg-black/20 p-4 space-y-3"
+                                >
+                                  <div className="flex items-start justify-between gap-3">
+                                    <div>
+                                      <div className="text-sm font-bold text-[var(--text-primary)]">
+                                        {aq.speaker} —{" "}
+                                        <span className="text-[var(--accent-gold)]">{aq.title}</span>
+                                      </div>
+                                      <p className="text-xs text-[var(--text-muted)] italic mt-1">
+                                        “{aq.transcript}”
+                                      </p>
+                                      <p className="text-[10px] text-[var(--accent-gold)] mt-1">
+                                        {aq.sourceNote} • {aq.duration}
+                                      </p>
+                                    </div>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setPlayingAudioQuoteId(isQuotePlaying ? null : aq.id)
+                                      }
+                                      className="boca-gold-gradient inline-flex shrink-0 items-center gap-1 rounded-xl px-3 py-1.5 text-[11px] font-extrabold text-[#041024] cursor-pointer"
+                                    >
+                                      <Volume2 className="h-3.5 w-3.5" />
+                                      {isQuotePlaying ? "Cerrar" : "Escuchar acá"}
+                                    </button>
+                                  </div>
+
+                                  {isQuotePlaying && (
+                                    <div className="space-y-1.5">
+                                      {aq.audioUrl ? (
+                                        <audio controls autoPlay className="w-full h-9">
+                                          <source src={aq.audioUrl} type="audio/mpeg" />
+                                        </audio>
+                                      ) : (
+                                        <div
+                                          className="h-px w-px overflow-hidden opacity-0 pointer-events-none"
+                                          aria-hidden="true"
+                                        >
+                                          <iframe
+                                            src={quoteEmbed}
+                                            title={aq.title}
+                                            width="1"
+                                            height="1"
+                                            allow="autoplay; encrypted-media"
+                                          />
+                                        </div>
+                                      )}
+                                      {aq.youtubeUrl && (
+                                        <div className="flex justify-end">
+                                          <a
+                                            href={aq.youtubeUrl}
+                                            className="inline-flex items-center gap-1 text-[10px] font-semibold text-[var(--accent-gold)] hover:underline"
+                                          >
+                                            Ver video en YouTube <ExternalLink className="h-3 w-3" />
+                                          </a>
+                                        </div>
+                                      )}
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        </div>
+
+                        <div className="space-y-3 pt-2 border-t border-[var(--border-subtle)]">
+                          <h4 className="text-sm font-extrabold text-[var(--accent-gold)] uppercase tracking-wider">
+                            Fondos de Pantalla HD
+                          </h4>
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            {SAFE_MEDIA_REPOSITORY.map((item) => (
+                              <div
+                                key={item.id}
+                                className="group overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-black/20"
+                              >
+                                <div className="aspect-video w-full overflow-hidden">
+                                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                                  <img
+                                    src={item.src}
+                                    alt={item.title}
+                                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                                  />
+                                </div>
+                                <div className="flex items-center justify-between gap-2 p-3">
+                                  <div>
+                                    <p className="text-xs font-bold text-[var(--text-primary)]">
+                                      {item.title}
+                                    </p>
+                                    <p className="text-[11px] text-[var(--text-muted)]">
+                                      {item.category}
+                                    </p>
+                                  </div>
+                                  <a
+                                    href={item.src}
+                                    download={`${item.id}.jpg`}
+                                    className="inline-flex items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-white/5 px-2.5 py-1.5 text-[11px] font-semibold text-[var(--accent-gold)] hover:bg-yellow-400 hover:text-[#041024]"
+                                  >
+                                    <Download className="h-3.5 w-3.5" /> HD
+                                  </a>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* FILA 4: Interacción con el Hincha — Encuestas & Rankings */}
+      <FanPollsSection />
+    </main>
+  );
+}

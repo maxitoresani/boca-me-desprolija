@@ -1,0 +1,746 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import {
+  ArrowLeft,
+  Check,
+  Database,
+  LogIn,
+  LogOut,
+  Plus,
+  ShieldCheck,
+  SlidersHorizontal,
+  Trash2,
+  UserCheck,
+  Users,
+  Volume2,
+  X,
+} from "lucide-react";
+import { MODULES } from "@/data/siteConfig";
+import { AiIconPreset, useAppPreferences } from "@/components/ThemeProvider";
+import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
+
+type AdminTab = "config" | "sources" | "moderation" | "users";
+
+interface SourceRow {
+  id: string;
+  name: string;
+  platform: "Sitio Oficial" | "RSS" | "YouTube" | "X" | "Instagram" | "Radio/TV";
+  urlOrHandle: string;
+  active: boolean;
+}
+
+interface ModerationRow {
+  id: string;
+  kind: "Noticia" | "Cita X/IG" | "Audio Ídolo" | "Fondo";
+  authorOrSpeaker: string;
+  content: string;
+  sourceUrl: string;
+  status: "pending" | "approved" | "rejected";
+}
+
+interface UserRow {
+  id: string;
+  name: string;
+  email: string;
+  tier: "Gratuito" | "Suscriptor" | "Donante Superior" | "Habilitado por Maxi";
+  manualOverride: boolean;
+}
+
+const INITIAL_SOURCES: SourceRow[] = [
+  { id: "src1", name: "Sitio Oficial CABJ", platform: "Sitio Oficial", urlOrHandle: "https://www.bocajuniors.com.ar", active: true },
+  { id: "src2", name: "Tato Aguilera", platform: "X", urlOrHandle: "@Tato_Aguilera", active: true },
+  { id: "src3", name: "Augusto César", platform: "X", urlOrHandle: "@Augustocesar22", active: true },
+  { id: "src4", name: "Cadena Xeneize", platform: "YouTube", urlOrHandle: "@CadenaXeneize", active: true },
+  { id: "src5", name: "La Número 12", platform: "Instagram", urlOrHandle: "@lanumero12comar", active: true },
+];
+
+const INITIAL_MODERATION: ModerationRow[] = [
+  {
+    id: "mod1",
+    kind: "Cita X/IG",
+    authorOrSpeaker: "@Tato_Aguilera",
+    content: "Boca cerró la práctica con fútbol en espacios reducidos en Ezeiza.",
+    sourceUrl: "https://x.com",
+    status: "pending",
+  },
+  {
+    id: "mod2",
+    kind: "Audio Ídolo",
+    authorOrSpeaker: "Carlos Bianchi",
+    content: "Frase original sobre la mística copera en La Bombonera.",
+    sourceUrl: "https://youtube.com",
+    status: "pending",
+  },
+  {
+    id: "mod3",
+    kind: "Fondo",
+    authorOrSpeaker: "Comunidad",
+    content: "La Bombonera iluminada previa de Libertadores (HD)",
+    sourceUrl: "/images/bombonera-noche.jpg",
+    status: "approved",
+  },
+];
+
+const INITIAL_USERS: UserRow[] = [
+  { id: "u1", name: "Maxi (Admin)", email: "maxi@bocamedesprolija.com", tier: "Habilitado por Maxi", manualOverride: true },
+  { id: "u2", name: "Juan Román Hincha", email: "roman10@gmail.com", tier: "Suscriptor", manualOverride: false },
+  { id: "u3", name: "Martín Palermo Fan", email: "titan9@gmail.com", tier: "Donante Superior", manualOverride: false },
+  { id: "u4", name: "Visitante Demo", email: "hincha@gmail.com", tier: "Gratuito", manualOverride: false },
+];
+
+export function AdminDashboard() {
+  const {
+    enabledModules,
+    toggleModule,
+    aiIconPreset,
+    setAiIconPreset,
+    aiCustomImageUrl,
+    setAiCustomImageUrl,
+    nextMatchConfig,
+    setNextMatchConfig,
+  } = useAppPreferences();
+
+  const [tab, setTab] = useState<AdminTab>("config");
+  const [sources, setSources] = useState<SourceRow[]>(INITIAL_SOURCES);
+  const [modQueue, setModQueue] = useState<ModerationRow[]>(INITIAL_MODERATION);
+  const [users, setUsers] = useState<UserRow[]>(INITIAL_USERS);
+
+  // Quick-add states
+  const [newSourceName, setNewSourceName] = useState("");
+  const [newSourcePlatform, setNewSourcePlatform] = useState<SourceRow["platform"]>("X");
+  const [newSourceHandle, setNewSourceHandle] = useState("");
+
+  const [newModKind, setNewModKind] = useState<ModerationRow["kind"]>("Cita X/IG");
+  const [newModAuthor, setNewModAuthor] = useState("");
+  const [newModContent, setNewModContent] = useState("");
+  const [newModUrl, setNewModUrl] = useState("");
+
+  // Curator agent state
+  const [curatorFeedUrl, setCuratorFeedUrl] = useState("");
+  const [curatorSourceName, setCuratorSourceName] = useState("");
+  const [curatorStatus, setCuratorStatus] = useState<string | null>(null);
+  const [curatorLoading, setCuratorLoading] = useState(false);
+
+  // Auth state (Supabase Google Sign-In when configured)
+  const supabaseReady = isSupabaseConfigured();
+  const [userEmail, setUserEmail] = useState<string | null>(null);
+
+  useEffect(() => {
+    const supabase = createSupabaseBrowserClient();
+    if (!supabase) return;
+
+    supabase.auth.getUser().then(({ data }) => {
+      setUserEmail(data.user?.email ?? null);
+    });
+  }, []);
+
+  const handleGoogleLogin = async () => {
+    const supabase = createSupabaseBrowserClient();
+    if (!supabase) return;
+    await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: `${window.location.origin}/admin` },
+    });
+  };
+
+  const handleLogout = async () => {
+    const supabase = createSupabaseBrowserClient();
+    if (!supabase) return;
+    await supabase.auth.signOut();
+    setUserEmail(null);
+  };
+
+  const handleAddSource = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newSourceName.trim() || !newSourceHandle.trim()) return;
+    setSources((prev) => [
+      {
+        id: `src-${Date.now()}`,
+        name: newSourceName.trim(),
+        platform: newSourcePlatform,
+        urlOrHandle: newSourceHandle.trim(),
+        active: true,
+      },
+      ...prev,
+    ]);
+    setNewSourceName("");
+    setNewSourceHandle("");
+  };
+
+  const handleAddModItem = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newModAuthor.trim() || !newModContent.trim()) return;
+    setModQueue((prev) => [
+      {
+        id: `mod-${Date.now()}`,
+        kind: newModKind,
+        authorOrSpeaker: newModAuthor.trim(),
+        content: newModContent.trim(),
+        sourceUrl: newModUrl.trim() || "https://bocajuniors.com.ar",
+        status: "approved",
+      },
+      ...prev,
+    ]);
+    setNewModAuthor("");
+    setNewModContent("");
+    setNewModUrl("");
+  };
+
+  const handleRunCurator = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!curatorFeedUrl.trim() || curatorLoading) return;
+    setCuratorLoading(true);
+    setCuratorStatus(null);
+    try {
+      const res = await fetch("/api/curator", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          feedUrl: curatorFeedUrl.trim(),
+          sourceName: curatorSourceName.trim() || "Fuente RSS/YouTube",
+        }),
+      });
+      const data = (await res.json()) as {
+        count?: number;
+        items?: ModerationRow[];
+        error?: string;
+      };
+      if (!res.ok || !data.items) {
+        setCuratorStatus(data.error || "No se pudieron traer ítems.");
+      } else {
+        setModQueue((prev) => [...data.items!, ...prev]);
+        setCuratorStatus(`Se agregaron ${data.count ?? data.items.length} ítems pendientes.`);
+        setCuratorFeedUrl("");
+        setCuratorSourceName("");
+      }
+    } catch {
+      setCuratorStatus("Error de red al ejecutar el agente curador.");
+    } finally {
+      setCuratorLoading(false);
+    }
+  };
+
+  return (
+    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 space-y-6">
+      {/* Top Bar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-3xl border border-[var(--border-subtle)] boca-glass p-5">
+        <div className="flex items-center gap-3">
+          <div className="flex h-11 w-11 items-center justify-center rounded-2xl boca-gold-gradient text-[#041024] shadow">
+            <ShieldCheck className="h-6 w-6" />
+          </div>
+          <div>
+            <h1 className="text-xl sm:text-2xl font-black text-[var(--text-primary)]">
+              Panel de Supervisión — Maxi
+            </h1>
+            <p className="text-xs text-[var(--text-muted)]">
+              Control total de módulos, fuentes aprobadas, citas, audios, fondos y socios.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold ${
+              supabaseReady
+                ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
+                : "bg-yellow-400/15 text-[var(--accent-gold)] border border-yellow-400/30"
+            }`}
+          >
+            <Database className="h-3.5 w-3.5" />
+            {supabaseReady ? "Supabase Conectado" : "Modo Preview Local"}
+          </span>
+
+          {supabaseReady &&
+            (userEmail ? (
+              <button
+                onClick={handleLogout}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-xs font-bold text-[var(--text-primary)] hover:border-yellow-400 cursor-pointer"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                Salir ({userEmail})
+              </button>
+            ) : (
+              <button
+                onClick={handleGoogleLogin}
+                className="boca-gold-gradient inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-extrabold text-[#041024] cursor-pointer"
+              >
+                <LogIn className="h-3.5 w-3.5" />
+                Ingresar con Google
+              </button>
+            ))}
+
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-xs font-bold text-[var(--text-primary)] hover:border-yellow-400"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Volver al sitio
+          </Link>
+        </div>
+      </div>
+
+      {/* Tabs */}
+      <div className="flex flex-wrap gap-2">
+        {[
+          { id: "config", label: "Módulos & Asistente IA", icon: SlidersHorizontal },
+          { id: "sources", label: "Fuentes Aprobadas", icon: ShieldCheck },
+          { id: "moderation", label: "Bandeja de Moderación & Carga", icon: Volume2 },
+          { id: "users", label: "Usuarios & Socios", icon: Users },
+        ].map((item) => {
+          const Icon = item.icon;
+          return (
+            <button
+              key={item.id}
+              onClick={() => setTab(item.id as AdminTab)}
+              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition cursor-pointer ${
+                tab === item.id
+                  ? "boca-gold-gradient text-[#041024] shadow"
+                  : "border border-[var(--border-subtle)] boca-glass text-[var(--text-secondary)] hover:border-yellow-400"
+              }`}
+            >
+              <Icon className="h-4 w-4" />
+              {item.label}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* TAB 1: CONFIG & IA ICON */}
+      {tab === "config" && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="lg:col-span-7 rounded-3xl border border-[var(--border-subtle)] boca-glass p-6 space-y-4">
+            <h2 className="text-lg font-extrabold text-[var(--text-primary)]">
+              Módulos Activos
+            </h2>
+            <div className="space-y-2 max-h-[420px] overflow-y-auto pr-1">
+              {MODULES.map((m) => (
+                <div
+                  key={m.key}
+                  className="flex items-center justify-between rounded-2xl border border-[var(--border-subtle)] bg-black/20 px-4 py-2.5"
+                >
+                  <div>
+                    <div className="text-sm font-bold text-[var(--text-primary)]">{m.title}</div>
+                    <div className="text-[11px] text-[var(--text-muted)]">{m.category}</div>
+                  </div>
+                  <button
+                    onClick={() => toggleModule(m.key)}
+                    className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition ${
+                      enabledModules[m.key] ? "bg-yellow-400" : "bg-slate-600"
+                    }`}
+                  >
+                    <span
+                      className={`inline-block h-5 w-5 transform rounded-full bg-[#041024] transition ${
+                        enabledModules[m.key] ? "translate-x-5" : "translate-x-0"
+                      }`}
+                    />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 rounded-3xl border border-[var(--border-subtle)] boca-glass p-6 space-y-4">
+            <h2 className="text-lg font-extrabold text-[var(--text-primary)]">
+              Ícono Flotante del Asistente IA
+            </h2>
+            <p className="text-xs text-[var(--text-muted)]">
+              Elegí el ícono que ven los visitantes abajo a la derecha (Mono Bostero, Chucky Bostero
+              o imagen propia).
+            </p>
+            <div className="grid grid-cols-3 gap-2">
+              {[
+                { id: "mono-bostero", label: "Mono Bostero", emoji: "🐵" },
+                { id: "chucky-bostero", label: "Chucky Bostero", emoji: "😈" },
+                { id: "bot-azul-oro", label: "Bot Clásico", emoji: "🤖" },
+              ].map((opt) => (
+                <button
+                  key={opt.id}
+                  onClick={() => setAiIconPreset(opt.id as AiIconPreset)}
+                  className={`rounded-2xl border p-3 text-center text-xs font-bold cursor-pointer ${
+                    aiIconPreset === opt.id
+                      ? "border-yellow-400 bg-yellow-400/20 text-[var(--accent-gold)]"
+                      : "border-[var(--border-subtle)] bg-black/20 text-[var(--text-secondary)]"
+                  }`}
+                >
+                  <div className="text-2xl mb-1">{opt.emoji}</div>
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="space-y-1.5 pt-2">
+              <label className="text-xs font-bold text-[var(--text-primary)]">
+                O URL de imagen personalizada (Chucky / Mono / Escudo):
+              </label>
+              <input
+                type="url"
+                value={aiCustomImageUrl}
+                onChange={(e) => {
+                  setAiCustomImageUrl(e.target.value);
+                  if (e.target.value.trim()) setAiIconPreset("custom");
+                }}
+                placeholder="https://..."
+                className="w-full rounded-xl border border-[var(--border-subtle)] bg-black/25 px-3.5 py-2 text-xs text-[var(--text-primary)]"
+              />
+            </div>
+
+            {/* Configurar Próximo Partido & Cuenta Regresiva */}
+            <div className="pt-3 border-t border-[var(--border-subtle)] space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-extrabold text-[var(--accent-gold)] uppercase tracking-wider">
+                  Próximo Partido & Cuenta Regresiva
+                </span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setNextMatchConfig({
+                      ...nextMatchConfig,
+                      confirmed: !nextMatchConfig.confirmed,
+                    })
+                  }
+                  className={`rounded-full px-2.5 py-1 text-[10px] font-bold cursor-pointer ${
+                    nextMatchConfig.confirmed
+                      ? "bg-emerald-500/20 text-emerald-300"
+                      : "bg-slate-600/40 text-slate-200"
+                  }`}
+                >
+                  {nextMatchConfig.confirmed ? "Fecha Confirmada" : "Sin Fecha Confirmada"}
+                </button>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  value={nextMatchConfig.rival}
+                  onChange={(e) =>
+                    setNextMatchConfig({ ...nextMatchConfig, rival: e.target.value })
+                  }
+                  placeholder="Rival"
+                  className="rounded-xl border border-[var(--border-subtle)] bg-black/25 px-3 py-1.5 text-xs text-[var(--text-primary)]"
+                />
+                <input
+                  type="text"
+                  value={nextMatchConfig.competition}
+                  onChange={(e) =>
+                    setNextMatchConfig({ ...nextMatchConfig, competition: e.target.value })
+                  }
+                  placeholder="Torneo"
+                  className="rounded-xl border border-[var(--border-subtle)] bg-black/25 px-3 py-1.5 text-xs text-[var(--text-primary)]"
+                />
+              </div>
+
+              <input
+                type="datetime-local"
+                value={nextMatchConfig.isoDate ? nextMatchConfig.isoDate.slice(0, 16) : ""}
+                onChange={(e) =>
+                  setNextMatchConfig({
+                    ...nextMatchConfig,
+                    confirmed: Boolean(e.target.value),
+                    isoDate: e.target.value ? `${e.target.value}:00-03:00` : "",
+                  })
+                }
+                className="w-full rounded-xl border border-[var(--border-subtle)] bg-black/25 px-3 py-1.5 text-xs text-[var(--text-primary)]"
+              />
+            </div>
+
+            {!supabaseReady && (
+              <div className="rounded-2xl border border-yellow-400/30 bg-yellow-400/10 p-4 text-xs text-[var(--text-secondary)] space-y-1">
+                <strong className="text-[var(--accent-gold)]">Para conectar Supabase ($0):</strong>
+                <p>
+                  1. Creá un proyecto gratis en Supabase y ejecutá{" "}
+                  <code className="text-yellow-300">supabase/schema.sql</code>.
+                </p>
+                <p>
+                  2. Copiá <code className="text-yellow-300">.env.example</code> a{" "}
+                  <code className="text-yellow-300">.env.local</code> con tus claves y activá Google
+                  Auth.
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 2: APPROVED SOURCES */}
+      {tab === "sources" && (
+        <div className="rounded-3xl border border-[var(--border-subtle)] boca-glass p-6 space-y-5">
+          <h2 className="text-lg font-extrabold text-[var(--text-primary)]">
+            Fuentes Aprobadas (Sitios, RSS, YouTube, X, Instagram)
+          </h2>
+
+          <form onSubmit={handleAddSource} className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+            <input
+              type="text"
+              value={newSourceName}
+              onChange={(e) => setNewSourceName(e.target.value)}
+              placeholder="Nombre (ej. Planeta Boca)"
+              className="rounded-xl border border-[var(--border-subtle)] bg-black/25 px-3 py-2 text-xs text-[var(--text-primary)]"
+            />
+            <select
+              value={newSourcePlatform}
+              onChange={(e) => setNewSourcePlatform(e.target.value as SourceRow["platform"])}
+              className="rounded-xl border border-[var(--border-subtle)] bg-[#071936] px-3 py-2 text-xs text-white"
+            >
+              <option value="X">X (Twitter)</option>
+              <option value="Instagram">Instagram</option>
+              <option value="YouTube">YouTube</option>
+              <option value="RSS">RSS / Web</option>
+              <option value="Sitio Oficial">Sitio Oficial</option>
+              <option value="Radio/TV">Radio / TV</option>
+            </select>
+            <input
+              type="text"
+              value={newSourceHandle}
+              onChange={(e) => setNewSourceHandle(e.target.value)}
+              placeholder="@usuario o URL"
+              className="rounded-xl border border-[var(--border-subtle)] bg-black/25 px-3 py-2 text-xs text-[var(--text-primary)]"
+            />
+            <button
+              type="submit"
+              className="boca-gold-gradient inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold text-[#041024] cursor-pointer"
+            >
+              <Plus className="h-4 w-4" />
+              Agregar fuente
+            </button>
+          </form>
+
+          <div className="space-y-2">
+            {sources.map((src) => (
+              <div
+                key={src.id}
+                className="flex items-center justify-between rounded-2xl border border-[var(--border-subtle)] bg-black/20 px-4 py-3"
+              >
+                <div>
+                  <div className="text-sm font-bold text-[var(--text-primary)]">{src.name}</div>
+                  <div className="text-xs text-[var(--accent-gold)]">
+                    {src.platform} • {src.urlOrHandle}
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() =>
+                      setSources((prev) =>
+                        prev.map((s) => (s.id === src.id ? { ...s, active: !s.active } : s))
+                      )
+                    }
+                    className={`rounded-full px-3 py-1 text-xs font-bold cursor-pointer ${
+                      src.active
+                        ? "bg-emerald-500/20 text-emerald-300"
+                        : "bg-slate-600/30 text-slate-300"
+                    }`}
+                  >
+                    {src.active ? "Activa" : "Pausada"}
+                  </button>
+                  <button
+                    onClick={() => setSources((prev) => prev.filter((s) => s.id !== src.id))}
+                    className="rounded-lg p-1.5 text-slate-400 hover:text-red-400 cursor-pointer"
+                    aria-label="Eliminar fuente"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 3: MODERATION & QUICK PUBLISH */}
+      {tab === "moderation" && (
+        <div className="rounded-3xl border border-[var(--border-subtle)] boca-glass p-6 space-y-5">
+          <h2 className="text-lg font-extrabold text-[var(--text-primary)]">
+            Bandeja de Moderación & Carga Rápida (X, Instagram, Audios, Fondos)
+          </h2>
+
+          {/* Agente Curador RSS / YouTube ($0) */}
+          <form
+            onSubmit={handleRunCurator}
+            className="rounded-2xl border border-yellow-400/30 bg-yellow-400/10 p-4 space-y-2.5"
+          >
+            <div className="text-xs font-extrabold text-[var(--accent-gold)]">
+              Agente Curador Automático ($0 — RSS / Feed de YouTube)
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
+              <input
+                type="text"
+                value={curatorSourceName}
+                onChange={(e) => setCuratorSourceName(e.target.value)}
+                placeholder="Nombre de la fuente"
+                className="rounded-xl border border-[var(--border-subtle)] bg-black/25 px-3 py-2 text-xs text-[var(--text-primary)]"
+              />
+              <input
+                type="url"
+                value={curatorFeedUrl}
+                onChange={(e) => setCuratorFeedUrl(e.target.value)}
+                placeholder="URL del RSS o feed XML de YouTube"
+                className="sm:col-span-2 rounded-xl border border-[var(--border-subtle)] bg-black/25 px-3 py-2 text-xs text-[var(--text-primary)]"
+              />
+              <button
+                type="submit"
+                disabled={curatorLoading}
+                className="boca-gold-gradient rounded-xl px-4 py-2 text-xs font-extrabold text-[#041024] disabled:opacity-50 cursor-pointer"
+              >
+                {curatorLoading ? "Leyendo..." : "Traer pendientes"}
+              </button>
+            </div>
+            {curatorStatus && (
+              <p className="text-[11px] font-semibold text-yellow-200">{curatorStatus}</p>
+            )}
+          </form>
+
+          <form onSubmit={handleAddModItem} className="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
+            <select
+              value={newModKind}
+              onChange={(e) => setNewModKind(e.target.value as ModerationRow["kind"])}
+              className="rounded-xl border border-[var(--border-subtle)] bg-[#071936] px-3 py-2 text-xs text-white"
+            >
+              <option value="Cita X/IG">Cita X / IG</option>
+              <option value="Noticia">Noticia</option>
+              <option value="Audio Ídolo">Audio Ídolo</option>
+              <option value="Fondo">Fondo de pantalla</option>
+            </select>
+            <input
+              type="text"
+              value={newModAuthor}
+              onChange={(e) => setNewModAuthor(e.target.value)}
+              placeholder="Autor / Ídolo"
+              className="rounded-xl border border-[var(--border-subtle)] bg-black/25 px-3 py-2 text-xs text-[var(--text-primary)]"
+            />
+            <input
+              type="text"
+              value={newModContent}
+              onChange={(e) => setNewModContent(e.target.value)}
+              placeholder="Cita textual o título"
+              className="sm:col-span-2 rounded-xl border border-[var(--border-subtle)] bg-black/25 px-3 py-2 text-xs text-[var(--text-primary)]"
+            />
+            <button
+              type="submit"
+              className="boca-gold-gradient inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold text-[#041024] cursor-pointer"
+            >
+              <Plus className="h-4 w-4" />
+              Publicar
+            </button>
+          </form>
+
+          <div className="space-y-2.5">
+            {modQueue.map((item) => (
+              <div
+                key={item.id}
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-black/20 p-4"
+              >
+                <div>
+                  <div className="flex items-center gap-2 text-[11px]">
+                    <span className="rounded-full bg-yellow-400/20 px-2 py-0.5 font-bold text-[var(--accent-gold)]">
+                      {item.kind}
+                    </span>
+                    <span className="font-bold text-[var(--text-primary)]">
+                      {item.authorOrSpeaker}
+                    </span>
+                  </div>
+                  <p className="text-xs text-[var(--text-secondary)] mt-1">{item.content}</p>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${
+                      item.status === "approved"
+                        ? "bg-emerald-500/20 text-emerald-300"
+                        : item.status === "rejected"
+                        ? "bg-red-500/20 text-red-300"
+                        : "bg-yellow-400/20 text-yellow-300"
+                    }`}
+                  >
+                    {item.status === "approved"
+                      ? "Aprobado"
+                      : item.status === "rejected"
+                      ? "Rechazado"
+                      : "Pendiente"}
+                  </span>
+                  <button
+                    onClick={() =>
+                      setModQueue((prev) =>
+                        prev.map((m) => (m.id === item.id ? { ...m, status: "approved" } : m))
+                      )
+                    }
+                    className="rounded-lg bg-emerald-500/20 p-1.5 text-emerald-300 hover:bg-emerald-500/30 cursor-pointer"
+                    title="Aprobar"
+                  >
+                    <Check className="h-4 w-4" />
+                  </button>
+                  <button
+                    onClick={() =>
+                      setModQueue((prev) =>
+                        prev.map((m) => (m.id === item.id ? { ...m, status: "rejected" } : m))
+                      )
+                    }
+                    className="rounded-lg bg-red-500/20 p-1.5 text-red-300 hover:bg-red-500/30 cursor-pointer"
+                    title="Rechazar"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 4: USERS & MANUAL OVERRIDE */}
+      {tab === "users" && (
+        <div className="rounded-3xl border border-[var(--border-subtle)] boca-glass p-6 space-y-4">
+          <div>
+            <h2 className="text-lg font-extrabold text-[var(--text-primary)]">
+              Usuarios, Suscriptores y Habilitación Manual
+            </h2>
+            <p className="text-xs text-[var(--text-muted)]">
+              Habilitá o quitá acceso total con un clic a quienes donen por fuera o a quienes vos
+              elijas.
+            </p>
+          </div>
+
+          <div className="space-y-2">
+            {users.map((u) => (
+              <div
+                key={u.id}
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-black/20 px-4 py-3"
+              >
+                <div>
+                  <div className="text-sm font-bold text-[var(--text-primary)]">{u.name}</div>
+                  <div className="text-xs text-[var(--text-muted)]">
+                    {u.email} • <span className="text-[var(--accent-gold)]">{u.tier}</span>
+                  </div>
+                </div>
+
+                <button
+                  onClick={() =>
+                    setUsers((prev) =>
+                      prev.map((row) =>
+                        row.id === u.id
+                          ? {
+                              ...row,
+                              manualOverride: !row.manualOverride,
+                              tier: !row.manualOverride ? "Habilitado por Maxi" : "Gratuito",
+                            }
+                          : row
+                      )
+                    )
+                  }
+                  className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold cursor-pointer ${
+                    u.manualOverride
+                      ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/35"
+                      : "border border-yellow-400/40 bg-yellow-400/10 text-[var(--accent-gold)]"
+                  }`}
+                >
+                  <UserCheck className="h-4 w-4" />
+                  {u.manualOverride ? "Acceso Total Activo" : "Habilitar Acceso Total"}
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
