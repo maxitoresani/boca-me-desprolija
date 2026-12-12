@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { ExternalLink, Music, Pause, Play, SkipBack, SkipForward } from "lucide-react";
 import { SONGS_LIST } from "@/data/cultureData";
 
@@ -8,8 +8,22 @@ export function MusicPlayerPanel() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [showLyrics, setShowLyrics] = useState(true);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   const currentSong = SONGS_LIST[currentIndex] ?? SONGS_LIST[0];
+  const hasLocalAudio = Boolean(currentSong.audioUrl);
+
+  useEffect(() => {
+    const el = audioRef.current;
+    if (!el || !hasLocalAudio) return;
+    if (isPlaying) {
+      el.play().catch(() => {
+        // autoplay blocked by browser
+      });
+    } else {
+      el.pause();
+    }
+  }, [isPlaying, currentIndex, hasLocalAudio]);
 
   const handlePrev = () => {
     setCurrentIndex((i) => (i - 1 + SONGS_LIST.length) % SONGS_LIST.length);
@@ -27,9 +41,9 @@ export function MusicPlayerPanel() {
   };
 
   const isValidVideoId = /^[a-zA-Z0-9_-]{11}$/.test(currentSong.youtubeId);
-  const embedSrc = isValidVideoId
-    ? `https://www.youtube.com/embed/${currentSong.youtubeId}?autoplay=1&rel=0`
-    : `https://www.youtube.com/embed/ZSmnIHhGdVs?autoplay=1&rel=0`;
+  const embedSrc = `https://www.youtube.com/embed/${
+    isValidVideoId ? currentSong.youtubeId : "ZSmnIHhGdVs"
+  }?autoplay=1&rel=0`;
 
   return (
     <div className="space-y-4">
@@ -42,7 +56,12 @@ export function MusicPlayerPanel() {
             </div>
             <div className="min-w-0">
               <span className="text-[10px] font-bold uppercase tracking-wider text-yellow-300">
-                {isPlaying ? "Sonando en la web" : "Listo para sonar"} • {currentSong.type}
+                {isPlaying
+                  ? hasLocalAudio
+                    ? "Sonando desde servidor local"
+                    : "Sonando vía YouTube (audio)"
+                  : "Listo para sonar"}{" "}
+                • {currentSong.type}
               </span>
               <h4 className="text-sm font-black leading-tight truncate">{currentSong.title}</h4>
               <p className="text-[11px] text-slate-300 truncate">{currentSong.artist}</p>
@@ -80,18 +99,30 @@ export function MusicPlayerPanel() {
           </div>
         </div>
 
-        {/* Reproductor oculto (solo audio, sin miniatura visual de YouTube) */}
-        {isPlaying && (
-          <div className="h-px w-px overflow-hidden opacity-0 pointer-events-none" aria-hidden="true">
-            <iframe
-              key={`${currentSong.id}-${isPlaying}`}
-              src={embedSrc}
-              title={currentSong.title}
-              width="1"
-              height="1"
-              allow="autoplay; encrypted-media"
-            />
-          </div>
+        {/* Prioridad 1: Pista MP3 local/propia (arranque instantáneo) */}
+        {hasLocalAudio ? (
+          <audio
+            ref={audioRef}
+            key={currentSong.id}
+            src={currentSong.audioUrl}
+            controls
+            onEnded={handleNext}
+            className="w-full h-9"
+          />
+        ) : (
+          /* Prioridad 2: Audio oculto de YouTube mientras se cargan los MP3 locales */
+          isPlaying && (
+            <div className="h-px w-px overflow-hidden opacity-0 pointer-events-none" aria-hidden="true">
+              <iframe
+                key={`${currentSong.id}-${isPlaying}`}
+                src={embedSrc}
+                title={currentSong.title}
+                width="1"
+                height="1"
+                allow="autoplay; encrypted-media"
+              />
+            </div>
+          )
         )}
 
         <div className="flex items-center justify-between text-[11px] text-slate-300">
@@ -103,9 +134,9 @@ export function MusicPlayerPanel() {
             {showLyrics ? "Ocultar letra" : "Ver letra"}
           </button>
           <a
-            href={`https://www.youtube.com/watch?v=${
-              isValidVideoId ? currentSong.youtubeId : "ZSmnIHhGdVs"
-            }`}
+            href={`https://www.youtube.com/results?search_query=${encodeURIComponent(
+              `${currentSong.title} ${currentSong.artist} boca juniors`
+            )}`}
             className="inline-flex items-center gap-1 text-slate-300 hover:text-yellow-300"
           >
             Ver video en YouTube <ExternalLink className="h-3 w-3" />

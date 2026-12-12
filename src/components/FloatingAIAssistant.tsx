@@ -41,7 +41,7 @@ function AiAvatar({
   customUrl: string;
   size?: "sm" | "md";
 }) {
-  const dim = size === "sm" ? "h-7 w-7 text-sm" : "h-12 w-12 text-xl";
+  const dim = size === "sm" ? "h-8 w-8 text-sm" : "h-14 w-14 text-2xl";
 
   if (preset === "custom" && customUrl.trim()) {
     return (
@@ -56,14 +56,13 @@ function AiAvatar({
 
   if (preset === "mono-bostero") {
     return (
-      <div
-        className={`${dim} flex items-center justify-center rounded-full boca-stripe border-2 border-yellow-400 shadow-lg select-none`}
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src="/images/mono-bostero.jpg"
+        alt="Mono Bostero"
+        className={`${dim} rounded-full object-cover border-2 border-yellow-400 shadow-lg`}
         title="Mono Bostero"
-      >
-        <span role="img" aria-label="Mono Bostero">
-          🐵
-        </span>
-      </div>
+      />
     );
   }
 

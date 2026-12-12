@@ -38,6 +38,7 @@ export interface SongItem {
   artist: string;
   type: "La 12" | "Banda / Rock";
   lyricsPreview: string;
+  audioUrl?: string;
   youtubeId: string;
 }
 
