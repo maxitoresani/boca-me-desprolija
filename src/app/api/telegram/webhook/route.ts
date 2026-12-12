@@ -227,11 +227,14 @@ export async function POST(req: NextRequest) {
       await sendTelegramMessage(
         token,
         chatId,
-        `💙💛 *Centro de Control — Boca me desprolija*\n\n` +
+        `💙💛 Centro de Control — Boca me desprolija\n\n` +
           `Podés manejar todo desde acá:\n` +
-          `• *Compartime un link de X, Instagram o Noticia* (podés sumar una frase/cita al lado) y te pregunto cómo publicarlo.\n` +
-          `• \`/fuente Nombre | RSS | URL\` — Agrega una fuente aprobada.\n` +
-          `• \`/estado\` — Ver pendientes y fuentes activas.\n`,
+          `• Compartime un link de X, Instagram o Noticia y elegí cómo publicarlo.\n` +
+          `• /alta Jugador | Detalle — Suma un refuerzo confirmado.\n` +
+          `• /baja Jugador | Detalle — Suma una baja confirmada.\n` +
+          `• /rumor Jugador | Detalle — Suma un rumor de mercado.\n` +
+          `• /fuente Nombre | RSS o YouTube | https://... — Agrega una fuente.\n` +
+          `• /estado — Ver pendientes y fuentes activas.\n`,
         {
           inline_keyboard: [
             [
@@ -240,6 +243,67 @@ export async function POST(req: NextRequest) {
             ],
           ],
         }
+      );
+      return NextResponse.json({ ok: true });
+    }
+
+    // Comandos Mercado de Pases: /alta, /baja, /rumor
+    if (
+      text.startsWith("/alta ") ||
+      text.startsWith("/baja ") ||
+      text.startsWith("/rumor ")
+    ) {
+      const kind = text.startsWith("/alta ")
+        ? "Alta"
+        : text.startsWith("/baja ")
+        ? "Baja"
+        : "Rumor";
+      const raw = text.replace(/^\/(alta|baja|rumor)\s+/i, "");
+      const [player, detail] = raw.split("|").map((s) => s.trim());
+
+      if (!player) {
+        await sendTelegramMessage(
+          token,
+          chatId,
+          `Formato: /${kind.toLowerCase()} Nombre Jugador | Detalle u origen/destino`
+        );
+        return NextResponse.json({ ok: true });
+      }
+
+      const { data: settingsRow } = await supabaseAdmin
+        .from("site_settings")
+        .select("modules_config")
+        .eq("id", 1)
+        .maybeSingle();
+
+      const currentConfig =
+        (settingsRow?.modules_config as Record<string, unknown> | null) || {};
+      const prevTransfers = Array.isArray(currentConfig.transfers)
+        ? currentConfig.transfers
+        : [];
+
+      const newMove = {
+        id: `tr-${Date.now()}`,
+        kind,
+        player,
+        detail: detail || (kind === "Rumor" ? "En negociación" : "Confirmado"),
+        confirmed: kind !== "Rumor",
+        dateLabel: "Hoy",
+      };
+
+      await supabaseAdmin.from("site_settings").upsert({
+        id: 1,
+        modules_config: {
+          ...currentConfig,
+          transfers: [newMove, ...prevTransfers].slice(0, 30),
+        },
+        updated_at: new Date().toISOString(),
+      });
+
+      await sendTelegramMessage(
+        token,
+        chatId,
+        `✅ Mercado de Pases actualizado:\n[${kind}] ${player} — ${newMove.detail}`
       );
       return NextResponse.json({ ok: true });
     }

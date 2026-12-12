@@ -25,7 +25,13 @@ import { BOCA_CHICANAS, MODULES, ModuleKey } from "@/data/siteConfig";
 import { BOCA_EFEMERIDES, EfemerideItem, getTodayEfemeride } from "@/data/efemerides";
 import { SAFE_MEDIA_REPOSITORY } from "@/data/media";
 import { CURATED_NEWS, CuratedNewsItem, JOURNALIST_QUOTES, JournalistQuote } from "@/data/newsAndQuotes";
-import { FIXTURE_MATCHES, SQUAD_PLAYERS } from "@/data/clubData";
+import {
+  CURRENT_MANAGER,
+  FIXTURE_MATCHES,
+  INITIAL_TRANSFERS,
+  SQUAD_PLAYERS,
+  TransferMove,
+} from "@/data/clubData";
 import { AUDIO_QUOTES } from "@/data/cultureData";
 import { useAppPreferences } from "./ThemeProvider";
 import { CountdownBanner } from "./CountdownBanner";
@@ -63,12 +69,14 @@ export function HomePreview() {
   const [quotePlatform, setQuotePlatform] = useState<string>("Todas");
   const [expandedCard, setExpandedCard] = useState<ModuleKey | null>(null);
   const [matchTab, setMatchTab] = useState<"upcoming" | "finished">("upcoming");
+  const [squadTab, setSquadTab] = useState<"plantel" | "mercado">("plantel");
   const [posFilter, setPosFilter] = useState<string>("Todos");
   const [playingAudioQuoteId, setPlayingAudioQuoteId] = useState<string | null>(null);
   const [efemerideModalOpen, setEfemerideModalOpen] = useState(false);
   const [todayEfemeride, setTodayEfemeride] = useState<EfemerideItem | null>(null);
   const [liveNews, setLiveNews] = useState<CuratedNewsItem[]>(CURATED_NEWS);
   const [liveQuotes, setLiveQuotes] = useState<JournalistQuote[]>(JOURNALIST_QUOTES);
+  const [liveTransfers, setLiveTransfers] = useState<TransferMove[]>(INITIAL_TRANSFERS);
 
   useEffect(() => {
     setTodayEfemeride(getTodayEfemeride(new Date()));
@@ -77,6 +85,7 @@ export function HomePreview() {
       .then((r) => r.json())
       .then((data: {
         connected?: boolean;
+        settings?: { modules_config?: { transfers?: TransferMove[] } } | null;
         curatedItems?: Array<{
           id: string;
           item_type: string;
@@ -121,6 +130,10 @@ export function HomePreview() {
 
         if (dbNews.length > 0) setLiveNews([...dbNews, ...CURATED_NEWS]);
         if (dbQuotes.length > 0) setLiveQuotes([...dbQuotes, ...JOURNALIST_QUOTES]);
+        const dbTransfers = data.settings?.modules_config?.transfers;
+        if (Array.isArray(dbTransfers) && dbTransfers.length > 0) {
+          setLiveTransfers([...dbTransfers, ...INITIAL_TRANSFERS]);
+        }
       })
       .catch(() => {
         // mantener datos iniciales
@@ -602,46 +615,109 @@ export function HomePreview() {
 
                     {mod.key === "squad" && (
                       <div className="space-y-4">
-                        <div className="flex flex-wrap gap-1.5">
-                          {["Todos", "Arquero", "Defensor", "Volante", "Delantero"].map((pos) => (
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                          <div className="text-xs font-bold text-[var(--accent-gold)]">
+                            DT: {CURRENT_MANAGER.name}
+                          </div>
+                          <div className="inline-flex rounded-xl border border-[var(--border-subtle)] bg-black/20 p-0.5 self-start">
                             <button
-                              key={pos}
-                              onClick={() => setPosFilter(pos)}
-                              className={`rounded-full px-3 py-1 text-xs font-semibold cursor-pointer ${
-                                posFilter === pos
+                              onClick={() => setSquadTab("plantel")}
+                              className={`rounded-lg px-3 py-1 text-xs font-bold cursor-pointer ${
+                                squadTab === "plantel"
                                   ? "bg-yellow-400 text-[#041024]"
-                                  : "border border-[var(--border-subtle)] text-[var(--text-muted)]"
+                                  : "text-[var(--text-muted)]"
                               }`}
                             >
-                              {pos}
+                              Plantel Actual ({SQUAD_PLAYERS.length})
                             </button>
-                          ))}
-                        </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-                          {players.map((p) => (
-                            <div
-                              key={p.id}
-                              className="flex items-center justify-between rounded-2xl border border-[var(--border-subtle)] bg-black/20 px-3.5 py-2.5"
+                            <button
+                              onClick={() => setSquadTab("mercado")}
+                              className={`rounded-lg px-3 py-1 text-xs font-bold cursor-pointer ${
+                                squadTab === "mercado"
+                                  ? "bg-yellow-400 text-[#041024]"
+                                  : "text-[var(--text-muted)]"
+                              }`}
                             >
-                              <div className="flex items-center gap-3">
-                                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-yellow-400/15 font-mono text-xs font-black text-[var(--accent-gold)]">
-                                  {p.number}
-                                </span>
-                                <div>
-                                  <div className="text-xs font-bold text-[var(--text-primary)]">
-                                    {p.name}
-                                  </div>
-                                  <div className="text-[11px] text-[var(--text-muted)]">
-                                    {p.position} • {p.nationality}
-                                  </div>
-                                </div>
-                              </div>
-                              <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] text-[var(--text-secondary)]">
-                                {p.status}
-                              </span>
-                            </div>
-                          ))}
+                              Mercado de Pases ({liveTransfers.length})
+                            </button>
+                          </div>
                         </div>
+
+                        {squadTab === "plantel" ? (
+                          <>
+                            <div className="flex flex-wrap gap-1.5">
+                              {["Todos", "Arquero", "Defensor", "Volante", "Delantero"].map(
+                                (pos) => (
+                                  <button
+                                    key={pos}
+                                    onClick={() => setPosFilter(pos)}
+                                    className={`rounded-full px-3 py-1 text-xs font-semibold cursor-pointer ${
+                                      posFilter === pos
+                                        ? "bg-yellow-400 text-[#041024]"
+                                        : "border border-[var(--border-subtle)] text-[var(--text-muted)]"
+                                    }`}
+                                  >
+                                    {pos}
+                                  </button>
+                                )
+                              )}
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 max-h-[340px] overflow-y-auto pr-1">
+                              {players.map((p) => (
+                                <div
+                                  key={p.id}
+                                  className="flex items-center justify-between rounded-2xl border border-[var(--border-subtle)] bg-black/20 px-3.5 py-2.5"
+                                >
+                                  <div>
+                                    <div className="text-xs font-bold text-[var(--text-primary)]">
+                                      {p.name}
+                                    </div>
+                                    <div className="text-[11px] text-[var(--text-muted)]">
+                                      {p.position} • {p.roleDetail}
+                                    </div>
+                                  </div>
+                                  <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] text-[var(--text-secondary)]">
+                                    {p.status}
+                                  </span>
+                                </div>
+                              ))}
+                            </div>
+                          </>
+                        ) : (
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            {liveTransfers.map((tr) => (
+                              <div
+                                key={tr.id}
+                                className="rounded-2xl border border-[var(--border-subtle)] bg-black/20 p-3.5 flex items-start justify-between gap-3"
+                              >
+                                <div>
+                                  <div className="flex items-center gap-2">
+                                    <span
+                                      className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase ${
+                                        tr.kind === "Alta"
+                                          ? "bg-emerald-500/20 text-emerald-300"
+                                          : tr.kind === "Baja"
+                                          ? "bg-red-500/20 text-red-300"
+                                          : "bg-yellow-400/20 text-yellow-300"
+                                      }`}
+                                    >
+                                      {tr.kind}
+                                    </span>
+                                    <span className="text-sm font-extrabold text-[var(--text-primary)]">
+                                      {tr.player}
+                                    </span>
+                                  </div>
+                                  <p className="text-xs text-[var(--text-muted)] mt-1">
+                                    {tr.detail}
+                                  </p>
+                                </div>
+                                <span className="text-[10px] font-semibold text-[var(--accent-gold)] shrink-0">
+                                  {tr.confirmed ? "Confirmado" : "En danza"}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     )}
 

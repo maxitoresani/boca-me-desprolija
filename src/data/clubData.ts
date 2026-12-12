@@ -13,13 +13,26 @@ export interface FixtureMatch {
 
 export interface SquadPlayer {
   id: string;
-  number: number;
+  number?: number;
   name: string;
   position: "Arquero" | "Defensor" | "Volante" | "Delantero";
-  age: number;
-  nationality: string;
-  status: "Titular" | "Rotación" | "Juvenil";
+  roleDetail: string;
+  status: "Profesional" | "Juvenil";
 }
+
+export interface TransferMove {
+  id: string;
+  kind: "Alta" | "Baja" | "Rumor";
+  player: string;
+  detail: string;
+  confirmed: boolean;
+  dateLabel: string;
+}
+
+export const CURRENT_MANAGER = {
+  name: "Rodolfo 'Vasco' Arruabarrena",
+  role: "Director Técnico — Primera División",
+};
 
 export const FIXTURE_MATCHES: FixtureMatch[] = [
   {
@@ -48,17 +61,54 @@ export const FIXTURE_MATCHES: FixtureMatch[] = [
 ];
 
 export const SQUAD_PLAYERS: SquadPlayer[] = [
-  { id: "p1", number: 1, name: "Sergio Romero", position: "Arquero", age: 37, nationality: "Argentina", status: "Titular" },
-  { id: "p2", number: 12, name: "Leandro Brey", position: "Arquero", age: 22, nationality: "Argentina", status: "Rotación" },
-  { id: "p3", number: 4, name: "Nicolás Figal", position: "Defensor", age: 30, nationality: "Argentina", status: "Titular" },
-  { id: "p4", number: 6, name: "Marcos Rojo", position: "Defensor", age: 34, nationality: "Argentina", status: "Titular" },
-  { id: "p5", number: 17, name: "Luis Advíncula", position: "Defensor", age: 34, nationality: "Perú", status: "Titular" },
-  { id: "p6", number: 23, name: "Lautaro Blanco", position: "Defensor", age: 25, nationality: "Argentina", status: "Titular" },
-  { id: "p7", number: 5, name: "Gary Medel / Medio", position: "Volante", age: 28, nationality: "Argentina", status: "Rotación" },
-  { id: "p8", number: 22, name: "Kevin Zenón", position: "Volante", age: 23, nationality: "Argentina", status: "Titular" },
-  { id: "p9", number: 30, name: "Tomás Belmonte", position: "Volante", age: 26, nationality: "Argentina", status: "Titular" },
-  { id: "p10", number: 47, name: "Milton Delgado", position: "Volante", age: 19, nationality: "Argentina", status: "Juvenil" },
-  { id: "p11", number: 10, name: "Edinson Cavani", position: "Delantero", age: 37, nationality: "Uruguay", status: "Titular" },
-  { id: "p12", number: 16, name: "Miguel Merentiel", position: "Delantero", age: 28, nationality: "Uruguay", status: "Titular" },
-  { id: "p13", number: 7, name: "Exequiel Zeballos", position: "Delantero", age: 22, nationality: "Argentina", status: "Rotación" },
+  // Arqueros
+  { id: "arq1", name: "Álvaro Montero", position: "Arquero", roleDetail: "Arquero", status: "Profesional" },
+  { id: "arq2", name: "Leandro Brey", position: "Arquero", roleDetail: "Arquero", status: "Profesional" },
+  { id: "arq3", name: "Agustín Marchesín", position: "Arquero", roleDetail: "Arquero", status: "Profesional" },
+  { id: "arq4", name: "Javier García", position: "Arquero", roleDetail: "Arquero", status: "Profesional" },
+
+  // Defensores
+  { id: "def1", name: "Lautaro Di Lollo", position: "Defensor", roleDetail: "Defensor central", status: "Profesional" },
+  { id: "def2", name: "Lautaro Blanco", position: "Defensor", roleDetail: "Lateral izquierdo", status: "Profesional" },
+  { id: "def3", name: "Nicolás Figal", position: "Defensor", roleDetail: "Defensor central", status: "Profesional" },
+  { id: "def4", name: "Leandro Lozano", position: "Defensor", roleDetail: "Lateral derecho", status: "Profesional" },
+  { id: "def5", name: "Dylan Gorosito", position: "Defensor", roleDetail: "Lateral derecho", status: "Juvenil" },
+  { id: "def6", name: "Marco Pellegrino", position: "Defensor", roleDetail: "Defensor central", status: "Profesional" },
+  { id: "def7", name: "Malcom Braida", position: "Defensor", roleDetail: "Lateral izquierdo", status: "Profesional" },
+  { id: "def8", name: "Ayrton Costa", position: "Defensor", roleDetail: "Central / Lateral", status: "Profesional" },
+  { id: "def9", name: "Facundo Herrera", position: "Defensor", roleDetail: "Defensor central", status: "Juvenil" },
+  { id: "def10", name: "Matías Satas", position: "Defensor", roleDetail: "Defensor central", status: "Juvenil" },
+
+  // Volantes
+  { id: "vol1", name: "Leandro Paredes", position: "Volante", roleDetail: "Mediocampista central", status: "Profesional" },
+  { id: "vol2", name: "Santiago Ascacíbar", position: "Volante", roleDetail: "Mediocampista central", status: "Profesional" },
+  { id: "vol3", name: "Rodrigo Battaglia", position: "Volante", roleDetail: "Volante / Defensor", status: "Profesional" },
+  { id: "vol4", name: "Carlos Palacios", position: "Volante", roleDetail: "Volante ofensivo", status: "Profesional" },
+  { id: "vol5", name: "Tomás Belmonte", position: "Volante", roleDetail: "Mediocampista central", status: "Profesional" },
+  { id: "vol6", name: "Milton Delgado", position: "Volante", roleDetail: "Mediocampista central", status: "Juvenil" },
+  { id: "vol7", name: "Camilo Rey Domenech", position: "Volante", roleDetail: "Mediocampista central", status: "Juvenil" },
+  { id: "vol8", name: "Tomás Aranda", position: "Volante", roleDetail: "Volante ofensivo", status: "Juvenil" },
+  { id: "vol9", name: "Williams Alarcón", position: "Volante", roleDetail: "Mediocampista central", status: "Profesional" },
+  { id: "vol10", name: "Juan Ramírez", position: "Volante", roleDetail: "Mediocampista central", status: "Profesional" },
+
+  // Delanteros
+  { id: "del1", name: "Miguel Merentiel", position: "Delantero", roleDetail: "Centrodelantero", status: "Profesional" },
+  { id: "del2", name: "Milton Giménez", position: "Delantero", roleDetail: "Centrodelantero", status: "Profesional" },
+  { id: "del3", name: "Enner Valencia", position: "Delantero", roleDetail: "Centrodelantero", status: "Profesional" },
+  { id: "del4", name: "Alan Velasco", position: "Delantero", roleDetail: "Extremo / Delantero", status: "Profesional" },
+  { id: "del5", name: "Sebastián Villa", position: "Delantero", roleDetail: "Extremo", status: "Profesional" },
+  { id: "del6", name: "Ángel Romero", position: "Delantero", roleDetail: "Delantero", status: "Profesional" },
+  { id: "del7", name: "Adam Bareiro", position: "Delantero", roleDetail: "Centrodelantero", status: "Profesional" },
+  { id: "del8", name: "Leonel Flores", position: "Delantero", roleDetail: "Delantero", status: "Juvenil" },
+];
+
+export const INITIAL_TRANSFERS: TransferMove[] = [
+  {
+    id: "tr1",
+    kind: "Rumor",
+    player: "Paulo Dybala",
+    detail: "Sueño de mercado para mitad de 2027 (en danza en redes)",
+    confirmed: false,
+    dateLabel: "Dic 2026",
+  },
 ];
