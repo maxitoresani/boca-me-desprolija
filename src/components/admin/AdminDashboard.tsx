@@ -102,6 +102,8 @@ export function AdminDashboard() {
     setNextMatchConfig,
     socialLinks,
     setSocialLinks,
+    comingSoonMode,
+    setComingSoonMode,
   } = useAppPreferences();
 
   const [tab, setTab] = useState<AdminTab>("config");
@@ -318,6 +320,18 @@ export function AdminDashboard() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setComingSoonMode(!comingSoonMode)}
+            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold cursor-pointer border ${
+              comingSoonMode
+                ? "bg-yellow-400/20 text-[var(--accent-gold)] border-yellow-400/40"
+                : "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
+            }`}
+            title="Alternar entre pantalla Próximamente y Web Completa"
+          >
+            {comingSoonMode ? "Modo: Próximamente (Anuncio)" : "Modo: Web Pública Activa"}
+          </button>
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold ${
               supabaseReady
@@ -349,11 +363,11 @@ export function AdminDashboard() {
             ))}
 
           <Link
-            href="/"
+            href="/?preview=1"
             className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] px-3 py-2 text-xs font-bold text-[var(--text-primary)] hover:border-yellow-400"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Volver al sitio
+            Ver sitio completo
           </Link>
         </div>
       </div>

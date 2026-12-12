@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
 
 interface ExtractedQuote {
   id: string;
@@ -9,6 +10,18 @@ interface ExtractedQuote {
   status: "pending";
 }
 
+const BOCA_KEYWORDS = [
+  "boca",
+  "xeneize",
+  "bombonera",
+  "ezeiza",
+  "riquelme",
+  "la 12",
+  "azul y oro",
+  "cabj",
+  "brandsen",
+];
+
 function stripHtml(input: string): string {
   return input
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
@@ -17,11 +30,55 @@ function stripHtml(input: string): string {
     .trim();
 }
 
+function matchesBocaKeywords(text: string): boolean {
+  const lower = text.toLowerCase();
+  return BOCA_KEYWORDS.some((kw) => lower.includes(kw));
+}
+
+async function isRelevantWithGemini(text: string): Promise<boolean> {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) return true;
+
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(
+        apiKey
+      )}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [
+            {
+              role: "user",
+              parts: [
+                {
+                  text: `¿El siguiente texto trata principalmente sobre el Club Atlético Boca Juniors (fútbol, plantel, club o actualidad)? Respondé únicamente SI o NO.\n\nTexto: "${text}"`,
+                },
+              ],
+            },
+          ],
+          generationConfig: { temperature: 0, maxOutputTokens: 5 },
+        }),
+        signal: AbortSignal.timeout(5000),
+      }
+    );
+    if (!res.ok) return true;
+    const data = (await res.json()) as {
+      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+    };
+    const answer = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim().toUpperCase() || "SI";
+    return answer.startsWith("SI");
+  } catch {
+    return true;
+  }
+}
+
 function parseRssItems(xml: string, sourceName: string): ExtractedQuote[] {
   const items: ExtractedQuote[] = [];
   const itemMatches = xml.match(/<(item|entry)[\s\S]*?<\/\1>/gi) ?? [];
 
-  for (const raw of itemMatches.slice(0, 4)) {
+  for (const raw of itemMatches.slice(0, 6)) {
     const titleMatch = raw.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
     const linkMatch =
       raw.match(/<link[^>]*href=["']([^"']+)["'][^>]*\/?>/i) ||
@@ -37,6 +94,7 @@ function parseRssItems(xml: string, sourceName: string): ExtractedQuote[] {
 
     const combined = desc ? `${title} — ${desc.slice(0, 140)}...` : title;
     if (!combined || !link) continue;
+    if (!matchesBocaKeywords(combined)) continue;
 
     items.push({
       id: `cur-${Date.now()}-${items.length}`,
@@ -51,6 +109,85 @@ function parseRssItems(xml: string, sourceName: string): ExtractedQuote[] {
   return items;
 }
 
+// Cron automático cada 15 minutos (GitHub Actions)
+export async function GET() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+  if (!url || !serviceKey) {
+    return NextResponse.json({
+      ok: true,
+      inserted: 0,
+      message: "Supabase no configurado; cron en espera.",
+    });
+  }
+
+  const supabaseAdmin = createClient(url, serviceKey);
+  const { data: sources } = await supabaseAdmin
+    .from("approved_sources")
+    .select("*")
+    .eq("is_active", true)
+    .in("platform", ["RSS", "YouTube"]);
+
+  if (!sources || sources.length === 0) {
+    return NextResponse.json({
+      ok: true,
+      inserted: 0,
+      message: "Sin fuentes RSS/YouTube activas todavía.",
+    });
+  }
+
+  let inserted = 0;
+  for (const src of sources) {
+    try {
+      const feedUrl = String(src.url_or_handle || "");
+      if (!feedUrl.startsWith("http")) continue;
+
+      const res = await fetch(feedUrl, {
+        headers: { "User-Agent": "BocaMeDesprolijaCurator/1.0" },
+        signal: AbortSignal.timeout(7000),
+      });
+      if (!res.ok) continue;
+
+      const xml = await res.text();
+      const candidates = parseRssItems(xml, String(src.name || "Fuente Aprobada"));
+
+      for (const item of candidates) {
+        const relevant = await isRelevantWithGemini(item.content);
+        if (!relevant) continue;
+
+        const { data: existing } = await supabaseAdmin
+          .from("curated_items")
+          .select("id")
+          .eq("source_url", item.sourceUrl)
+          .maybeSingle();
+
+        if (!existing) {
+          await supabaseAdmin.from("curated_items").insert({
+            item_type: "news",
+            body: item.content,
+            author_or_source: item.authorOrSpeaker,
+            platform: src.platform,
+            source_url: item.sourceUrl,
+            status: "pending",
+          });
+          inserted++;
+        }
+      }
+    } catch {
+      // continuar con la siguiente fuente
+    }
+  }
+
+  return NextResponse.json({
+    ok: true,
+    checkedAt: new Date().toISOString(),
+    sourcesChecked: sources.length,
+    inserted,
+  });
+}
+
+// Prueba manual desde /admin
 export async function POST(req: NextRequest) {
   try {
     const body = (await req.json()) as {

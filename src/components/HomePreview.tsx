@@ -31,6 +31,7 @@ import { useAppPreferences } from "./ThemeProvider";
 import { CountdownBanner } from "./CountdownBanner";
 import { TopSupportBar } from "./modules/TopSupportBar";
 import { FanPollsSection } from "./modules/FanPollsSection";
+import { ComingSoonLanding } from "./ComingSoonLanding";
 
 const MODULE_ICONS: Record<ModuleKey, React.ReactNode> = {
   countdown: <Calendar className="h-5 w-5" />,
@@ -55,7 +56,8 @@ const LOWER_CARD_KEYS: ModuleKey[] = [
 ];
 
 export function HomePreview() {
-  const { enabledModules, setManifestoOpen } = useAppPreferences();
+  const { enabledModules, setManifestoOpen, comingSoonMode, isPreviewBypass } =
+    useAppPreferences();
   const [chicanaIdx, setChicanaIdx] = useState(0);
   const [newsFilter, setNewsFilter] = useState<string>("Todas");
   const [quotePlatform, setQuotePlatform] = useState<string>("Todas");
@@ -98,6 +100,10 @@ export function HomePreview() {
     posFilter === "Todos"
       ? SQUAD_PLAYERS
       : SQUAD_PLAYERS.filter((p) => p.position === posFilter);
+
+  if (comingSoonMode && !isPreviewBypass) {
+    return <ComingSoonLanding />;
+  }
 
   return (
     <main className="relative z-20 mx-auto w-full max-w-7xl flex-1 px-4 py-5 sm:px-6 space-y-6">

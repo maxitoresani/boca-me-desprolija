@@ -1,0 +1,16 @@
+name: Curador Automático Boca (cada 15 min)
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+jobs:
+  run-curator:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ejecutar curador de fuentes aprobadas
+        run: |
+          curl -fsS -m 25 "https://boca-me-desprolija.vercel.app/api/curator"
+          echo ""
+          curl -fsS -m 25 "https://boca-me-desprolija.vercel.app/api/sync-club"

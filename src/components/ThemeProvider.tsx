@@ -51,6 +51,9 @@ interface AppPreferencesContextValue {
   aiOpen: boolean;
   setAiOpen: (open: boolean) => void;
   openAiContactGuide: () => void;
+  comingSoonMode: boolean;
+  setComingSoonMode: (enabled: boolean) => void;
+  isPreviewBypass: boolean;
 }
 
 const defaultModuleMap = MODULES.reduce((acc, mod) => {
@@ -72,6 +75,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [nextMatchConfig, setNextMatchConfigState] = useState<NextMatchConfig>(DEFAULT_NEXT_MATCH);
   const [socialLinks, setSocialLinksState] = useState<SocialLinksConfig>(DEFAULT_SOCIAL_LINKS);
   const [aiOpen, setAiOpen] = useState<boolean>(false);
+  const [comingSoonMode, setComingSoonModeState] = useState<boolean>(true);
+  const [isPreviewBypass, setIsPreviewBypass] = useState<boolean>(false);
 
   useEffect(() => {
     try {
@@ -102,6 +107,21 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
       const params = new URLSearchParams(window.location.search);
       const forceManifesto = params.get("manifiesto") === "1";
+      if (params.get("preview") === "1") {
+        setIsPreviewBypass(true);
+        localStorage.setItem("bmd_preview", "1");
+      } else if (params.get("preview") === "0") {
+        setIsPreviewBypass(false);
+        localStorage.removeItem("bmd_preview");
+      } else if (localStorage.getItem("bmd_preview") === "1") {
+        setIsPreviewBypass(true);
+      }
+
+      const savedComingSoon = localStorage.getItem("bmd_coming_soon");
+      if (savedComingSoon !== null) {
+        setComingSoonModeState(savedComingSoon === "1");
+      }
+
       if (params.get("pago") === "ok") {
         setIsSubscriber(true);
         localStorage.setItem("bmd_subscriber", "1");
@@ -199,6 +219,15 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     setAiOpen(true);
   };
 
+  const setComingSoonMode = (enabled: boolean) => {
+    setComingSoonModeState(enabled);
+    try {
+      localStorage.setItem("bmd_coming_soon", enabled ? "1" : "0");
+    } catch {
+      // ignore
+    }
+  };
+
   return (
     <AppPreferencesContext.Provider
       value={{
@@ -225,6 +254,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         aiOpen,
         setAiOpen,
         openAiContactGuide,
+        comingSoonMode,
+        setComingSoonMode,
+        isPreviewBypass,
       }}
     >
       {children}
