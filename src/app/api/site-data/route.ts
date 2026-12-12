@@ -1,8 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
-export const dynamic = "force-dynamic";
-
 export async function GET() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -19,12 +17,15 @@ export async function GET() {
       supabase.from("curated_items").select("*").order("created_at", { ascending: false }).limit(30),
     ]);
 
-    return NextResponse.json({
-      connected: true,
-      settings: settingsRes.data ?? null,
-      sources: sourcesRes.data ?? [],
-      curatedItems: itemsRes.data ?? [],
-    });
+    return NextResponse.json(
+      {
+        connected: true,
+        settings: settingsRes.data ?? null,
+        sources: sourcesRes.data ?? [],
+        curatedItems: itemsRes.data ?? [],
+      },
+      { headers: { "Cache-Control": "no-store, max-age=0" } }
+    );
   } catch {
     return NextResponse.json({ connected: false });
   }
