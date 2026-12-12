@@ -65,6 +65,7 @@ export async function POST(req: NextRequest) {
         chat?: { id?: number };
         from?: { id?: number };
         text?: string;
+        caption?: string;
       };
     };
 
@@ -114,9 +115,10 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true });
     }
 
-    // 2. Mensajes de texto enviados por Maxi al bot
+    // 2. Mensajes de texto o caption enviados por Maxi al bot
     const msg = update.message;
-    if (!msg?.text || !msg.chat?.id) {
+    const rawText = msg?.text || msg?.caption;
+    if (!rawText || !msg?.chat?.id) {
       return NextResponse.json({ ok: true });
     }
 
@@ -130,7 +132,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true });
     }
 
-    const text = msg.text.trim();
+    const text = rawText.trim();
 
     // Comando /start o /ayuda o /menu
     if (text === "/start" || text === "/ayuda" || text === "/menu") {
@@ -224,7 +226,7 @@ export async function POST(req: NextRequest) {
         extraText || fetchedTitle || `Publicación compartida desde ${platform}`;
       const defaultType = platform === "X" || platform === "Instagram" ? "quote" : "news";
 
-      const { data: created } = await supabaseAdmin
+      const { data: created, error: insertError } = await supabaseAdmin
         .from("curated_items")
         .insert({
           item_type: defaultType,
@@ -237,22 +239,29 @@ export async function POST(req: NextRequest) {
         .select("id")
         .single();
 
-      if (created?.id) {
+      if (insertError || !created?.id) {
         await sendTelegramMessage(
           token,
           chatId,
-          `📥 *Link recibido (${platform}):*\n\n${bodyContent}\n\n🔗 ${sharedUrl}\n\n¿Cómo lo querés publicar?`,
-          {
-            inline_keyboard: [
-              [
-                { text: "💬 Publicar en Citas", callback_data: `approve_quote:${created.id}` },
-                { text: "📰 Publicar en Noticias", callback_data: `approve_news:${created.id}` },
-              ],
-              [{ text: "❌ Descartar", callback_data: `reject:${created.id}` }],
-            ],
-          }
+          `⚠️ Recibí el link (${platform}), pero hubo un error al guardarlo en Supabase: ${insertError?.message || "desconocido"}`
         );
+        return NextResponse.json({ ok: true });
       }
+
+      await sendTelegramMessage(
+        token,
+        chatId,
+        `📥 *Link recibido (${platform}):*\n\n${bodyContent}\n\n🔗 ${sharedUrl}\n\n¿Cómo lo querés publicar?`,
+        {
+          inline_keyboard: [
+            [
+              { text: "💬 Publicar en Citas", callback_data: `approve_quote:${created.id}` },
+              { text: "📰 Publicar en Noticias", callback_data: `approve_news:${created.id}` },
+            ],
+            [{ text: "❌ Descartar", callback_data: `reject:${created.id}` }],
+          ],
+        }
+      );
       return NextResponse.json({ ok: true });
     }
 
