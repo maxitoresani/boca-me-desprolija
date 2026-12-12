@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { ExternalLink, Music, Pause, Play, SkipBack, SkipForward } from "lucide-react";
-import { SONGS_LIST } from "@/data/cultureData";
+import { SONGS_LIST, SPOTIFY_PLAYLISTS } from "@/data/cultureData";
 import { useAppPreferences } from "../ThemeProvider";
 
 function getSpotifyEmbedUrl(url: string): string | null {
@@ -18,11 +18,15 @@ function getSpotifyEmbedUrl(url: string): string | null {
 
 export function MusicPlayerPanel() {
   const { spotifyPlaylistUrl } = useAppPreferences();
-  const spotifyEmbed = spotifyPlaylistUrl ? getSpotifyEmbedUrl(spotifyPlaylistUrl) : null;
+  const [selectedPlaylistIdx, setSelectedPlaylistIdx] = useState(0);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [showLyrics, setShowLyrics] = useState(true);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const activeSpotifyUrl =
+    spotifyPlaylistUrl.trim() || SPOTIFY_PLAYLISTS[selectedPlaylistIdx]?.url || "";
+  const spotifyEmbed = activeSpotifyUrl ? getSpotifyEmbedUrl(activeSpotifyUrl) : null;
 
   const currentSong = SONGS_LIST[currentIndex] ?? SONGS_LIST[0];
   const hasLocalAudio = Boolean(currentSong.audioUrl);
@@ -32,7 +36,7 @@ export function MusicPlayerPanel() {
     if (!el || !hasLocalAudio) return;
     if (isPlaying) {
       el.play().catch(() => {
-        // autoplay blocked by browser
+        // autoplay blocked
       });
     } else {
       el.pause();
@@ -61,21 +65,41 @@ export function MusicPlayerPanel() {
 
   return (
     <div className="space-y-4">
-      {/* Reproductor oficial de Spotify si hay playlist configurada */}
-      {spotifyEmbed && (
-        <div className="overflow-hidden rounded-2xl border border-yellow-400/35 bg-black shadow-lg">
-          <iframe
-            src={spotifyEmbed}
-            width="100%"
-            height="352"
-            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-            loading="lazy"
-            title="Spotify Boca me desprolija"
-          />
+      {/* Selector de 3 Playlists reales de Spotify */}
+      <div className="space-y-2">
+        <div className="flex flex-wrap gap-1.5">
+          {SPOTIFY_PLAYLISTS.map((pl, idx) => (
+            <button
+              key={pl.id}
+              type="button"
+              onClick={() => setSelectedPlaylistIdx(idx)}
+              className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition cursor-pointer ${
+                !spotifyPlaylistUrl.trim() && selectedPlaylistIdx === idx
+                  ? "boca-gold-gradient text-[#041024]"
+                  : "border border-white/15 bg-black/25 text-slate-200 hover:border-yellow-400"
+              }`}
+            >
+              {pl.label}
+            </button>
+          ))}
         </div>
-      )}
 
-      {/* Reproductor Principal */}
+        {spotifyEmbed && (
+          <div className="overflow-hidden rounded-2xl border border-yellow-400/35 bg-black shadow-lg">
+            <iframe
+              key={spotifyEmbed}
+              src={spotifyEmbed}
+              width="100%"
+              height="352"
+              allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+              loading="lazy"
+              title="Spotify Boca me desprolija"
+            />
+          </div>
+        )}
+      </div>
+
+      {/* Reproductor local / letras */}
       <div className="rounded-2xl border border-yellow-400/35 bg-[#041024]/90 p-4 text-white space-y-3">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
@@ -84,19 +108,13 @@ export function MusicPlayerPanel() {
             </div>
             <div className="min-w-0">
               <span className="text-[10px] font-bold uppercase tracking-wider text-yellow-300">
-                {isPlaying
-                  ? hasLocalAudio
-                    ? "Sonando desde servidor local"
-                    : "Sonando vía YouTube (audio)"
-                  : "Listo para sonar"}{" "}
-                • {currentSong.type}
+                Letras & Pistas • {currentSong.type}
               </span>
               <h4 className="text-sm font-black leading-tight truncate">{currentSong.title}</h4>
               <p className="text-[11px] text-slate-300 truncate">{currentSong.artist}</p>
             </div>
           </div>
 
-          {/* Controles: Anterior, Play/Pausa, Siguiente */}
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
@@ -127,7 +145,6 @@ export function MusicPlayerPanel() {
           </div>
         </div>
 
-        {/* Prioridad 1: Pista MP3 local/propia (arranque instantáneo) */}
         {hasLocalAudio ? (
           <audio
             ref={audioRef}
@@ -138,7 +155,6 @@ export function MusicPlayerPanel() {
             className="w-full h-9"
           />
         ) : (
-          /* Prioridad 2: Audio oculto de YouTube mientras se cargan los MP3 locales */
           isPlaying && (
             <div className="h-px w-px overflow-hidden opacity-0 pointer-events-none" aria-hidden="true">
               <iframe
@@ -178,12 +194,11 @@ export function MusicPlayerPanel() {
         )}
       </div>
 
-      {/* Lista desplegada */}
       <div className="space-y-1.5">
         <div className="text-[11px] font-bold uppercase tracking-wider text-yellow-300">
-          Lista de Temas ({SONGS_LIST.length})
+          Letras de Canciones ({SONGS_LIST.length})
         </div>
-        <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
+        <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
           {SONGS_LIST.map((song, idx) => {
             const active = idx === currentIndex;
             return (

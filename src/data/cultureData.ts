@@ -357,6 +357,30 @@ export const AUDIO_QUOTES: AudioQuoteItem[] = [
   },
 ];
 
+export interface SpotifyPlaylistPreset {
+  id: string;
+  label: string;
+  url: string;
+}
+
+export const SPOTIFY_PLAYLISTS: SpotifyPlaylistPreset[] = [
+  {
+    id: "sp-hinchada",
+    label: "Hinchada de Boca",
+    url: "https://open.spotify.com/playlist/6Snzk7lVQ5StLweOnl3FVW",
+  },
+  {
+    id: "sp-la12",
+    label: "Boca Juniors - La 12",
+    url: "https://open.spotify.com/playlist/18q6dlMPisPE0zytKM516g",
+  },
+  {
+    id: "sp-teamo",
+    label: "! Boca Yo Te Amo ¡",
+    url: "https://open.spotify.com/playlist/39EVaNlDfiGP47acIteD38",
+  },
+];
+
 export const SONGS_LIST: SongItem[] = [
   {
     id: "s1",
