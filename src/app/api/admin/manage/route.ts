@@ -50,9 +50,28 @@ export async function POST(req: NextRequest) {
     const supabaseAdmin = createClient(url, serviceKey);
 
     if (body.action === "save_settings") {
+      let payload = { ...body.payload };
+      if (payload.modules_config && typeof payload.modules_config === "object") {
+        const { data: current } = await supabaseAdmin
+          .from("site_settings")
+          .select("modules_config")
+          .eq("id", 1)
+          .maybeSingle();
+        const existingModules =
+          current?.modules_config && typeof current.modules_config === "object"
+            ? (current.modules_config as Record<string, unknown>)
+            : {};
+        payload = {
+          ...payload,
+          modules_config: {
+            ...existingModules,
+            ...(payload.modules_config as Record<string, unknown>),
+          },
+        };
+      }
       const { error } = await supabaseAdmin.from("site_settings").upsert({
         id: 1,
-        ...body.payload,
+        ...payload,
         updated_at: new Date().toISOString(),
       });
       if (error) return NextResponse.json({ error: error.message }, { status: 400 });

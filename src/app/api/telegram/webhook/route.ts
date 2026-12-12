@@ -172,12 +172,59 @@ export async function POST(req: NextRequest) {
         feedback = "❌ Descartado.";
       } else if (action === "mode" && (arg === "public" || arg === "coming_soon")) {
         const isComingSoon = arg === "coming_soon";
+        const { data: current } = await supabaseAdmin
+          .from("site_settings")
+          .select("modules_config")
+          .eq("id", 1)
+          .maybeSingle();
+        const existingModules =
+          current?.modules_config && typeof current.modules_config === "object"
+            ? (current.modules_config as Record<string, unknown>)
+            : {};
         await supabaseAdmin.from("site_settings").upsert({
           id: 1,
-          modules_config: { comingSoonMode: isComingSoon },
+          modules_config: { ...existingModules, comingSoonMode: isComingSoon },
           updated_at: new Date().toISOString(),
         });
         feedback = isComingSoon ? "🔒 Modo Próximamente activado" : "🚀 Web Pública activada";
+      } else if (action === "fixture_ok") {
+        const { data: current } = await supabaseAdmin
+          .from("site_settings")
+          .select("modules_config")
+          .eq("id", 1)
+          .maybeSingle();
+        const existingModules =
+          current?.modules_config && typeof current.modules_config === "object"
+            ? (current.modules_config as Record<string, unknown>)
+            : {};
+        if (existingModules.pendingNextMatch) {
+          const { pendingNextMatch, ...rest } = existingModules;
+          await supabaseAdmin.from("site_settings").upsert({
+            id: 1,
+            modules_config: { ...rest, nextMatch: pendingNextMatch },
+            updated_at: new Date().toISOString(),
+          });
+          feedback = "✅ Próximo partido cargado en el fixture y la cuenta regresiva.";
+        } else {
+          feedback = "⚠️ No encontré un partido pendiente para cargar.";
+        }
+      } else if (action === "fixture_no") {
+        const { data: current } = await supabaseAdmin
+          .from("site_settings")
+          .select("modules_config")
+          .eq("id", 1)
+          .maybeSingle();
+        const existingModules =
+          current?.modules_config && typeof current.modules_config === "object"
+            ? (current.modules_config as Record<string, unknown>)
+            : {};
+        const { pendingNextMatch: _ignored, ...rest } = existingModules;
+        await supabaseAdmin.from("site_settings").upsert({
+          id: 1,
+          modules_config: rest,
+          updated_at: new Date().toISOString(),
+        });
+        feedback = "❌ Propuesta de próximo partido descartada.";
       } else if (action === "add_src") {
         const [, plat, handle] = (cq.data || "").split(":");
         if (plat && handle) {

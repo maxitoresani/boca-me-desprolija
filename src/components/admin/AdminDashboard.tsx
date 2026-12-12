@@ -128,6 +128,7 @@ export function AdminDashboard() {
   const [curatorSourceName, setCuratorSourceName] = useState("");
   const [curatorStatus, setCuratorStatus] = useState<string | null>(null);
   const [curatorLoading, setCuratorLoading] = useState(false);
+  const [matchSaveStatus, setMatchSaveStatus] = useState<string | null>(null);
 
   // Auth state (Supabase Google Sign-In when configured)
   const supabaseReady = isSupabaseConfigured();
@@ -349,7 +350,23 @@ export function AdminDashboard() {
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            onClick={() => setComingSoonMode(!comingSoonMode)}
+            onClick={async () => {
+              const nextVal = !comingSoonMode;
+              setComingSoonMode(nextVal);
+              if (supabaseReady && accessToken) {
+                await fetch("/api/admin/manage", {
+                  method: "POST",
+                  headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${accessToken}`,
+                  },
+                  body: JSON.stringify({
+                    action: "save_settings",
+                    payload: { modules_config: { comingSoonMode: nextVal } },
+                  }),
+                });
+              }
+            }}
             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold cursor-pointer border ${
               comingSoonMode
                 ? "bg-yellow-400/20 text-[var(--accent-gold)] border-yellow-400/40"
@@ -561,6 +578,49 @@ export function AdminDashboard() {
                 }
                 className="w-full rounded-xl border border-[var(--border-subtle)] bg-black/25 px-3 py-1.5 text-xs text-[var(--text-primary)]"
               />
+              <div className="flex items-center justify-between gap-2">
+                <input
+                  type="text"
+                  value={nextMatchConfig.stadium}
+                  onChange={(e) =>
+                    setNextMatchConfig({ ...nextMatchConfig, stadium: e.target.value })
+                  }
+                  placeholder="Estadio (ej: La Bombonera)"
+                  className="flex-1 rounded-xl border border-[var(--border-subtle)] bg-black/25 px-3 py-1.5 text-xs text-[var(--text-primary)]"
+                />
+                <button
+                  type="button"
+                  onClick={async () => {
+                    setMatchSaveStatus(null);
+                    if (!supabaseReady || !accessToken) {
+                      setMatchSaveStatus("Guardado local. Iniciá sesión con Google arriba para publicarlo en la web.");
+                      return;
+                    }
+                    const res = await fetch("/api/admin/manage", {
+                      method: "POST",
+                      headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${accessToken}`,
+                      },
+                      body: JSON.stringify({
+                        action: "save_settings",
+                        payload: { modules_config: { nextMatch: nextMatchConfig } },
+                      }),
+                    });
+                    if (res.ok) {
+                      setMatchSaveStatus("✅ Partido guardado y publicado en la cuenta regresiva.");
+                    } else {
+                      setMatchSaveStatus("⚠️ Error al guardar (verificá tu sesión de Google).");
+                    }
+                  }}
+                  className="boca-gold-gradient rounded-xl px-3 py-1.5 text-[11px] font-extrabold text-[#041024] cursor-pointer shrink-0"
+                >
+                  Guardar Partido
+                </button>
+              </div>
+              {matchSaveStatus && (
+                <p className="text-[11px] font-semibold text-emerald-300">{matchSaveStatus}</p>
+              )}
             </div>
 
             {/* Redes Sociales del Proyecto */}

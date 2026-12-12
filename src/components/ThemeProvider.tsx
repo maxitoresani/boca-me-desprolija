@@ -130,12 +130,28 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
       fetch("/api/site-data")
         .then((r) => r.json())
-        .then((data: { connected?: boolean; settings?: { modules_config?: { comingSoonMode?: boolean } } | null }) => {
-          if (
-            data.connected &&
-            typeof data.settings?.modules_config?.comingSoonMode === "boolean"
-          ) {
-            setComingSoonModeState(data.settings.modules_config.comingSoonMode);
+        .then((data: {
+          connected?: boolean;
+          settings?: {
+            modules_config?: {
+              comingSoonMode?: boolean;
+              nextMatch?: NextMatchConfig;
+            };
+          } | null;
+        }) => {
+          const mc = data.settings?.modules_config;
+          if (data.connected && mc) {
+            if (typeof mc.comingSoonMode === "boolean") {
+              setComingSoonModeState(mc.comingSoonMode);
+            }
+            if (mc.nextMatch && typeof mc.nextMatch === "object") {
+              setNextMatchConfigState(mc.nextMatch);
+              try {
+                localStorage.setItem("bmd_next_match", JSON.stringify(mc.nextMatch));
+              } catch {
+                // ignore
+              }
+            }
           }
         })
         .catch(() => {
