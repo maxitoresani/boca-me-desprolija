@@ -10,8 +10,8 @@ interface ChatMsg {
 }
 
 const SAMPLE_PROMPTS = [
+  "Quiero enviar un correo a Maxi",
   "¿Cuántas Libertadores tiene Boca?",
-  "¿Quién es el máximo goleador?",
   "¿Cómo colaboro con el proyecto?",
 ];
 
@@ -25,6 +25,9 @@ function getDemoReply(question: string): string {
   }
   if (q.includes("suscri") || q.includes("dona") || q.includes("pag") || q.includes("colabor")) {
     return "Podés colaborar arriba en 'Banca el Proyecto': suscripción anual ($18.000 ARS vía Mercado Pago o USD $15 con Google Pay/tarjeta) o donación voluntaria.";
+  }
+  if (q.includes("correo") || q.includes("mail") || q.includes("contacto") || q.includes("escribir")) {
+    return "¡Con gusto! Podés escribirle directo a Maxi a bocamedesprolija@gmail.com. Contale si tu mensaje es por una sugerencia, fuente de noticias, sponsor o consulta de colaboración.";
   }
   return "¡Aguante Boca! En Fase 4 me conecto a la IA completa para responder sobre historia, estadísticas, fixture y ayudarte a colaborar.";
 }
@@ -94,9 +97,11 @@ export function FloatingAIAssistant() {
     aiCustomImageUrl,
     setAiCustomImageUrl,
     isSubscriber,
+    aiOpen: open,
+    setAiOpen: setOpen,
+    socialLinks,
   } = useAppPreferences();
 
-  const [open, setOpen] = useState(false);
   const [editingIcon, setEditingIcon] = useState(false);
   const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState<ChatMsg[]>([
@@ -240,8 +245,8 @@ export function FloatingAIAssistant() {
             )}
           </div>
 
-          {/* Quick prompts */}
-          <div className="flex flex-wrap gap-1 px-3 py-2 border-t border-white/10 bg-[#041024]">
+          {/* Quick prompts + mailto */}
+          <div className="flex flex-wrap items-center gap-1 px-3 py-2 border-t border-white/10 bg-[#041024]">
             {SAMPLE_PROMPTS.map((prompt) => (
               <button
                 key={prompt}
@@ -252,6 +257,12 @@ export function FloatingAIAssistant() {
                 {prompt}
               </button>
             ))}
+            <a
+              href={`mailto:${socialLinks.email || "bocamedesprolija@gmail.com"}?subject=Contacto%20desde%20Boca%20me%20desprolija`}
+              className="rounded-full border border-yellow-400/50 bg-yellow-400/15 px-2.5 py-0.5 text-[10px] font-bold text-yellow-300 hover:bg-yellow-400 hover:text-[#041024]"
+            >
+              Enviar correo →
+            </a>
           </div>
 
           {/* Input */}

@@ -22,6 +22,7 @@ import {
   Volume2,
 } from "lucide-react";
 import { BOCA_CHICANAS, MODULES, ModuleKey } from "@/data/siteConfig";
+import { BOCA_EFEMERIDES, getTodayEfemeride } from "@/data/efemerides";
 import { SAFE_MEDIA_REPOSITORY } from "@/data/media";
 import { CURATED_NEWS, JOURNALIST_QUOTES } from "@/data/newsAndQuotes";
 import { FIXTURE_MATCHES, SQUAD_PLAYERS } from "@/data/clubData";
@@ -62,6 +63,9 @@ export function HomePreview() {
   const [matchTab, setMatchTab] = useState<"upcoming" | "finished">("upcoming");
   const [posFilter, setPosFilter] = useState<string>("Todos");
   const [playingAudioQuoteId, setPlayingAudioQuoteId] = useState<string | null>(null);
+  const [efemerideModalOpen, setEfemerideModalOpen] = useState(false);
+
+  const todayEfemeride = getTodayEfemeride();
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -94,6 +98,47 @@ export function HomePreview() {
 
   return (
     <main className="relative z-20 mx-auto w-full max-w-7xl flex-1 px-4 py-5 sm:px-6 space-y-6">
+      {/* Efeméride / Día Importante de Boca (ej. 12/12 Día del Hincha) */}
+      {todayEfemeride && (
+        <section className="rounded-2xl border border-yellow-400/50 boca-gold-gradient px-4 py-3 text-[#041024] shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5">
+            <Flame className="h-5 w-5 shrink-0" />
+            <div className="text-xs sm:text-sm">
+              <strong className="font-black">
+                Hoy {String(todayEfemeride.day).padStart(2, "0")}/
+                {String(todayEfemeride.month).padStart(2, "0")} — {todayEfemeride.title}:
+              </strong>{" "}
+              {todayEfemeride.description}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setEfemerideModalOpen((o) => !o)}
+            className="shrink-0 rounded-xl bg-[#041024] px-3 py-1.5 text-[11px] font-bold text-yellow-300 cursor-pointer"
+          >
+            {efemerideModalOpen ? "Ocultar días importantes" : "Ver días importantes"}
+          </button>
+        </section>
+      )}
+
+      {efemerideModalOpen && (
+        <section className="rounded-2xl border border-[var(--border-subtle)] boca-glass p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {BOCA_EFEMERIDES.map((ef) => (
+            <div
+              key={ef.id}
+              className="rounded-xl border border-[var(--border-subtle)] bg-black/20 p-3 space-y-1"
+            >
+              <div className="text-[11px] font-black text-[var(--accent-gold)]">
+                {String(ef.day).padStart(2, "0")}/{String(ef.month).padStart(2, "0")}
+                {ef.year ? ` • ${ef.year}` : ""}
+              </div>
+              <div className="text-xs font-bold text-[var(--text-primary)]">{ef.title}</div>
+              <p className="text-[11px] text-[var(--text-muted)]">{ef.description}</p>
+            </div>
+          ))}
+        </section>
+      )}
+
       {/* FILA 1: 50% Panel Principal | 50% Banca el Proyecto + Cuenta Regresiva */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         <div className="lg:col-span-6 relative overflow-hidden rounded-3xl border border-[var(--border-subtle)] shadow-2xl flex flex-col justify-between min-h-[260px]">

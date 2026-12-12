@@ -8,6 +8,7 @@ export type AiIconPreset = "mono-bostero" | "chucky-bostero" | "bot-azul-oro" | 
 export interface SocialLinksConfig {
   instagram: string;
   x: string;
+  email?: string;
 }
 
 export interface NextMatchConfig {
@@ -47,6 +48,9 @@ interface AppPreferencesContextValue {
   setNextMatchConfig: (config: NextMatchConfig) => void;
   socialLinks: SocialLinksConfig;
   setSocialLinks: (links: SocialLinksConfig) => void;
+  aiOpen: boolean;
+  setAiOpen: (open: boolean) => void;
+  openAiContactGuide: () => void;
 }
 
 const defaultModuleMap = MODULES.reduce((acc, mod) => {
@@ -67,6 +71,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [stadiumEffectsEnabled, setStadiumEffectsEnabled] = useState<boolean>(true);
   const [nextMatchConfig, setNextMatchConfigState] = useState<NextMatchConfig>(DEFAULT_NEXT_MATCH);
   const [socialLinks, setSocialLinksState] = useState<SocialLinksConfig>(DEFAULT_SOCIAL_LINKS);
+  const [aiOpen, setAiOpen] = useState<boolean>(false);
 
   useEffect(() => {
     try {
@@ -190,6 +195,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const openAiContactGuide = () => {
+    setAiOpen(true);
+  };
+
   return (
     <AppPreferencesContext.Provider
       value={{
@@ -213,6 +222,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         setNextMatchConfig,
         socialLinks,
         setSocialLinks,
+        aiOpen,
+        setAiOpen,
+        openAiContactGuide,
       }}
     >
       {children}

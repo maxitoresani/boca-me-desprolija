@@ -131,11 +131,47 @@ export function AdminDashboard() {
 
   useEffect(() => {
     const supabase = createSupabaseBrowserClient();
-    if (!supabase) return;
+    if (supabase) {
+      supabase.auth.getUser().then(({ data }) => {
+        setUserEmail(data.user?.email ?? null);
+      });
+    }
 
-    supabase.auth.getUser().then(({ data }) => {
-      setUserEmail(data.user?.email ?? null);
-    });
+    // Cargar fuentes y moderación reales desde Supabase si hay datos
+    fetch("/api/site-data")
+      .then((r) => r.json())
+      .then((data: {
+        connected?: boolean;
+        sources?: Array<{ id: string; name: string; platform: SourceRow["platform"]; url_or_handle: string; is_active: boolean }>;
+        curatedItems?: Array<{ id: string; item_type: string; author_or_source: string; body: string; source_url: string; status: ModerationRow["status"] }>;
+      }) => {
+        if (data.connected && data.sources && data.sources.length > 0) {
+          setSources(
+            data.sources.map((s) => ({
+              id: s.id,
+              name: s.name,
+              platform: s.platform,
+              urlOrHandle: s.url_or_handle,
+              active: s.is_active,
+            }))
+          );
+        }
+        if (data.connected && data.curatedItems && data.curatedItems.length > 0) {
+          setModQueue(
+            data.curatedItems.map((c) => ({
+              id: c.id,
+              kind: c.item_type === "news" ? "Noticia" : "Cita X/IG",
+              authorOrSpeaker: c.author_or_source,
+              content: c.body,
+              sourceUrl: c.source_url,
+              status: c.status,
+            }))
+          );
+        }
+      })
+      .catch(() => {
+        // fallback local
+      });
   }, []);
 
   const handleGoogleLogin = async () => {
@@ -154,40 +190,79 @@ export function AdminDashboard() {
     setUserEmail(null);
   };
 
-  const handleAddSource = (e: React.FormEvent) => {
+  const handleAddSource = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newSourceName.trim() || !newSourceHandle.trim()) return;
-    setSources((prev) => [
-      {
-        id: `src-${Date.now()}`,
-        name: newSourceName.trim(),
-        platform: newSourcePlatform,
-        urlOrHandle: newSourceHandle.trim(),
-        active: true,
-      },
-      ...prev,
-    ]);
+    const tempId = `src-${Date.now()}`;
+    const newRow: SourceRow = {
+      id: tempId,
+      name: newSourceName.trim(),
+      platform: newSourcePlatform,
+      urlOrHandle: newSourceHandle.trim(),
+      active: true,
+    };
+    setSources((prev) => [newRow, ...prev]);
     setNewSourceName("");
     setNewSourceHandle("");
+
+    if (supabaseReady) {
+      const res = await fetch("/api/admin/manage", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "add_source",
+          payload: {
+            name: newRow.name,
+            platform: newRow.platform,
+            url_or_handle: newRow.urlOrHandle,
+            is_active: true,
+          },
+        }),
+      });
+      const json = (await res.json()) as { ok?: boolean; data?: { id: string } };
+      if (json.ok && json.data?.id) {
+        setSources((prev) => prev.map((s) => (s.id === tempId ? { ...s, id: json.data!.id } : s)));
+      }
+    }
   };
 
-  const handleAddModItem = (e: React.FormEvent) => {
+  const handleAddModItem = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newModAuthor.trim() || !newModContent.trim()) return;
-    setModQueue((prev) => [
-      {
-        id: `mod-${Date.now()}`,
-        kind: newModKind,
-        authorOrSpeaker: newModAuthor.trim(),
-        content: newModContent.trim(),
-        sourceUrl: newModUrl.trim() || "https://bocajuniors.com.ar",
-        status: "approved",
-      },
-      ...prev,
-    ]);
+    const tempId = `mod-${Date.now()}`;
+    const item: ModerationRow = {
+      id: tempId,
+      kind: newModKind,
+      authorOrSpeaker: newModAuthor.trim(),
+      content: newModContent.trim(),
+      sourceUrl: newModUrl.trim() || "https://bocajuniors.com.ar",
+      status: "approved",
+    };
+    setModQueue((prev) => [item, ...prev]);
     setNewModAuthor("");
     setNewModContent("");
     setNewModUrl("");
+
+    if (supabaseReady && (item.kind === "Noticia" || item.kind === "Cita X/IG")) {
+      const res = await fetch("/api/admin/manage", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "add_curated",
+          payload: {
+            item_type: item.kind === "Noticia" ? "news" : "quote",
+            body: item.content,
+            author_or_source: item.authorOrSpeaker,
+            source_url: item.sourceUrl,
+            status: "approved",
+          },
+        }),
+      });
+      const json = (await res.json()) as { ok?: boolean; data?: { id: string } };
+      if (json.ok && json.data?.id) {
+        setModQueue((prev) => prev.map((m) => (m.id === tempId ? { ...m, id: json.data!.id } : m)));
+      }
+    }
   };
 
   const handleRunCurator = async (e: React.FormEvent) => {

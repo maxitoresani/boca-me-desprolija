@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { Mail } from "lucide-react";
 import { useAppPreferences } from "./ThemeProvider";
 
 function InstagramIcon({ className = "h-4 w-4" }: { className?: string }) {
@@ -22,7 +23,7 @@ function XIcon({ className = "h-3.5 w-3.5" }: { className?: string }) {
 }
 
 export function SocialLinksBar({ compact = false }: { compact?: boolean }) {
-  const { socialLinks } = useAppPreferences();
+  const { socialLinks, openAiContactGuide } = useAppPreferences();
 
   return (
     <div className="inline-flex items-center gap-1.5">
@@ -53,6 +54,18 @@ export function SocialLinksBar({ compact = false }: { compact?: boolean }) {
           {!compact && <span>X</span>}
         </a>
       )}
+
+      <button
+        type="button"
+        onClick={openAiContactGuide}
+        className={`inline-flex items-center gap-1.5 rounded-xl border border-yellow-400/40 bg-yellow-400/10 text-[var(--accent-gold)] hover:bg-yellow-400 hover:text-[#041024] transition cursor-pointer ${
+          compact ? "px-2.5 py-2 text-xs font-bold" : "px-3 py-1.5 text-xs font-bold"
+        }`}
+        title="Contacto guiado por IA para escribir a Maxi"
+      >
+        <Mail className="h-3.5 w-3.5" />
+        <span>Contacto</span>
+      </button>
     </div>
   );
 }

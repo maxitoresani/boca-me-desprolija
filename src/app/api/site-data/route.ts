@@ -1,0 +1,29 @@
+import { NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
+
+export async function GET() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+
+  if (!url || !anonKey) {
+    return NextResponse.json({ connected: false });
+  }
+
+  try {
+    const supabase = createClient(url, anonKey);
+    const [settingsRes, sourcesRes, itemsRes] = await Promise.all([
+      supabase.from("site_settings").select("*").eq("id", 1).maybeSingle(),
+      supabase.from("approved_sources").select("*").order("created_at", { ascending: false }),
+      supabase.from("curated_items").select("*").order("created_at", { ascending: false }).limit(30),
+    ]);
+
+    return NextResponse.json({
+      connected: true,
+      settings: settingsRes.data ?? null,
+      sources: sourcesRes.data ?? [],
+      curatedItems: itemsRes.data ?? [],
+    });
+  } catch {
+    return NextResponse.json({ connected: false });
+  }
+}
