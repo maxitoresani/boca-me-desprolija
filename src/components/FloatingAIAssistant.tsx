@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Bot, Image as ImageIcon, Send, Sliders, X } from "lucide-react";
+import { Bot, CheckCircle2, Image as ImageIcon, Mail, Send, Sliders, X } from "lucide-react";
 import { AiIconPreset, useAppPreferences } from "./ThemeProvider";
 
 interface ChatMsg {
@@ -103,6 +103,13 @@ export function FloatingAIAssistant() {
   } = useAppPreferences();
 
   const [editingIcon, setEditingIcon] = useState(false);
+  const [contactMode, setContactMode] = useState(false);
+  const [contactName, setContactName] = useState("");
+  const [contactInfo, setContactInfo] = useState("");
+  const [contactTopic, setContactTopic] = useState<"Sponsor" | "Contacto" | "Sugerencia">("Sponsor");
+  const [contactMsg, setContactMsg] = useState("");
+  const [contactSending, setContactSending] = useState(false);
+  const [contactFeedback, setContactFeedback] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [messages, setMessages] = useState<ChatMsg[]>([
     {
@@ -141,6 +148,40 @@ export function FloatingAIAssistant() {
     }
   };
 
+  const handleSendToTelegram = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!contactName.trim() || !contactInfo.trim() || !contactMsg.trim() || contactSending) {
+      return;
+    }
+    setContactSending(true);
+    setContactFeedback(null);
+    try {
+      const res = await fetch("/api/contact-bot", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: contactName.trim(),
+          contact: contactInfo.trim(),
+          topic: contactTopic,
+          message: contactMsg.trim(),
+        }),
+      });
+      const data = (await res.json()) as { ok?: boolean; message?: string; error?: string };
+      if (!res.ok || !data.ok) {
+        setContactFeedback(data.error || "No se pudo enviar el mensaje.");
+      } else {
+        setContactFeedback(data.message || "¡Enviado a Maxi por Telegram!");
+        setContactName("");
+        setContactInfo("");
+        setContactMsg("");
+      }
+    } catch {
+      setContactFeedback("Error de red al enviar.");
+    } finally {
+      setContactSending(false);
+    }
+  };
+
   return (
     <div className="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3">
       {open && (
@@ -158,6 +199,18 @@ export function FloatingAIAssistant() {
             </div>
 
             <div className="flex items-center gap-1">
+              <button
+                onClick={() => setContactMode((c) => !c)}
+                className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-semibold cursor-pointer ${
+                  contactMode
+                    ? "bg-yellow-400 text-[#041024]"
+                    : "bg-white/10 text-yellow-300 hover:bg-white/20"
+                }`}
+                title="Enviar mensaje o propuesta de sponsor a Maxi"
+              >
+                <Mail className="h-3 w-3" />
+                Sponsor / Mail
+              </button>
               <button
                 onClick={() => setEditingIcon((e) => !e)}
                 className="inline-flex items-center gap-1 rounded-lg bg-white/10 px-2 py-1 text-[10px] font-semibold text-yellow-300 hover:bg-white/20 cursor-pointer"
@@ -218,8 +271,63 @@ export function FloatingAIAssistant() {
             </div>
           )}
 
-          {/* Messages */}
-          <div className="h-60 overflow-y-auto p-3.5 space-y-2.5 bg-[#030d1d]/80">
+          {/* Sponsor / Contact Direct Form to Telegram Bot */}
+          {contactMode ? (
+            <form onSubmit={handleSendToTelegram} className="p-4 space-y-2.5 bg-[#030d1d]/90">
+              <div className="text-xs font-bold text-yellow-300">
+                Escribile directo a Maxi (llega al instante a su Telegram)
+              </div>
+              <select
+                value={contactTopic}
+                onChange={(e) => setContactTopic(e.target.value as typeof contactTopic)}
+                className="w-full rounded-xl border border-white/15 bg-[#071936] px-3 py-2 text-xs text-white"
+              >
+                <option value="Sponsor">Quiero ser Sponsor / Auspiciante</option>
+                <option value="Contacto">Consulta general</option>
+                <option value="Sugerencia">Sugerencia de fuente o contenido</option>
+              </select>
+              <input
+                type="text"
+                required
+                value={contactName}
+                onChange={(e) => setContactName(e.target.value)}
+                placeholder="Tu nombre o marca"
+                className="w-full rounded-xl border border-white/15 bg-black/30 px-3 py-2 text-xs text-white placeholder:text-slate-400"
+              />
+              <input
+                type="text"
+                required
+                value={contactInfo}
+                onChange={(e) => setContactInfo(e.target.value)}
+                placeholder="Tu WhatsApp o Email para responderte"
+                className="w-full rounded-xl border border-white/15 bg-black/30 px-3 py-2 text-xs text-white placeholder:text-slate-400"
+              />
+              <textarea
+                rows={2}
+                required
+                value={contactMsg}
+                onChange={(e) => setContactMsg(e.target.value)}
+                placeholder="Contanos brevemente tu propuesta o mensaje..."
+                className="w-full rounded-xl border border-white/15 bg-black/30 px-3 py-2 text-xs text-white placeholder:text-slate-400"
+              />
+              <button
+                type="submit"
+                disabled={contactSending}
+                className="w-full boca-gold-gradient rounded-xl py-2 text-xs font-extrabold text-[#041024] cursor-pointer disabled:opacity-50"
+              >
+                {contactSending ? "Enviando..." : "Enviar directo a Maxi"}
+              </button>
+              {contactFeedback && (
+                <p className="flex items-center gap-1.5 text-[11px] text-emerald-300 font-semibold">
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                  {contactFeedback}
+                </p>
+              )}
+            </form>
+          ) : (
+            <>
+              {/* Messages */}
+              <div className="h-60 overflow-y-auto p-3.5 space-y-2.5 bg-[#030d1d]/80">
             {messages.map((m, idx) => (
               <div
                 key={idx}
@@ -294,6 +402,8 @@ export function FloatingAIAssistant() {
               <Send className="h-4 w-4" />
             </button>
           </form>
+            </>
+          )}
         </div>
       )}
 
