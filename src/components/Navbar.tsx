@@ -164,38 +164,38 @@ export function Navbar() {
               )}
             </div>
 
-            {/* Module configurator */}
+            {/* Module configurator (solo ícono) */}
             <button
               onClick={() => setConfigOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-black/15 px-3 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-gold)] transition cursor-pointer"
+              className="inline-flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-black/15 p-2 text-[var(--text-primary)] hover:border-[var(--accent-gold)] transition cursor-pointer"
               title="Configurar módulos visibles"
+              aria-label="Módulos"
             >
               <SlidersHorizontal className="h-4 w-4 text-[var(--accent-gold)]" />
-              <span className="hidden md:inline">Módulos</span>
             </button>
 
-            {/* Share */}
+            {/* Share (solo ícono) */}
             <button
               onClick={handleShare}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-black/15 px-3 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-gold)] transition cursor-pointer"
-              title="Copiar link compartible del proyecto"
+              className="inline-flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-black/15 p-2 text-[var(--text-primary)] hover:border-[var(--accent-gold)] transition cursor-pointer"
+              title={copied ? "Link copiado" : "Copiar link compartible del proyecto"}
+              aria-label="Compartir"
             >
               {copied ? (
                 <Check className="h-4 w-4 text-emerald-400" />
               ) : (
                 <Share2 className="h-4 w-4 text-[var(--accent-gold)]" />
               )}
-              <span className="hidden sm:inline">{copied ? "Copiado" : "Compartir"}</span>
             </button>
 
-            {/* Admin link */}
+            {/* Admin link (solo ícono) */}
             <Link
               href="/admin"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-black/15 px-3 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-gold)] transition"
+              className="inline-flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-black/15 p-2 text-[var(--text-primary)] hover:border-[var(--accent-gold)] transition"
               title="Panel de Supervisión de Maxi"
+              aria-label="Admin"
             >
               <ShieldCheck className="h-4 w-4 text-[var(--accent-gold)]" />
-              <span className="hidden md:inline">Admin</span>
             </Link>
 
             {/* Manifesto / Support CTA */}
