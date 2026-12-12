@@ -363,6 +363,18 @@ export const AUDIO_QUOTES: AudioQuoteItem[] = [
     approved: true,
   },
   {
+    id: "aq11",
+    speaker: "Juan Román Riquelme",
+    role: "El Último 10",
+    title: "Nací y voy a morir bostero",
+    transcript: "He nacido bostero gracias a mi papá y me voy a morir bostero como todos ustedes.",
+    duration: "0:06",
+    audioUrl: "/audio/voces/riquelme-morir-bostero.mp3",
+    youtubeUrl: "https://www.youtube.com/watch?v=6YAjwtz_D-c&t=22s",
+    sourceNote: "Voz original • Audio local MP3",
+    approved: true,
+  },
+  {
     id: "aq5",
     speaker: "Carlos Tevez",
     role: "El Apache",
