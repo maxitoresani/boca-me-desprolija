@@ -22,7 +22,7 @@ import {
   Volume2,
 } from "lucide-react";
 import { BOCA_CHICANAS, MODULES, ModuleKey } from "@/data/siteConfig";
-import { BOCA_EFEMERIDES, getTodayEfemeride } from "@/data/efemerides";
+import { BOCA_EFEMERIDES, EfemerideItem, getTodayEfemeride } from "@/data/efemerides";
 import { SAFE_MEDIA_REPOSITORY } from "@/data/media";
 import { CURATED_NEWS, JOURNALIST_QUOTES } from "@/data/newsAndQuotes";
 import { FIXTURE_MATCHES, SQUAD_PLAYERS } from "@/data/clubData";
@@ -64,8 +64,11 @@ export function HomePreview() {
   const [posFilter, setPosFilter] = useState<string>("Todos");
   const [playingAudioQuoteId, setPlayingAudioQuoteId] = useState<string | null>(null);
   const [efemerideModalOpen, setEfemerideModalOpen] = useState(false);
+  const [todayEfemeride, setTodayEfemeride] = useState<EfemerideItem | null>(null);
 
-  const todayEfemeride = getTodayEfemeride();
+  useEffect(() => {
+    setTodayEfemeride(getTodayEfemeride(new Date()));
+  }, []);
 
   useEffect(() => {
     const interval = setInterval(() => {
