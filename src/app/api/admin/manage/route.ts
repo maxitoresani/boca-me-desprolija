@@ -1,12 +1,38 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 
+async function verifyAdminRequest(req: NextRequest): Promise<boolean> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const adminEmail = (process.env.NEXT_PUBLIC_ADMIN_EMAIL || "").toLowerCase();
+
+  if (!url || !anonKey || !adminEmail) return false;
+
+  const authHeader = req.headers.get("authorization") || "";
+  const token = authHeader.replace(/^Bearer\s+/i, "").trim();
+  if (!token) return false;
+
+  const supabase = createClient(url, anonKey);
+  const { data, error } = await supabase.auth.getUser(token);
+  if (error || !data.user?.email) return false;
+
+  return data.user.email.toLowerCase() === adminEmail;
+}
+
 export async function POST(req: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
   if (!url || !serviceKey) {
     return NextResponse.json({ error: "Supabase no configurado" }, { status: 500 });
+  }
+
+  const isAuthorized = await verifyAdminRequest(req);
+  if (!isAuthorized) {
+    return NextResponse.json(
+      { error: "No autorizado. Iniciá sesión con Google como administrador." },
+      { status: 401 }
+    );
   }
 
   try {

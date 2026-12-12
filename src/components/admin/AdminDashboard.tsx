@@ -132,12 +132,16 @@ export function AdminDashboard() {
   // Auth state (Supabase Google Sign-In when configured)
   const supabaseReady = isSupabaseConfigured();
   const [userEmail, setUserEmail] = useState<string | null>(null);
+  const [accessToken, setAccessToken] = useState<string | null>(null);
+  const adminEmail = (process.env.NEXT_PUBLIC_ADMIN_EMAIL || "maxitoresani@gmail.com").toLowerCase();
+  const isAdminSession = Boolean(userEmail && userEmail.toLowerCase() === adminEmail);
 
   useEffect(() => {
     const supabase = createSupabaseBrowserClient();
     if (supabase) {
-      supabase.auth.getUser().then(({ data }) => {
-        setUserEmail(data.user?.email ?? null);
+      supabase.auth.getSession().then(({ data }) => {
+        setUserEmail(data.session?.user?.email ?? null);
+        setAccessToken(data.session?.access_token ?? null);
       });
     }
 
@@ -209,10 +213,13 @@ export function AdminDashboard() {
     setNewSourceName("");
     setNewSourceHandle("");
 
-    if (supabaseReady) {
+    if (supabaseReady && accessToken) {
       const res = await fetch("/api/admin/manage", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${accessToken}`,
+        },
         body: JSON.stringify({
           action: "add_source",
           payload: {
@@ -247,10 +254,13 @@ export function AdminDashboard() {
     setNewModContent("");
     setNewModUrl("");
 
-    if (supabaseReady && (item.kind === "Noticia" || item.kind === "Cita X/IG")) {
+    if (supabaseReady && accessToken && (item.kind === "Noticia" || item.kind === "Cita X/IG")) {
       const res = await fetch("/api/admin/manage", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${accessToken}`,
+        },
         body: JSON.stringify({
           action: "add_curated",
           payload: {
@@ -306,6 +316,21 @@ export function AdminDashboard() {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 space-y-6">
       {/* Top Bar */}
+      {supabaseReady && !isAdminSession && (
+        <div className="rounded-2xl border border-yellow-400/45 bg-yellow-400/15 px-4 py-3 text-xs font-semibold text-[var(--accent-gold)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
+          <span>
+            Para guardar cambios reales en Supabase desde `/admin`, iniciá sesión con tu cuenta
+            autorizada ({adminEmail}).
+          </span>
+          <button
+            onClick={handleGoogleLogin}
+            className="boca-gold-gradient rounded-xl px-3 py-1.5 text-xs font-extrabold text-[#041024] cursor-pointer shrink-0"
+          >
+            Ingresar con Google
+          </button>
+        </div>
+      )}
+
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-3xl border border-[var(--border-subtle)] boca-glass p-5">
         <div className="flex items-center gap-3">
           <div className="flex h-11 w-11 items-center justify-center rounded-2xl boca-gold-gradient text-[#041024] shadow">
