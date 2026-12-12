@@ -299,7 +299,7 @@ export function FloatingAIAssistant() {
 
       {/* Floating Launcher Button */}
       <button
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => setOpen(!open)}
         className="group relative flex items-center gap-2 rounded-full p-1 pr-3 bg-[#041024]/90 border border-yellow-400/50 shadow-2xl backdrop-blur transition hover:scale-105 cursor-pointer"
         aria-label="Abrir Asistente IA Bostero"
       >
