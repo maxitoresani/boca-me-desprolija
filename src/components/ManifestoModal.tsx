@@ -40,8 +40,9 @@ export function ManifestoModal() {
         <div className="relative h-2 w-full boca-gold-gradient" />
 
         <button
+          type="button"
           onClick={() => setManifestoOpen(false)}
-          className="absolute right-4 top-5 z-10 rounded-full bg-white/10 p-2 text-slate-200 transition hover:bg-white/20 hover:text-white"
+          className="absolute right-4 top-5 z-30 rounded-full bg-white/15 p-2 text-slate-100 transition hover:bg-white/25 hover:text-white cursor-pointer shadow-md"
           aria-label="Cerrar presentación"
         >
           <X className="h-5 w-5" />
