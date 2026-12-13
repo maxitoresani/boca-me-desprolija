@@ -8,13 +8,11 @@ import {
   Palette,
   Share2,
   ShieldCheck,
-  SlidersHorizontal,
   Sparkles,
 } from "lucide-react";
 import { THEME_OPTIONS } from "@/data/siteConfig";
 import { shareSiteLink } from "@/lib/shareAudio";
 import { useAppPreferences } from "./ThemeProvider";
-import { ModuleConfiguratorModal } from "./ModuleConfiguratorModal";
 import { SocialLinksBar } from "./SocialLinksBar";
 
 export function Navbar() {
@@ -27,10 +25,12 @@ export function Navbar() {
     setStadiumEffectsEnabled,
     comingSoonMode,
     isPreviewBypass,
+    userEmail,
   } = useAppPreferences();
 
   const lockedComingSoon = comingSoonMode && !isPreviewBypass;
-  const [configOpen, setConfigOpen] = useState(false);
+  const adminEmail = (process.env.NEXT_PUBLIC_ADMIN_EMAIL || "maxitoresani@gmail.com").toLowerCase();
+  const isAdmin = Boolean(userEmail && userEmail.toLowerCase() === adminEmail);
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -171,18 +171,6 @@ export function Navbar() {
               )}
             </div>
 
-            {/* Module configurator (solo visible en modo activo/preview) */}
-            {!lockedComingSoon && (
-              <button
-                onClick={() => setConfigOpen(true)}
-                className="inline-flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-black/15 p-2 text-[var(--text-primary)] hover:border-[var(--accent-gold)] transition cursor-pointer"
-                title="Configurar módulos visibles"
-                aria-label="Módulos"
-              >
-                <SlidersHorizontal className="h-4 w-4 text-[var(--accent-gold)]" />
-              </button>
-            )}
-
             {/* Share (solo ícono) */}
             <button
               onClick={handleShare}
@@ -197,15 +185,17 @@ export function Navbar() {
               )}
             </button>
 
-            {/* Admin link (solo ícono) */}
-            <Link
-              href="/admin"
-              className="inline-flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-black/15 p-2 text-[var(--text-primary)] hover:border-[var(--accent-gold)] transition"
-              title="Panel de Supervisión de Maxi"
-              aria-label="Admin"
-            >
-              <ShieldCheck className="h-4 w-4 text-[var(--accent-gold)]" />
-            </Link>
+            {/* Admin link (solo visible para Maxi autenticado) */}
+            {isAdmin && (
+              <Link
+                href="/admin"
+                className="inline-flex items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-black/15 p-2 text-[var(--text-primary)] hover:border-[var(--accent-gold)] transition"
+                title="Panel de Supervisión de Maxi"
+                aria-label="Admin"
+              >
+                <ShieldCheck className="h-4 w-4 text-[var(--accent-gold)]" />
+              </Link>
+            )}
 
             {/* Manifesto / Support CTA */}
             <button
@@ -218,8 +208,6 @@ export function Navbar() {
           </div>
         </div>
       </header>
-
-      <ModuleConfiguratorModal open={configOpen} onClose={() => setConfigOpen(false)} />
     </>
   );
 }
