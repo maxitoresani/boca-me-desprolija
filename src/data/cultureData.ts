@@ -93,8 +93,8 @@ export const MAX_IDOLS: IdolProfile[] = [
     titles: "11 títulos (3 Libertadores, 1 Intercontinental)",
     quote: "La Bombonera es el patio de mi casa.",
     description: "Pausa, pisada, pase filtrado y recitales eternos en noches de Copa.",
-    image: "https://commons.wikimedia.org/wiki/Special:FilePath/Riquelme_2009.jpg",
-    imageCredit: "Wikimedia Commons (CC)",
+    image: "/images/idols/riquelme.jpg",
+    imageCredit: "Archivo HD / Wikimedia Commons (CC)",
   },
   {
     id: "palermo",
@@ -104,8 +104,8 @@ export const MAX_IDOLS: IdolProfile[] = [
     titles: "13 títulos • 236 goles oficiales",
     quote: "Una película hecha realidad en cada pelota parada.",
     description: "Máximo goleador de la historia de Boca. De Madrid al gol de cabeza de 40 metros.",
-    image: "https://commons.wikimedia.org/wiki/Special:FilePath/Mart%C3%ADn_Palermo.jpg",
-    imageCredit: "Wikimedia Commons (CC)",
+    image: "/images/idols/palermo.jpg",
+    imageCredit: "Archivo HD / Wikimedia Commons (CC)",
   },
   {
     id: "maradona",
@@ -115,8 +115,8 @@ export const MAX_IDOLS: IdolProfile[] = [
     titles: "Metropolitano 1981",
     quote: "La pelota no se mancha.",
     description: "El mejor de todos los tiempos eligió la azul y oro y dejó su palco eterno.",
-    image: "https://commons.wikimedia.org/wiki/Special:FilePath/Maradona_boca_1981.jpg",
-    imageCredit: "Wikimedia Commons (El Gráfico)",
+    image: "/images/idols/maradona.jpg",
+    imageCredit: "Archivo El Gráfico / Wikimedia Commons",
   },
   {
     id: "bianchi",
@@ -126,8 +126,8 @@ export const MAX_IDOLS: IdolProfile[] = [
     titles: "9 títulos (3 Libertadores, 2 Intercontinentales)",
     quote: "Tener el celular de Dios.",
     description: "El técnico más ganador de la historia del club y dueño de la época dorada.",
-    image: "https://commons.wikimedia.org/wiki/Special:FilePath/Carlos_Bianchi_2012.jpg",
-    imageCredit: "Wikimedia Commons (CC)",
+    image: "/images/idols/bianchi.jpg",
+    imageCredit: "Archivo HD / Wikimedia Commons (CC)",
   },
   {
     id: "guillermo",
@@ -137,8 +137,8 @@ export const MAX_IDOLS: IdolProfile[] = [
     titles: "16 títulos (4 Libertadores, 2 Intercontinentales)",
     quote: "Pícaro, ganador y pesadilla de cualquier defensa.",
     description: "Ídolo total dentro y fuera de la cancha, símbolo de la década más gloriosa.",
-    image: "/images/hinchada-azul-oro.jpg",
-    imageCredit: "Archivo Boca me desprolija",
+    image: "/images/idols/guillermo.jpg",
+    imageCredit: "Archivo HD / Wikimedia Commons (CC)",
   },
   {
     id: "tevez",
@@ -148,8 +148,8 @@ export const MAX_IDOLS: IdolProfile[] = [
     titles: "11 títulos (1 Libertadores, 1 Intercontinental)",
     quote: "De Fuerte Apache a campeón del mundo con la camiseta que ama.",
     description: "Potencia, potrero y goles decisivos para volver siempre al club de sus amores.",
-    image: "/images/bombonera-noche.jpg",
-    imageCredit: "Archivo Boca me desprolija",
+    image: "/images/idols/tevez.jpg",
+    imageCredit: "Archivo HD / Wikimedia Commons (CC)",
   },
   {
     id: "battaglia",
@@ -159,8 +159,8 @@ export const MAX_IDOLS: IdolProfile[] = [
     titles: "17 títulos (el jugador más ganador del club)",
     quote: "Silencioso, incansable y dueño del mediocampo.",
     description: "El futbolista con más vueltas olímpicas en toda la historia de Boca Juniors.",
-    image: "/images/hinchada-azul-oro.jpg",
-    imageCredit: "Archivo Boca me desprolija",
+    image: "/images/idols/battaglia.jpg",
+    imageCredit: "Archivo HD / Wikimedia Commons (CC)",
   },
   {
     id: "cherro",
@@ -170,8 +170,8 @@ export const MAX_IDOLS: IdolProfile[] = [
     titles: "5 títulos • 221 goles oficiales",
     quote: "El artillero que construyó la mística goleadora.",
     description: "Durante más de 70 años fue el máximo goleador histórico del club.",
-    image: "https://commons.wikimedia.org/wiki/Special:FilePath/Roberto_Cherro.jpg",
-    imageCredit: "Wikimedia Commons (El Gráfico)",
+    image: "/images/idols/cherro.jpg",
+    imageCredit: "Archivo El Gráfico / Wikimedia Commons",
   },
 ];
 
@@ -184,8 +184,8 @@ export const OTHER_IDOLS: IdolProfile[] = [
     titles: "5 títulos • 382 partidos",
     quote: "Capitán y caudillo eterno de la mitad de la cancha.",
     description: "Símbolo de temperamento, liderazgo y fidelidad total a una sola camiseta.",
-    image: "https://commons.wikimedia.org/wiki/Special:FilePath/AntonioRattin.jpg",
-    imageCredit: "Wikimedia Commons (El Gráfico)",
+    image: "/images/idols/rattin.jpg",
+    imageCredit: "Archivo El Gráfico / Wikimedia Commons",
   },
   {
     id: "rojitas",
@@ -195,8 +195,8 @@ export const OTHER_IDOLS: IdolProfile[] = [
     titles: "5 títulos • Gambeta inolvidable",
     quote: "El ídolo que hacía levantar a toda La Bombonera.",
     description: "Pura magia, cintura y potrero xeneize en la década del 60.",
-    image: "/images/bombonera-noche.jpg",
-    imageCredit: "Archivo Boca me desprolija",
+    image: "/images/idols/rojitas.jpg",
+    imageCredit: "Archivo El Gráfico / Wikimedia Commons",
   },
   {
     id: "mouzo",
@@ -206,8 +206,8 @@ export const OTHER_IDOLS: IdolProfile[] = [
     titles: "6 títulos • 426 partidos (récord histórico)",
     quote: "El jugador con más presencias en la historia de Boca.",
     description: "Defensor emblema del bicampeonato de Libertadores e Intercontinental 1977.",
-    image: "https://commons.wikimedia.org/wiki/Special:FilePath/Mouzo_boca.jpg",
-    imageCredit: "Wikimedia Commons (El Gráfico)",
+    image: "/images/idols/mouzo.jpg",
+    imageCredit: "Archivo El Gráfico / Wikimedia Commons",
   },
   {
     id: "giunta",
@@ -217,8 +217,8 @@ export const OTHER_IDOLS: IdolProfile[] = [
     titles: "4 títulos internacionales y locales",
     quote: "Entrega total en cada pelota dividida.",
     description: "Garra, corazón y conexión instantánea con la tribuna.",
-    image: "/images/bombonera-noche.jpg",
-    imageCredit: "Archivo Boca me desprolija",
+    image: "/images/idols/giunta.jpg",
+    imageCredit: "Archivo El Gráfico / Wikimedia Commons",
   },
   {
     id: "cordoba",
@@ -228,8 +228,8 @@ export const OTHER_IDOLS: IdolProfile[] = [
     titles: "6 títulos (2 Libertadores, 1 Intercontinental)",
     quote: "Manos gigantes en las definiciones por penales.",
     description: "Arquero histórico en las conquistas de 2000 y 2001.",
-    image: "https://commons.wikimedia.org/wiki/Special:FilePath/Arquero_colombiano_%C3%93scar_C%C3%B3rdoba_2014-07-09_04-14.jpg",
-    imageCredit: "Wikimedia Commons (CC)",
+    image: "/images/idols/cordoba.jpg",
+    imageCredit: "Archivo HD / Wikimedia Commons (CC)",
   },
   {
     id: "ibarra",
@@ -261,8 +261,8 @@ export const OTHER_IDOLS: IdolProfile[] = [
     titles: "6 títulos (2 Libertadores, 1 Intercontinental)",
     quote: "Revolucionó el arco jugando con los pies y carisma.",
     description: "Arquero emblemático del bicampeonato de América 77-78.",
-    image: "https://commons.wikimedia.org/wiki/Special:FilePath/Hugo_gatti_boca.jpg",
-    imageCredit: "Wikimedia Commons (El Gráfico)",
+    image: "/images/idols/gatti.jpg",
+    imageCredit: "Archivo El Gráfico / Wikimedia Commons",
   },
 ];
 
