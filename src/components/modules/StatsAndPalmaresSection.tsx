@@ -2,7 +2,14 @@
 
 import React, { useState } from "react";
 import { Award, Lock, Trophy } from "lucide-react";
-import { PALMARES_LIST, TOP_MANAGERS, TOP_SCORERS } from "@/data/statsData";
+import {
+  PALMARES_LIST,
+  TOP_APPEARANCES_MANAGERS,
+  TOP_APPEARANCES_PLAYERS,
+  TOP_MANAGERS,
+  TOP_SCORERS,
+  TOP_TITLE_PLAYERS,
+} from "@/data/statsData";
 import { useAppPreferences } from "../ThemeProvider";
 import { TrophyMiniature } from "../TrophyMiniature";
 
@@ -10,7 +17,9 @@ export function StatsAndPalmaresSection() {
   const { enabledModules } = useAppPreferences();
   const [scopeFilter, setScopeFilter] = useState<"Todos" | "Local" | "Internacional">("Todos");
   const [typeFilter, setTypeFilter] = useState<"Todos" | "Liga" | "Copa">("Todos");
-  const [tab, setTab] = useState<"palmares" | "goleadores" | "tecnicos">("palmares");
+  const [tab, setTab] = useState<
+    "palmares" | "goleadores" | "presencias" | "titulos_jug" | "tecnicos" | "dts_partidos"
+  >("palmares");
 
   if (!enabledModules.stats) return null;
 
@@ -45,8 +54,11 @@ export function StatsAndPalmaresSection() {
         <div className="flex flex-wrap gap-1.5">
           {[
             { id: "palmares", label: "Palmarés" },
-            { id: "goleadores", label: "Goleadores Históricos" },
+            { id: "goleadores", label: "Goleadores" },
+            { id: "presencias", label: "+ Partidos (Jug.)" },
+            { id: "titulos_jug", label: "+ Títulos (Jug.)" },
             { id: "tecnicos", label: "DTs Ganadores" },
+            { id: "dts_partidos", label: "DTs + Partidos" },
           ].map((t) => (
             <button
               key={t.id}
@@ -160,6 +172,48 @@ export function StatsAndPalmaresSection() {
         </div>
       )}
 
+      {tab === "presencias" && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {TOP_APPEARANCES_PLAYERS.map((p) => (
+            <div
+              key={p.rank}
+              className="rounded-2xl border border-[var(--border-subtle)] bg-black/20 p-4 flex items-center justify-between"
+            >
+              <div>
+                <span className="text-[11px] font-bold text-[var(--accent-gold)]">#{p.rank} Histórico</span>
+                <h3 className="text-base font-extrabold text-[var(--text-primary)]">{p.name}</h3>
+                <p className="text-xs text-[var(--text-muted)]">{p.era}</p>
+              </div>
+              <div className="text-right">
+                <div className="font-mono text-2xl font-black text-[var(--accent-gold)]">{p.matches}</div>
+                <div className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">partidos</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {tab === "titulos_jug" && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {TOP_TITLE_PLAYERS.map((p) => (
+            <div
+              key={p.rank}
+              className="rounded-2xl border border-[var(--border-subtle)] bg-black/20 p-4 flex items-center justify-between"
+            >
+              <div>
+                <span className="text-[11px] font-bold text-[var(--accent-gold)]">#{p.rank} Histórico</span>
+                <h3 className="text-base font-extrabold text-[var(--text-primary)]">{p.name}</h3>
+                <p className="text-xs text-[var(--text-muted)]">{p.era}</p>
+              </div>
+              <div className="text-right">
+                <div className="font-mono text-2xl font-black text-[var(--accent-gold)]">{p.titles}</div>
+                <div className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">títulos</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
       {tab === "tecnicos" && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {TOP_MANAGERS.map((m) => (
@@ -179,6 +233,32 @@ export function StatsAndPalmaresSection() {
               <div className="text-right shrink-0">
                 <div className="font-mono text-xl font-black text-[var(--accent-gold)]">{m.titles}</div>
                 <div className="text-[10px] uppercase text-[var(--text-muted)]">títulos</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {tab === "dts_partidos" && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {TOP_APPEARANCES_MANAGERS.map((m) => (
+            <div
+              key={m.rank}
+              className="rounded-2xl border border-[var(--border-subtle)] bg-black/20 p-4 flex items-center justify-between gap-4"
+            >
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-yellow-400/15 text-[var(--accent-gold)]">
+                  <Award className="h-5 w-5" />
+                </div>
+                <div>
+                  <span className="text-[10px] font-bold text-[var(--accent-gold)]">#{m.rank} Histórico</span>
+                  <h3 className="text-sm font-extrabold text-[var(--text-primary)]">{m.name}</h3>
+                  <p className="text-xs text-[var(--text-muted)]">{m.era}</p>
+                </div>
+              </div>
+              <div className="text-right shrink-0">
+                <div className="font-mono text-xl font-black text-[var(--accent-gold)]">{m.matches}</div>
+                <div className="text-[10px] uppercase text-[var(--text-muted)]">partidos</div>
               </div>
             </div>
           ))}

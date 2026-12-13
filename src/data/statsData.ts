@@ -22,6 +22,20 @@ export interface TopManager {
   highlight: string;
 }
 
+export interface TopAppearance {
+  rank: number;
+  name: string;
+  matches: number;
+  era: string;
+}
+
+export interface TopTitlePlayer {
+  rank: number;
+  name: string;
+  titles: number;
+  era: string;
+}
+
 // Fuente oficial verificada: https://www.bocajuniors.com.ar/titulos (77 estrellas • 0 descensos)
 export const PALMARES_LIST: TitleItem[] = [
   { id: "t1", name: "Ligas Nacionales (6 Amateur + 30 Profesional)", scope: "Local", type: "Liga", count: 36, years: "1919 – 2026" },
@@ -59,4 +73,34 @@ export const TOP_MANAGERS: TopManager[] = [
   { rank: 5, name: "Mario Fortunato", titles: 4, highlight: "4 Campeonatos de Primera División (1930–1935)" },
   { rank: 6, name: "Alfredo Di Stéfano", titles: 2, highlight: "Nacional 1969 • Copa Argentina 1969" },
   { rank: 7, name: "Guillermo Barros Schelotto", titles: 2, highlight: "Bicampeón Primera División (2016–17 / 2017–18)" },
+];
+
+export const TOP_APPEARANCES_PLAYERS: TopAppearance[] = [
+  { rank: 1, name: "Roberto Mouzo", matches: 426, era: "1971–1984" },
+  { rank: 2, name: "Hugo Orlando Gatti", matches: 417, era: "1976–1988" },
+  { rank: 3, name: "Silvio Marzolini", matches: 408, era: "1960–1972" },
+  { rank: 4, name: "Martín Palermo", matches: 404, era: "1997–2011" },
+  { rank: 5, name: "Carlos Navarro Montoya", matches: 400, era: "1988–1996" },
+  { rank: 6, name: "Juan Román Riquelme", matches: 388, era: "1996–2014" },
+  { rank: 7, name: "Antonio Ubaldo Rattín", matches: 382, era: "1956–1970" },
+  { rank: 8, name: "Ernesto Lazzatti", matches: 379, era: "1934–1947" },
+  { rank: 9, name: "Rubén Suñé", matches: 377, era: "1967–1980" },
+  { rank: 10, name: "Natalio Pescia", matches: 365, era: "1942–1956" },
+];
+
+export const TOP_APPEARANCES_MANAGERS: TopAppearance[] = [
+  { rank: 1, name: "Carlos Bianchi", matches: 413, era: "1998–2001 / 2003–2004 / 2013–2014" },
+  { rank: 2, name: "Mario Fortunato", matches: 330, era: "1930–1956" },
+  { rank: 3, name: "Juan Carlos Lorenzo", matches: 289, era: "1976–1979 / 1987" },
+  { rank: 4, name: "Rogelio Domínguez", matches: 195, era: "1973–1975" },
+];
+
+export const TOP_TITLE_PLAYERS: TopTitlePlayer[] = [
+  { rank: 1, name: "Sebastián Battaglia", titles: 17, era: "1998–2013" },
+  { rank: 2, name: "Guillermo Barros Schelotto", titles: 16, era: "1997–2007" },
+  { rank: 3, name: "Hugo Ibarra", titles: 15, era: "1998–2010" },
+  { rank: 4, name: "Roberto Abbondanzieri", titles: 14, era: "1997–2010" },
+  { rank: 5, name: "Martín Palermo", titles: 13, era: "1997–2011" },
+  { rank: 6, name: "Juan Román Riquelme", titles: 11, era: "1996–2014" },
+  { rank: 7, name: "Carlos Tevez", titles: 11, era: "2001–2021" },
 ];
