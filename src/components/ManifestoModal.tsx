@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Check, HeartHandshake, Share2, Sparkles, X } from "lucide-react";
 import { MANIFESTO_DATA } from "@/data/siteConfig";
+import { shareSiteLink } from "@/lib/shareAudio";
 import { useAppPreferences } from "./ThemeProvider";
 
 export function ManifestoModal() {
@@ -12,27 +13,10 @@ export function ManifestoModal() {
   if (!manifestoOpen) return null;
 
   const handleShare = async () => {
-    const shareUrl = `${window.location.origin}/?manifiesto=1`;
-    try {
-      if (navigator.share) {
-        await navigator.share({
-          title: MANIFESTO_DATA.projectName,
-          text: "Mirá Boca me desprolija — un proyecto independiente hecho a pulmón por un hincha fanático de Boca.",
-          url: shareUrl,
-        });
-      } else {
-        await navigator.clipboard.writeText(shareUrl);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2500);
-      }
-    } catch {
-      try {
-        await navigator.clipboard.writeText(shareUrl);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 2500);
-      } catch {
-        // ignore clipboard failure
-      }
+    const result = await shareSiteLink();
+    if (result === "copied") {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
     }
   };
 
@@ -77,37 +61,10 @@ export function ManifestoModal() {
             </p>
           </div>
 
-          <div className="space-y-3 text-sm sm:text-base leading-relaxed text-slate-200">
+          <div className="space-y-3 text-sm sm:text-base leading-relaxed text-slate-200 text-justify">
             {MANIFESTO_DATA.paragraphs.map((text, idx) => (
               <p key={idx}>{text}</p>
             ))}
-          </div>
-
-          {/* Support summary cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-            <div className="rounded-2xl border border-yellow-400/30 bg-white/5 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-yellow-300">
-                Suscripción Anual
-              </p>
-              <p className="mt-1 text-lg font-bold text-white">
-                {MANIFESTO_DATA.annualPriceArs}{" "}
-                <span className="text-xs font-normal text-slate-300">
-                  ({MANIFESTO_DATA.annualPriceUsd})
-                </span>
-              </p>
-              <p className="mt-1 text-xs text-slate-300">
-                Desbloquea filtros avanzados, IA extendida y acceso total a la comunidad.
-              </p>
-            </div>
-            <div className="rounded-2xl border border-blue-400/30 bg-white/5 p-4">
-              <p className="text-xs font-semibold uppercase tracking-wider text-blue-300">
-                Donación Voluntaria
-              </p>
-              <p className="mt-1 text-lg font-bold text-white">A tu elección</p>
-              <p className="mt-1 text-xs text-slate-300">
-                Si tu aporte iguala o supera la suscripción anual, también accedés a todo.
-              </p>
-            </div>
           </div>
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">

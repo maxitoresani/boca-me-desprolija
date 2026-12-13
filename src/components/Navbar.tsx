@@ -12,6 +12,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { THEME_OPTIONS } from "@/data/siteConfig";
+import { shareSiteLink } from "@/lib/shareAudio";
 import { useAppPreferences } from "./ThemeProvider";
 import { ModuleConfiguratorModal } from "./ModuleConfiguratorModal";
 import { SocialLinksBar } from "./SocialLinksBar";
@@ -34,13 +35,10 @@ export function Navbar() {
   const [copied, setCopied] = useState(false);
 
   const handleShare = async () => {
-    const shareUrl = `${window.location.origin}/?manifiesto=1`;
-    try {
-      await navigator.clipboard.writeText(shareUrl);
+    const result = await shareSiteLink();
+    if (result === "copied") {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // ignore
     }
   };
 

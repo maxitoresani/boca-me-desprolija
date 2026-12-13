@@ -32,3 +32,44 @@ export async function shareAudioToWhatsApp(params: {
     window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, "_blank", "noopener,noreferrer");
   }
 }
+
+export async function shareSiteLink(): Promise<"shared" | "copied" | "failed"> {
+  if (typeof window === "undefined") return "failed";
+  const shareUrl = window.location.origin;
+
+  if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+    try {
+      await navigator.share({
+        title: "Boca me desprolija",
+        text: "Mirá Boca me desprolija — información precisa, mística azul y oro y cero humo.",
+        url: shareUrl,
+      });
+      return "shared";
+    } catch (err) {
+      if ((err as Error)?.name === "AbortError") return "failed";
+    }
+  }
+
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(shareUrl);
+      return "copied";
+    }
+  } catch {
+    // fallback below
+  }
+
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = shareUrl;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    return ok ? "copied" : "failed";
+  } catch {
+    return "failed";
+  }
+}

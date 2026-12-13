@@ -115,7 +115,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [nextMatchConfig, setNextMatchConfigState] = useState<NextMatchConfig>(DEFAULT_NEXT_MATCH);
   const [socialLinks, setSocialLinksState] = useState<SocialLinksConfig>(DEFAULT_SOCIAL_LINKS);
   const [aiOpen, setAiOpen] = useState<boolean>(false);
-  const [comingSoonMode, setComingSoonModeState] = useState<boolean>(true);
+  const [comingSoonMode, setComingSoonModeState] = useState<boolean>(false);
   const [isPreviewBypass, setIsPreviewBypass] = useState<boolean>(false);
   const [showDemoSponsors, setShowDemoSponsors] = useState<boolean>(false);
   const [spotifyPlaylistUrl, setSpotifyPlaylistUrlState] = useState<string>("");

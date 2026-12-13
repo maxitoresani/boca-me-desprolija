@@ -220,7 +220,7 @@ export const MANIFESTO_DATA = {
   paragraphs: [
     "Soy Maxi, hincha fanático de Boca desde la cuna (eso se lo debo a mi viejo). Pensando en todo lo que me gustaría tener a mano todos los días para seguir mi pasión —noticias sin humo, citas reales, estadísticas claras, historia, música de cancha y la cuenta regresiva para volver a vernos— decidí crear este proyecto independiente.",
     "\"Boca me desprolija\" nace a pulmón para juntar en un solo lugar la información precisa del club con la chispa, el folclore y el orgullo de ser del único grande.",
-    "Tu colaboración —ya sea con una donación voluntaria o con la suscripción anual— es fundamental para que el proyecto crezca, se mantenga independiente y sume cada vez más herramientas para toda la comunidad bostera en Argentina y el mundo.",
+    "El acceso al sitio es gratuito para toda la mitad más uno. Si en algún momento querés dar una mano para que el proyecto siga creciendo de forma independiente y sume cada vez más herramientas para la comunidad bostera en Argentina y el mundo, siempre tenés la opción de colaborar.",
   ],
   annualPriceArs: "$18.000 ARS / año",
   annualPriceUsd: "USD $15 / año",
