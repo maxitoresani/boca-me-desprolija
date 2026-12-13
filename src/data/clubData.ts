@@ -14,6 +14,7 @@ export interface FixtureMatch {
   status: "upcoming" | "finished";
   score?: string;
   isHomeBoca: boolean;
+  isoDate?: string;
 }
 
 export interface SquadPlayer {
@@ -51,6 +52,7 @@ export const FIXTURE_MATCHES: FixtureMatch[] = [
     stadium: "La Bombonera",
     status: "upcoming",
     isHomeBoca: true,
+    isoDate: "2027-02-17T21:00:00-03:00",
   },
   {
     id: "recopa-vuelta-2027",
@@ -62,6 +64,7 @@ export const FIXTURE_MATCHES: FixtureMatch[] = [
     stadium: "Allianz Parque (San Pablo)",
     status: "upcoming",
     isHomeBoca: false,
+    isoDate: "2027-02-24T21:00:00-03:00",
   },
   // Últimos 20 partidos oficiales (Fuente: ESPN / AFA / CONMEBOL 2026)
   {

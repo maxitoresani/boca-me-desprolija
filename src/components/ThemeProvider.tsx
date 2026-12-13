@@ -10,6 +10,7 @@ import {
   ProdeMatch,
 } from "@/lib/communityTypes";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { FIXTURE_MATCHES } from "@/data/clubData";
 
 export type AiIconPreset = "mono-bostero" | "chucky-bostero" | "bot-azul-oro" | "custom";
 
@@ -27,13 +28,30 @@ export interface NextMatchConfig {
   isoDate: string;
 }
 
-const DEFAULT_NEXT_MATCH: NextMatchConfig = {
-  confirmed: false,
-  rival: "A confirmar",
-  competition: "Liga Profesional / AFA",
-  stadium: "La Bombonera",
-  isoDate: "",
-};
+function getDefaultNextMatchFromFixture(): NextMatchConfig {
+  const next = FIXTURE_MATCHES.find(
+    (m) => m.status === "upcoming" && m.isoDate && new Date(m.isoDate).getTime() > Date.now()
+  );
+  if (!next) {
+    return {
+      confirmed: false,
+      rival: "A confirmar",
+      competition: "Liga Profesional / AFA",
+      stadium: "La Bombonera",
+      isoDate: "",
+    };
+  }
+  const rival = next.awayTeam === "Boca Juniors" ? next.homeTeam : next.awayTeam;
+  return {
+    confirmed: true,
+    rival,
+    competition: next.competition,
+    stadium: next.stadium,
+    isoDate: next.isoDate || "",
+  };
+}
+
+const DEFAULT_NEXT_MATCH: NextMatchConfig = getDefaultNextMatchFromFixture();
 
 interface AppPreferencesContextValue {
   theme: ThemeId;
@@ -130,7 +148,16 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       if (savedAiUrl) setAiCustomImageUrlState(savedAiUrl);
 
       const savedMatch = localStorage.getItem("bmd_next_match");
-      if (savedMatch) setNextMatchConfigState(JSON.parse(savedMatch));
+      if (savedMatch) {
+        const parsedMatch = JSON.parse(savedMatch) as NextMatchConfig;
+        if (
+          parsedMatch.confirmed &&
+          parsedMatch.isoDate &&
+          new Date(parsedMatch.isoDate).getTime() > Date.now()
+        ) {
+          setNextMatchConfigState(parsedMatch);
+        }
+      }
 
       const savedSocial = localStorage.getItem("bmd_social_links");
       if (savedSocial) setSocialLinksState(JSON.parse(savedSocial));
