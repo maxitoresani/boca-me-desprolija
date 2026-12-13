@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
+  BarChart3,
   Check,
   Database,
   LogIn,
@@ -21,7 +22,7 @@ import { MODULES } from "@/data/siteConfig";
 import { AiIconPreset, useAppPreferences } from "@/components/ThemeProvider";
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
-type AdminTab = "config" | "sources" | "moderation" | "users";
+type AdminTab = "config" | "sources" | "moderation" | "users" | "community";
 
 interface SourceRow {
   id: string;
@@ -442,6 +443,7 @@ export function AdminDashboard() {
           { id: "config", label: "Módulos & Asistente IA", icon: SlidersHorizontal },
           { id: "sources", label: "Fuentes Aprobadas", icon: ShieldCheck },
           { id: "moderation", label: "Bandeja de Moderación & Carga", icon: Volume2 },
+          { id: "community", label: "Encuestas & Prode", icon: BarChart3 },
           { id: "users", label: "Usuarios & Socios", icon: Users },
         ].map((item) => {
           const Icon = item.icon;
@@ -982,60 +984,64 @@ export function AdminDashboard() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Accesos VIP / Cercanos */}
-            <div className="rounded-3xl border border-[var(--border-subtle)] boca-glass p-5 space-y-3">
-              <div className="text-sm font-extrabold text-[var(--accent-gold)]">
-                Cercanos Habilitados (Suscriptores VIP)
-              </div>
-              <p className="text-xs text-[var(--text-muted)]">
-                Agregá los emails de Google de tus amigos/familia (separados por coma) o compartiles el link VIP directo:{" "}
-                <code className="text-yellow-300">https://boca-me-desprolija.vercel.app/?preview=1&amp;vip=boca12</code>
-              </p>
-              <textarea
-                rows={2}
-                value={vipEmailsInput || vipEmails.join(", ")}
-                onChange={(e) => setVipEmailsInput(e.target.value)}
-                placeholder="amigo1@gmail.com, amigo2@gmail.com"
-                className="w-full rounded-xl border border-[var(--border-subtle)] bg-black/25 px-3 py-2 text-xs text-[var(--text-primary)]"
-              />
-              <div className="flex items-center justify-between gap-2">
-                <button
-                  type="button"
-                  onClick={async () => {
-                    const list = (vipEmailsInput || vipEmails.join(", "))
-                      .split(",")
-                      .map((s) => s.trim().toLowerCase())
-                      .filter(Boolean);
-                    setVipEmails(list);
-                    if (supabaseReady && accessToken) {
-                      const res = await fetch("/api/admin/manage", {
-                        method: "POST",
-                        headers: {
-                          "Content-Type": "application/json",
-                          Authorization: `Bearer ${accessToken}`,
-                        },
-                        body: JSON.stringify({
-                          action: "save_settings",
-                          payload: { modules_config: { vipEmails: list } },
-                        }),
-                      });
-                      setVipSaveMsg(res.ok ? "✅ Cercanos guardados en Supabase." : "⚠️ Error al guardar.");
-                    }
-                  }}
-                  className="boca-gold-gradient rounded-xl px-3.5 py-2 text-xs font-extrabold text-[#041024] cursor-pointer"
-                >
-                  Guardar Cercanos VIP
-                </button>
-                {vipSaveMsg && <span className="text-[11px] font-semibold text-emerald-300">{vipSaveMsg}</span>}
-              </div>
+          {/* Accesos VIP / Cercanos */}
+          <div className="rounded-3xl border border-[var(--border-subtle)] boca-glass p-5 space-y-3">
+            <div className="text-sm font-extrabold text-[var(--accent-gold)]">
+              Cercanos Habilitados (Suscriptores VIP)
             </div>
+            <p className="text-xs text-[var(--text-muted)]">
+              Agregá los emails de Google de tus amigos/familia (separados por coma) o compartiles el link VIP directo:{" "}
+              <code className="text-yellow-300">https://www.bocamedesprolija.com.ar/?preview=1&amp;vip=boca12</code>
+            </p>
+            <textarea
+              rows={2}
+              value={vipEmailsInput || vipEmails.join(", ")}
+              onChange={(e) => setVipEmailsInput(e.target.value)}
+              placeholder="amigo1@gmail.com, amigo2@gmail.com"
+              className="w-full rounded-xl border border-[var(--border-subtle)] bg-black/25 px-3 py-2 text-xs text-[var(--text-primary)]"
+            />
+            <div className="flex items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={async () => {
+                  const list = (vipEmailsInput || vipEmails.join(", "))
+                    .split(",")
+                    .map((s) => s.trim().toLowerCase())
+                    .filter(Boolean);
+                  setVipEmails(list);
+                  if (supabaseReady && accessToken) {
+                    const res = await fetch("/api/admin/manage", {
+                      method: "POST",
+                      headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${accessToken}`,
+                      },
+                      body: JSON.stringify({
+                        action: "save_settings",
+                        payload: { modules_config: { vipEmails: list } },
+                      }),
+                    });
+                    setVipSaveMsg(res.ok ? "✅ Cercanos guardados en Supabase." : "⚠️ Error al guardar.");
+                  }
+                }}
+                className="boca-gold-gradient rounded-xl px-3.5 py-2 text-xs font-extrabold text-[#041024] cursor-pointer"
+              >
+                Guardar Cercanos VIP
+              </button>
+              {vipSaveMsg && <span className="text-[11px] font-semibold text-emerald-300">{vipSaveMsg}</span>}
+            </div>
+          </div>
+        </div>
+      )}
 
-            {/* Crear & Cerrar Encuesta Real */}
-            <div className="rounded-3xl border border-[var(--border-subtle)] boca-glass p-5 space-y-3">
-              <div className="text-sm font-extrabold text-[var(--accent-gold)]">
-                Encuestas Reales (Web + Telegram)
-              </div>
+      {/* TAB 5: ENCUESTAS & PRODE */}
+      {tab === "community" && (
+        <div className="space-y-6">
+          {/* Crear & Cerrar Encuesta Real */}
+          <div className="rounded-3xl border border-[var(--border-subtle)] boca-glass p-5 space-y-3">
+            <div className="text-sm font-extrabold text-[var(--accent-gold)]">
+              Encuestas Reales (Web + Telegram)
+            </div>
               <input
                 type="text"
                 value={pollQuestion}
@@ -1122,7 +1128,6 @@ export function AdminDashboard() {
               </div>
               {pollAdminMsg && <p className="text-[11px] font-semibold text-emerald-300">{pollAdminMsg}</p>}
             </div>
-          </div>
 
           {/* Prode Xeneize Admin */}
           <div className="rounded-3xl border border-[var(--border-subtle)] boca-glass p-5 space-y-4">

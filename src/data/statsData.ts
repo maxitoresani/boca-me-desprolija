@@ -22,14 +22,20 @@ export interface TopManager {
   highlight: string;
 }
 
+// Fuente oficial verificada: https://www.bocajuniors.com.ar/titulos (77 estrellas • 0 descensos)
 export const PALMARES_LIST: TitleItem[] = [
-  { id: "t1", name: "Primera División (6 Amateur + 30 Profesional)", scope: "Local", type: "Liga", count: 36, years: "1919 – 2025/26" },
-  { id: "t2", name: "Copas Nacionales AFA (Copa Argentina, Supercopa, Ibarguren, Copa de la Liga)", scope: "Local", type: "Copa", count: 18, years: "1919 – 2026" },
-  { id: "t3", name: "Copa Libertadores de América", scope: "Internacional", type: "Copa", count: 6, years: "1977, 1978, 2000, 2001, 2003, 2007" },
+  { id: "t1", name: "Ligas Nacionales (6 Amateur + 30 Profesional)", scope: "Local", type: "Liga", count: 36, years: "1919 – 2026" },
+  { id: "t2", name: "Copas Nacionales", scope: "Local", type: "Copa", count: 18, years: "1919 – 2026" },
+  { id: "t3", name: "Copa Libertadores", scope: "Internacional", type: "Copa", count: 6, years: "1977, 1978, 2000, 2001, 2003, 2007" },
   { id: "t4", name: "Copa Intercontinental", scope: "Internacional", type: "Copa", count: 3, years: "1977, 2000, 2003" },
   { id: "t5", name: "Copa Sudamericana", scope: "Internacional", type: "Copa", count: 3, years: "2004, 2005, 2026" },
   { id: "t6", name: "Recopa Sudamericana", scope: "Internacional", type: "Copa", count: 4, years: "1990, 2005, 2006, 2008" },
-  { id: "t7", name: "Supercopa, Master, Leoz & Copas Rioplatenses AFA/AUF", scope: "Internacional", type: "Copa", count: 7, years: "1919 – 1993" },
+  { id: "t7", name: "Supercopa", scope: "Internacional", type: "Copa", count: 1, years: "1989" },
+  { id: "t8", name: "Copa Master", scope: "Internacional", type: "Copa", count: 1, years: "1992" },
+  { id: "t9", name: "Copa de Oro Nicolás Leoz", scope: "Internacional", type: "Copa", count: 1, years: "1993" },
+  { id: "t10", name: "Copa Confraternidad", scope: "Internacional", type: "Copa", count: 2, years: "1945, 1946" },
+  { id: "t11", name: "Copa de Honor", scope: "Internacional", type: "Copa", count: 1, years: "1920" },
+  { id: "t12", name: "Copa Competencia", scope: "Internacional", type: "Copa", count: 1, years: "1919" },
 ];
 
 export const TOP_SCORERS: TopScorer[] = [
@@ -49,7 +55,8 @@ export const TOP_MANAGERS: TopManager[] = [
   { rank: 1, name: "Carlos Bianchi", titles: 9, highlight: "3 Libertadores • 2 Intercontinentales • 4 Torneos Locales" },
   { rank: 2, name: "Juan Carlos Lorenzo", titles: 5, highlight: "2 Libertadores • 1 Intercontinental • 2 Torneos Locales" },
   { rank: 3, name: "Alfio Basile", titles: 5, highlight: "2 Recopas • 1 Sudamericana • 2 Torneos Locales" },
-  { rank: 4, name: "Mario Fortunato", titles: 4, highlight: "4 Campeonatos de Primera División (1930–1935)" },
-  { rank: 5, name: "Alfredo Di Stéfano", titles: 2, highlight: "Nacional 1969 • Copa Argentina 1969" },
-  { rank: 6, name: "Guillermo Barros Schelotto", titles: 2, highlight: "Bicampeón Primera División (2016–17 / 2017–18)" },
+  { rank: 4, name: "Rodolfo Arruabarrena", titles: 5, highlight: "Liga 2015 y 2026 • Copa Argentina 2015 y 2026 • Sudamericana 2026" },
+  { rank: 5, name: "Mario Fortunato", titles: 4, highlight: "4 Campeonatos de Primera División (1930–1935)" },
+  { rank: 6, name: "Alfredo Di Stéfano", titles: 2, highlight: "Nacional 1969 • Copa Argentina 1969" },
+  { rank: 7, name: "Guillermo Barros Schelotto", titles: 2, highlight: "Bicampeón Primera División (2016–17 / 2017–18)" },
 ];

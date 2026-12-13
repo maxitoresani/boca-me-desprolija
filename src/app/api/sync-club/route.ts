@@ -4,9 +4,9 @@ import { PALMARES_LIST, TOP_SCORERS } from "@/data/statsData";
 import { sendTelegramFixtureAlert } from "@/lib/telegram";
 
 const OFFICIAL_CLUB_URLS = [
-  "https://www.bocajuniors.com.ar/el-club/titulos",
-  "https://www.bocajuniors.com.ar/el-club/plantel-futbol-masculino",
-  "https://www.bocajuniors.com.ar/futbol/futbol-masculino",
+  "https://www.bocajuniors.com.ar/titulos",
+  "https://www.bocajuniors.com.ar/historias",
+  "https://www.bocajuniors.com.ar/",
 ];
 
 const ESPN_FIXTURE_URLS = [
@@ -81,6 +81,7 @@ export async function GET() {
 
   let officialSynced = false;
   let pageTitle = "Club Atlético Boca Juniors";
+  let officialStarsCount: number | null = null;
   try {
     const res = await fetch(OFFICIAL_CLUB_URLS[0], {
       headers: {
@@ -94,6 +95,8 @@ export async function GET() {
       const html = await res.text();
       const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
       if (titleMatch) pageTitle = titleMatch[1].trim();
+      const starsMatch = html.match(/(\d{2,3})\s*estrellas/i);
+      if (starsMatch) officialStarsCount = Number(starsMatch[1]);
     }
   } catch {
     // sitio oficial no respondió; seguimos con ESPN para el fixture
@@ -152,12 +155,13 @@ export async function GET() {
 
   return NextResponse.json({
     synced: officialSynced,
-    primarySource: "https://www.bocajuniors.com.ar",
+    primarySource: "https://www.bocajuniors.com.ar/titulos",
     fixtureFallbackSource: "ESPN API (arg.1, Libertadores, Copa Argentina)",
     checkedUrls: OFFICIAL_CLUB_URLS,
     checkedAt: new Date().toISOString(),
     pageTitle,
     localTitlesCount,
+    officialStarsCount,
     topScorer: TOP_SCORERS[0],
     detectedFixture,
     fixtureProposed,
