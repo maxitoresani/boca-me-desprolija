@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { ManifestoModal } from "@/components/ManifestoModal";
@@ -7,6 +7,12 @@ import { FloatingAIAssistant } from "@/components/FloatingAIAssistant";
 import { FloatingMusicPlayer } from "@/components/FloatingMusicPlayer";
 import { StadiumEffectsCanvas } from "@/components/StadiumEffectsCanvas";
 import { SponsorsSideRails } from "@/components/SponsorsSideRails";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 export const metadata: Metadata = {
   title: "Boca me desprolija — Pasión, Información y Mística Azul y Oro",
@@ -28,7 +34,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es" className="h-full antialiased" suppressHydrationWarning>
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col overflow-x-hidden">
         <ThemeProvider>
           <StadiumEffectsCanvas />
           <SponsorsSideRails />

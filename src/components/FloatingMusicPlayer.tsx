@@ -12,9 +12,9 @@ export function FloatingMusicPlayer() {
   if (!enabledModules.music) return null;
 
   return (
-    <div className="fixed bottom-5 left-5 z-50 flex flex-col items-start gap-3">
+    <div className="fixed bottom-3 left-3 sm:bottom-5 sm:left-5 z-50 flex flex-col items-start gap-3">
       {open && (
-        <div className="w-[340px] sm:w-[440px] max-h-[80vh] overflow-y-auto rounded-3xl border border-yellow-400/40 bg-[#05142b] text-white shadow-2xl">
+        <div className="w-[calc(100vw-1.5rem)] max-w-[440px] sm:w-[440px] max-h-[80vh] overflow-y-auto rounded-3xl border border-yellow-400/40 bg-[#05142b] text-white shadow-2xl">
           <div className="flex items-center justify-between border-b border-white/10 bg-[#041024] px-4 py-3">
             <div className="flex items-center gap-2">
               <div className="flex h-7 w-7 items-center justify-center rounded-full boca-gold-gradient text-[#041024]">
