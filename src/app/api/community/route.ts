@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
+import { FIXTURE_MATCHES } from "@/data/clubData";
 import {
   CommunityPoll,
   CommunityRankings,
@@ -175,7 +176,40 @@ export async function POST(req: NextRequest) {
       const matches: ProdeMatch[] = Array.isArray(mc.prodeMatches)
         ? (mc.prodeMatches as ProdeMatch[])
         : [];
-      const mIdx = matches.findIndex((m) => m.id === body.matchId);
+      let mIdx = matches.findIndex((m) => m.id === body.matchId);
+      if (mIdx === -1 && body.matchId) {
+        const fixtureMatch = FIXTURE_MATCHES.find(
+          (f) => f.id === body.matchId && f.status === "upcoming"
+        );
+        const nextMatch = mc.nextMatch as
+          | { confirmed?: boolean; rival?: string; competition?: string; isoDate?: string }
+          | undefined;
+
+        if (fixtureMatch) {
+          matches.unshift({
+            id: fixtureMatch.id,
+            rival:
+              fixtureMatch.awayTeam === "Boca Juniors"
+                ? fixtureMatch.homeTeam
+                : fixtureMatch.awayTeam,
+            competition: fixtureMatch.competition,
+            isoDate: "",
+            status: "open",
+            predictions: [],
+          });
+          mIdx = 0;
+        } else if (nextMatch?.confirmed && nextMatch.rival) {
+          matches.unshift({
+            id: body.matchId,
+            rival: nextMatch.rival,
+            competition: nextMatch.competition || "Liga Profesional",
+            isoDate: nextMatch.isoDate || "",
+            status: "open",
+            predictions: [],
+          });
+          mIdx = 0;
+        }
+      }
       if (mIdx === -1) {
         return NextResponse.json({ error: "Partido de Prode no encontrado" }, { status: 404 });
       }

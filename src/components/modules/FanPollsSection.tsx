@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { BarChart3, Check, Flame, Lock, Medal, Trophy } from "lucide-react";
+import { FIXTURE_MATCHES } from "@/data/clubData";
 import { useAppPreferences } from "../ThemeProvider";
 
 function getOrCreateVoterId(userEmail: string | null): string {
@@ -25,6 +26,7 @@ export function FanPollsSection() {
     setCommunityRankings,
     prodeMatches,
     setProdeMatches,
+    nextMatchConfig,
     isSubscriber,
     userEmail,
     accessToken,
@@ -124,7 +126,33 @@ export function FanPollsSection() {
     }
   };
 
-  const openMatch = prodeMatches.find((m) => m.status === "open") || prodeMatches[0];
+  const autoFixtureMatch = FIXTURE_MATCHES.find((m) => m.status === "upcoming");
+  const fallbackMatch =
+    nextMatchConfig.confirmed && nextMatchConfig.rival !== "A confirmar"
+      ? {
+          id: `next-${nextMatchConfig.rival.toLowerCase().replace(/\s+/g, "-")}`,
+          rival: nextMatchConfig.rival,
+          competition: nextMatchConfig.competition,
+          isoDate: nextMatchConfig.isoDate,
+          status: "open" as const,
+          predictions: [],
+        }
+      : autoFixtureMatch
+      ? {
+          id: autoFixtureMatch.id,
+          rival:
+            autoFixtureMatch.awayTeam === "Boca Juniors"
+              ? autoFixtureMatch.homeTeam
+              : autoFixtureMatch.awayTeam,
+          competition: autoFixtureMatch.competition,
+          isoDate: "",
+          status: "open" as const,
+          predictions: [],
+        }
+      : undefined;
+
+  const openMatch =
+    prodeMatches.find((m) => m.status === "open") || fallbackMatch || prodeMatches[0];
   const leaderboardMap = new Map<string, { name: string; points: number }>();
   for (const m of prodeMatches) {
     for (const p of m.predictions) {
