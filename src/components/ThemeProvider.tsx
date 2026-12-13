@@ -11,6 +11,7 @@ import {
 } from "@/lib/communityTypes";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { FIXTURE_MATCHES } from "@/data/clubData";
+import type { AnalyticsSummary } from "@/app/api/analytics/route";
 
 export type AiIconPreset = "mono-bostero" | "chucky-bostero" | "bot-azul-oro" | "custom";
 
@@ -94,6 +95,7 @@ interface AppPreferencesContextValue {
   setVipEmails: (emails: string[]) => void;
   userEmail: string | null;
   accessToken: string | null;
+  analyticsSummary: AnalyticsSummary | null;
 }
 
 const defaultModuleMap = MODULES.reduce((acc, mod) => {
@@ -125,6 +127,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [vipEmails, setVipEmails] = useState<string[]>([]);
   const [userEmail, setUserEmail] = useState<string | null>(null);
   const [accessToken, setAccessToken] = useState<string | null>(null);
+  const [analyticsSummary, setAnalyticsSummary] = useState<AnalyticsSummary | null>(null);
 
   useEffect(() => {
     try {
@@ -191,6 +194,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
               communityRankings?: CommunityRankings;
               prodeMatches?: ProdeMatch[];
               vipEmails?: string[];
+              analyticsSummary?: AnalyticsSummary;
             };
           } | null;
         }) => {
@@ -218,6 +222,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
             }
             if (Array.isArray(mc.vipEmails)) {
               setVipEmails(mc.vipEmails);
+            }
+            if (mc.analyticsSummary && typeof mc.analyticsSummary === "object") {
+              setAnalyticsSummary(mc.analyticsSummary);
             }
           }
         })
@@ -254,6 +261,15 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       const seenManifesto = localStorage.getItem("bmd_seen_manifesto");
       if (forceManifesto || !seenManifesto) {
         setManifestoOpen(true);
+      }
+
+      if (!window.location.pathname.startsWith("/admin") && !sessionStorage.getItem("bmd_pv")) {
+        sessionStorage.setItem("bmd_pv", "1");
+        fetch("/api/analytics", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ type: "pageview", referrer: document.referrer || "" }),
+        }).catch(() => {});
       }
     } catch {
       document.documentElement.setAttribute("data-theme", "azul-noche");
@@ -409,6 +425,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         setVipEmails,
         userEmail,
         accessToken,
+        analyticsSummary,
       }}
     >
       {children}

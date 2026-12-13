@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   SlidersHorizontal,
   Trash2,
+  TrendingUp,
   UserCheck,
   Users,
   Volume2,
@@ -22,7 +23,7 @@ import { MODULES } from "@/data/siteConfig";
 import { AiIconPreset, useAppPreferences } from "@/components/ThemeProvider";
 import { createSupabaseBrowserClient, isSupabaseConfigured } from "@/lib/supabase/client";
 
-type AdminTab = "config" | "sources" | "moderation" | "users" | "community";
+type AdminTab = "config" | "sources" | "moderation" | "users" | "community" | "analytics";
 
 interface SourceRow {
   id: string;
@@ -113,6 +114,7 @@ export function AdminDashboard() {
     setProdeMatches,
     vipEmails,
     setVipEmails,
+    analyticsSummary,
   } = useAppPreferences();
 
   const [tab, setTab] = useState<AdminTab>("config");
@@ -444,6 +446,7 @@ export function AdminDashboard() {
           { id: "sources", label: "Fuentes Aprobadas", icon: ShieldCheck },
           { id: "moderation", label: "Bandeja de Moderación & Carga", icon: Volume2 },
           { id: "community", label: "Encuestas & Prode", icon: BarChart3 },
+          { id: "analytics", label: "Analíticas", icon: TrendingUp },
           { id: "users", label: "Usuarios & Socios", icon: Users },
         ].map((item) => {
           const Icon = item.icon;
@@ -1239,6 +1242,95 @@ export function AdminDashboard() {
               </div>
             )}
             {prodeAdminMsg && <p className="text-[11px] font-semibold text-emerald-300">{prodeAdminMsg}</p>}
+          </div>
+        </div>
+      )}
+
+      {/* TAB 6: ANALÍTICAS DE VISITANTES */}
+      {tab === "analytics" && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div className="rounded-2xl border border-[var(--border-subtle)] boca-glass p-4">
+              <div className="text-[11px] font-bold text-[var(--text-muted)] uppercase">Visitas Totales</div>
+              <div className="mt-1 font-mono text-2xl font-black text-[var(--accent-gold)]">
+                {analyticsSummary?.totalViews ?? 0}
+              </div>
+            </div>
+            <div className="rounded-2xl border border-[var(--border-subtle)] boca-glass p-4">
+              <div className="text-[11px] font-bold text-[var(--text-muted)] uppercase">Visitas Hoy</div>
+              <div className="mt-1 font-mono text-2xl font-black text-[var(--text-primary)]">
+                {analyticsSummary?.dailyViews?.[new Date().toISOString().slice(0, 10)] ?? 0}
+              </div>
+            </div>
+            <div className="rounded-2xl border border-[var(--border-subtle)] boca-glass p-4">
+              <div className="text-[11px] font-bold text-[var(--text-muted)] uppercase">Celular / PC</div>
+              <div className="mt-1 font-mono text-lg font-extrabold text-[var(--text-primary)]">
+                {analyticsSummary?.devices?.mobile ?? 0} 📱 / {analyticsSummary?.devices?.desktop ?? 0} 💻
+              </div>
+            </div>
+            <div className="rounded-2xl border border-[var(--border-subtle)] boca-glass p-4">
+              <div className="text-[11px] font-bold text-[var(--text-muted)] uppercase">Audios a WhatsApp</div>
+              <div className="mt-1 font-mono text-2xl font-black text-emerald-400">
+                {analyticsSummary?.events?.whatsappAudioShare ?? 0}
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="rounded-3xl border border-[var(--border-subtle)] boca-glass p-5 space-y-3">
+              <div className="text-sm font-extrabold text-[var(--accent-gold)]">
+                Países desde donde ingresan
+              </div>
+              {Object.keys(analyticsSummary?.countries ?? {}).length === 0 ? (
+                <p className="text-xs text-[var(--text-muted)]">
+                  Todavía no hay visitas registradas desde que se activó el medidor.
+                </p>
+              ) : (
+                <div className="space-y-1.5">
+                  {Object.entries(analyticsSummary?.countries ?? {})
+                    .sort((a, b) => b[1] - a[1])
+                    .slice(0, 8)
+                    .map(([country, count]) => (
+                      <div
+                        key={country}
+                        className="flex items-center justify-between rounded-xl bg-black/25 px-3 py-2 text-xs"
+                      >
+                        <span className="font-bold text-[var(--text-primary)]">{country}</span>
+                        <span className="font-mono font-extrabold text-[var(--accent-gold)]">
+                          {count} visitas
+                        </span>
+                      </div>
+                    ))}
+                </div>
+              )}
+            </div>
+
+            <div className="rounded-3xl border border-[var(--border-subtle)] boca-glass p-5 space-y-3">
+              <div className="text-sm font-extrabold text-[var(--accent-gold)]">
+                De dónde vienen (Origen del tráfico)
+              </div>
+              {Object.keys(analyticsSummary?.sources ?? {}).length === 0 ? (
+                <p className="text-xs text-[var(--text-muted)]">
+                  Aún sin datos de origen. Apenas entren desde X, Instagram o WhatsApp los vas a ver acá.
+                </p>
+              ) : (
+                <div className="space-y-1.5">
+                  {Object.entries(analyticsSummary?.sources ?? {})
+                    .sort((a, b) => b[1] - a[1])
+                    .map(([src, count]) => (
+                      <div
+                        key={src}
+                        className="flex items-center justify-between rounded-xl bg-black/25 px-3 py-2 text-xs"
+                      >
+                        <span className="font-bold text-[var(--text-primary)]">{src}</span>
+                        <span className="font-mono font-extrabold text-[var(--accent-gold)]">
+                          {count} visitas
+                        </span>
+                      </div>
+                    ))}
+                </div>
+              )}
+            </div>
           </div>
         </div>
       )}
