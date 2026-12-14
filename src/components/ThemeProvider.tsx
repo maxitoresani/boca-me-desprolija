@@ -234,15 +234,17 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
       const supabase = createSupabaseBrowserClient();
       if (supabase) {
-        supabase.auth.getSession().then(({ data }) => {
-          const email = data.session?.user?.email?.toLowerCase() ?? null;
+        const syncSession = (session: { user?: { email?: string | null }; access_token?: string } | null) => {
+          const email = session?.user?.email?.toLowerCase() ?? null;
           setUserEmail(email);
-          setAccessToken(data.session?.access_token ?? null);
+          setAccessToken(session?.access_token ?? null);
           const adminEmail = (process.env.NEXT_PUBLIC_ADMIN_EMAIL || "maxitoresani@gmail.com").toLowerCase();
           if (email && email === adminEmail) {
             setIsSubscriber(true);
           }
-        });
+        };
+        supabase.auth.getSession().then(({ data }) => syncSession(data.session));
+        supabase.auth.onAuthStateChange((_event, session) => syncSession(session));
       }
 
       if (params.get("sponsors") === "1") {

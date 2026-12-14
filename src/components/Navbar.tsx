@@ -51,9 +51,9 @@ export function Navbar() {
           <Link
             href="/"
             onClick={() => setActiveNavModal(null)}
-            className="flex items-center gap-3 group"
+            className="flex items-center gap-2 sm:gap-3 group min-w-0 shrink-0"
           >
-            <div className="h-10 w-10 overflow-hidden rounded-xl shadow-md ring-1 ring-yellow-400/60 shrink-0">
+            <div className="h-9 w-9 sm:h-10 sm:w-10 overflow-hidden rounded-xl shadow-md ring-1 ring-yellow-400/60 shrink-0">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/images/logo-bmd.jpg"
@@ -61,11 +61,11 @@ export function Navbar() {
                 className="h-full w-full object-cover"
               />
             </div>
-            <div>
-              <div className="text-base sm:text-lg font-extrabold tracking-tight text-[var(--text-primary)] leading-none group-hover:text-[var(--accent-gold)] transition">
+            <div className="min-w-0">
+              <div className="text-sm sm:text-lg font-extrabold tracking-tight text-[var(--text-primary)] leading-tight whitespace-nowrap group-hover:text-[var(--accent-gold)] transition">
                 Boca me desprolija
               </div>
-              <div className="text-[11px] font-medium text-[var(--accent-gold)] mt-0.5">
+              <div className="hidden sm:block text-[11px] font-medium text-[var(--accent-gold)] mt-0.5 whitespace-nowrap">
                 El único grande • Cero humo
               </div>
             </div>
@@ -103,7 +103,7 @@ export function Navbar() {
           )}
 
           {/* Actions */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0">
             <div className="hidden sm:flex">
               <SocialLinksBar compact />
             </div>
@@ -111,14 +111,14 @@ export function Navbar() {
             {/* Stadium Confetti/Fireworks toggle */}
             <button
               onClick={() => setStadiumEffectsEnabled(!stadiumEffectsEnabled)}
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-2.5 py-2 text-xs font-semibold transition cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-xl border p-1.5 sm:px-2.5 sm:py-2 text-xs font-semibold transition cursor-pointer ${
                 stadiumEffectsEnabled
                   ? "border-yellow-400/60 bg-yellow-400/15 text-[var(--accent-gold)]"
                   : "border-[var(--border-subtle)] bg-black/15 text-[var(--text-muted)]"
               }`}
               title="Prender o apagar papelitos y fuegos artificiales"
             >
-              <Sparkles className="h-4 w-4" />
+              <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               <span className="hidden xl:inline">Fiesta</span>
             </button>
 
@@ -126,10 +126,10 @@ export function Navbar() {
             <div className="relative">
               <button
                 onClick={() => setThemeMenuOpen((o) => !o)}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-black/15 px-3 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-gold)] transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-black/15 p-1.5 sm:px-3 sm:py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-gold)] transition cursor-pointer"
                 title="Cambiar estilo visual"
               >
-                <Palette className="h-4 w-4 text-[var(--accent-gold)]" />
+                <Palette className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[var(--accent-gold)]" />
                 <span className="hidden sm:inline">Tema</span>
               </button>
 
@@ -200,13 +200,50 @@ export function Navbar() {
             {/* Manifesto / Support CTA */}
             <button
               onClick={() => setManifestoOpen(true)}
-              className="boca-gold-gradient inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-extrabold text-[#041024] shadow transition hover:brightness-105 cursor-pointer"
+              className="boca-gold-gradient inline-flex items-center gap-1 rounded-xl px-2 sm:px-3.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-extrabold text-[#041024] shadow transition hover:brightness-105 cursor-pointer"
+              title="Manifiesto"
             >
-              <HeartHandshake className="h-4 w-4" />
-              <span>Manifiesto</span>
+              <HeartHandshake className="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" />
+              <span className="hidden sm:inline">Manifiesto</span>
             </button>
           </div>
         </div>
+
+        {/* Mobile quick navigation bar (solo móvil/tablet; PC sigue usando nav superior) */}
+        {!lockedComingSoon && (
+          <div className="lg:hidden border-t border-[var(--border-subtle)] bg-black/20 px-3 py-2 flex items-center justify-between gap-2 overflow-x-auto">
+            <div className="flex items-center gap-3 text-[11px] font-bold text-[var(--text-secondary)] whitespace-nowrap">
+              <button
+                onClick={() => setActiveNavModal("stats")}
+                className="hover:text-[var(--accent-gold)] transition cursor-pointer"
+              >
+                Estadísticas
+              </button>
+              <Link
+                href="/historia"
+                onClick={() => setActiveNavModal(null)}
+                className="hover:text-[var(--accent-gold)] transition"
+              >
+                Historia
+              </Link>
+              <button
+                onClick={() => setActiveNavModal("max-idols")}
+                className="hover:text-[var(--accent-gold)] transition cursor-pointer"
+              >
+                Máximos Ídolos
+              </button>
+              <button
+                onClick={() => setActiveNavModal("idols")}
+                className="hover:text-[var(--accent-gold)] transition cursor-pointer"
+              >
+                Ídolos
+              </button>
+            </div>
+            <div className="sm:hidden shrink-0">
+              <SocialLinksBar compact />
+            </div>
+          </div>
+        )}
       </header>
     </>
   );
