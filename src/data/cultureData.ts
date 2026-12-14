@@ -94,7 +94,7 @@ export const MAX_IDOLS: IdolProfile[] = [
     quote: "La Bombonera es el patio de mi casa.",
     description: "Pausa, pisada, pase filtrado y recitales eternos en noches de Copa.",
     image: "/images/idols/riquelme.jpg",
-    imageCredit: "Retrato conmemorativo • Boca me desprolija",
+    imageCredit: "Ilustración editorial • Boca me desprolija",
   },
   {
     id: "palermo",
@@ -105,7 +105,7 @@ export const MAX_IDOLS: IdolProfile[] = [
     quote: "Una película hecha realidad en cada pelota parada.",
     description: "Máximo goleador de la historia de Boca. De Madrid al gol de cabeza de 40 metros.",
     image: "/images/idols/palermo.jpg",
-    imageCredit: "Retrato conmemorativo • Boca me desprolija",
+    imageCredit: "Ilustración editorial • Boca me desprolija",
   },
   {
     id: "maradona",
@@ -116,7 +116,7 @@ export const MAX_IDOLS: IdolProfile[] = [
     quote: "La pelota no se mancha.",
     description: "El mejor de todos los tiempos eligió la azul y oro y dejó su palco eterno.",
     image: "/images/idols/maradona.jpg",
-    imageCredit: "Archivo El Gráfico / Wikimedia Commons",
+    imageCredit: "Ilustración editorial • Boca me desprolija",
   },
   {
     id: "bianchi",
@@ -127,7 +127,7 @@ export const MAX_IDOLS: IdolProfile[] = [
     quote: "Tener el celular de Dios.",
     description: "El técnico más ganador de la historia del club y dueño de la época dorada.",
     image: "/images/idols/bianchi.jpg",
-    imageCredit: "Archivo HD / Wikimedia Commons (CC)",
+    imageCredit: "Ilustración editorial • Boca me desprolija",
   },
   {
     id: "guillermo",
@@ -138,7 +138,7 @@ export const MAX_IDOLS: IdolProfile[] = [
     quote: "Pícaro, ganador y pesadilla de cualquier defensa.",
     description: "Ídolo total dentro y fuera de la cancha, símbolo de la década más gloriosa.",
     image: "/images/idols/guillermo.jpg",
-    imageCredit: "Retrato conmemorativo • Boca me desprolija",
+    imageCredit: "Ilustración editorial • Boca me desprolija",
   },
   {
     id: "tevez",
@@ -149,7 +149,7 @@ export const MAX_IDOLS: IdolProfile[] = [
     quote: "De Fuerte Apache a campeón del mundo con la camiseta que ama.",
     description: "Potencia, potrero y goles decisivos para volver siempre al club de sus amores.",
     image: "/images/idols/tevez.jpg",
-    imageCredit: "Archivo HD / Wikimedia Commons (CC)",
+    imageCredit: "Ilustración editorial • Boca me desprolija",
   },
   {
     id: "battaglia",
@@ -160,7 +160,7 @@ export const MAX_IDOLS: IdolProfile[] = [
     quote: "Silencioso, incansable y dueño del mediocampo.",
     description: "El futbolista con más vueltas olímpicas en toda la historia de Boca Juniors.",
     image: "/images/idols/battaglia.jpg",
-    imageCredit: "Archivo HD / Wikimedia Commons (CC)",
+    imageCredit: "Ilustración editorial • Boca me desprolija",
   },
   {
     id: "cherro",
@@ -171,7 +171,7 @@ export const MAX_IDOLS: IdolProfile[] = [
     quote: "El artillero que construyó la mística goleadora.",
     description: "Durante más de 70 años fue el máximo goleador histórico del club.",
     image: "/images/idols/cherro.jpg",
-    imageCredit: "Archivo El Gráfico / Wikimedia Commons",
+    imageCredit: "Ilustración editorial • Boca me desprolija",
   },
 ];
 
@@ -185,7 +185,7 @@ export const OTHER_IDOLS: IdolProfile[] = [
     quote: "Capitán y caudillo eterno de la mitad de la cancha.",
     description: "Símbolo de temperamento, liderazgo y fidelidad total a una sola camiseta.",
     image: "/images/idols/rattin.jpg",
-    imageCredit: "Archivo El Gráfico / Wikimedia Commons",
+    imageCredit: "Ilustración editorial • Boca me desprolija",
   },
   {
     id: "rojitas",
@@ -196,7 +196,7 @@ export const OTHER_IDOLS: IdolProfile[] = [
     quote: "El ídolo que hacía levantar a toda La Bombonera.",
     description: "Pura magia, cintura y potrero xeneize en la década del 60.",
     image: "/images/idols/rojitas.jpg",
-    imageCredit: "Archivo El Gráfico / Wikimedia Commons",
+    imageCredit: "Ilustración editorial • Boca me desprolija",
   },
   {
     id: "mouzo",
@@ -207,7 +207,7 @@ export const OTHER_IDOLS: IdolProfile[] = [
     quote: "El jugador con más presencias en la historia de Boca.",
     description: "Defensor emblema del bicampeonato de Libertadores e Intercontinental 1977.",
     image: "/images/idols/mouzo.jpg",
-    imageCredit: "Archivo El Gráfico / Wikimedia Commons",
+    imageCredit: "Ilustración editorial • Boca me desprolija",
   },
   {
     id: "giunta",
@@ -218,7 +218,7 @@ export const OTHER_IDOLS: IdolProfile[] = [
     quote: "Entrega total en cada pelota dividida.",
     description: "Garra, corazón y conexión instantánea con la tribuna.",
     image: "/images/idols/giunta.jpg",
-    imageCredit: "Archivo El Gráfico / Wikimedia Commons",
+    imageCredit: "Ilustración editorial • Boca me desprolija",
   },
   {
     id: "cordoba",
@@ -229,7 +229,7 @@ export const OTHER_IDOLS: IdolProfile[] = [
     quote: "Manos gigantes en las definiciones por penales.",
     description: "Arquero histórico en las conquistas de 2000 y 2001.",
     image: "/images/idols/cordoba.jpg",
-    imageCredit: "Archivo HD / Wikimedia Commons (CC)",
+    imageCredit: "Ilustración editorial • Boca me desprolija",
   },
   {
     id: "ibarra",
@@ -239,8 +239,8 @@ export const OTHER_IDOLS: IdolProfile[] = [
     titles: "15 títulos (4 Libertadores, 1 Intercontinental)",
     quote: "El mejor lateral derecho de la era moderna.",
     description: "Proyección, marca implacable y presencia en todas las grandes finales.",
-    image: "/images/hinchada-azul-oro.jpg",
-    imageCredit: "Archivo Boca me desprolija",
+    image: "/images/idols/ibarra.jpg",
+    imageCredit: "Ilustración editorial • Boca me desprolija",
   },
   {
     id: "bermudez",
@@ -250,8 +250,8 @@ export const OTHER_IDOLS: IdolProfile[] = [
     titles: "6 títulos (2 Libertadores, 1 Intercontinental)",
     quote: "Voz de mando en la defensa campeona de todo.",
     description: "Capitán de hierro en el ciclo dorado de Carlos Bianchi.",
-    image: "/images/bombonera-noche.jpg",
-    imageCredit: "Archivo Boca me desprolija",
+    image: "/images/idols/bermudez.jpg",
+    imageCredit: "Ilustración editorial • Boca me desprolija",
   },
   {
     id: "gatti",
