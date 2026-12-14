@@ -94,7 +94,7 @@ export const MAX_IDOLS: IdolProfile[] = [
     quote: "La Bombonera es el patio de mi casa.",
     description: "Pausa, pisada, pase filtrado y recitales eternos en noches de Copa.",
     image: "/images/idols/riquelme.jpg",
-    imageCredit: "Archivo HD / Wikimedia Commons (CC)",
+    imageCredit: "Retrato conmemorativo • Boca me desprolija",
   },
   {
     id: "palermo",
@@ -105,7 +105,7 @@ export const MAX_IDOLS: IdolProfile[] = [
     quote: "Una película hecha realidad en cada pelota parada.",
     description: "Máximo goleador de la historia de Boca. De Madrid al gol de cabeza de 40 metros.",
     image: "/images/idols/palermo.jpg",
-    imageCredit: "Archivo HD / Wikimedia Commons (CC)",
+    imageCredit: "Retrato conmemorativo • Boca me desprolija",
   },
   {
     id: "maradona",
@@ -138,7 +138,7 @@ export const MAX_IDOLS: IdolProfile[] = [
     quote: "Pícaro, ganador y pesadilla de cualquier defensa.",
     description: "Ídolo total dentro y fuera de la cancha, símbolo de la década más gloriosa.",
     image: "/images/idols/guillermo.jpg",
-    imageCredit: "Archivo HD / Wikimedia Commons (CC)",
+    imageCredit: "Retrato conmemorativo • Boca me desprolija",
   },
   {
     id: "tevez",
