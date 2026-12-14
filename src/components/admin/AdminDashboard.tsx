@@ -50,6 +50,32 @@ interface UserRow {
   manualOverride: boolean;
 }
 
+interface MpPaymentRow {
+  id: string;
+  email: string;
+  payerName: string;
+  amount: number;
+  type: "subscription" | "donation" | string;
+  description?: string;
+  status: string;
+  createdAt: string;
+}
+
+function formatCountryLabel(code: string): string {
+  const upper = code.trim().toUpperCase();
+  if (!/^[A-Z]{2}$/.test(upper)) return code;
+  const flag = String.fromCodePoint(
+    ...upper.split("").map((c) => 127397 + c.charCodeAt(0))
+  );
+  try {
+    const names = new Intl.DisplayNames(["es"], { type: "region" });
+    const fullName = names.of(upper);
+    return fullName ? `${flag} ${fullName} (${upper})` : `${flag} ${upper}`;
+  } catch {
+    return `${flag} ${upper}`;
+  }
+}
+
 const INITIAL_SOURCES: SourceRow[] = [
   { id: "src1", name: "Sitio Oficial CABJ", platform: "Sitio Oficial", urlOrHandle: "https://www.bocajuniors.com.ar", active: true },
   { id: "src2", name: "Tato Aguilera", platform: "X", urlOrHandle: "@Tato_Aguilera", active: true },
@@ -120,7 +146,12 @@ export function AdminDashboard() {
   const [tab, setTab] = useState<AdminTab>("config");
   const [sources, setSources] = useState<SourceRow[]>(INITIAL_SOURCES);
   const [modQueue, setModQueue] = useState<ModerationRow[]>(INITIAL_MODERATION);
-  const [users, setUsers] = useState<UserRow[]>(INITIAL_USERS);
+  const [users, setUsers] = useState<UserRow[]>([]);
+  const [mpPayments, setMpPayments] = useState<MpPaymentRow[]>([]);
+  const [mpSyncLoading, setMpSyncLoading] = useState(false);
+  const [mpSyncMsg, setMpSyncMsg] = useState<string | null>(null);
+  const [hasMpToken, setHasMpToken] = useState(false);
+  const [usersLoading, setUsersLoading] = useState(false);
 
   // Quick-add states
   const [newSourceName, setNewSourceName] = useState("");
@@ -205,6 +236,60 @@ export function AdminDashboard() {
         // fallback local
       });
   }, []);
+
+  useEffect(() => {
+    if (!accessToken) return;
+    setUsersLoading(true);
+    fetch("/api/admin/manage", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${accessToken}`,
+      },
+      body: JSON.stringify({ action: "list_users_and_payments", payload: {} }),
+    })
+      .then((r) => r.json())
+      .then(
+        (data: {
+          ok?: boolean;
+          users?: Array<{
+            id: string;
+            email?: string;
+            full_name?: string;
+            is_subscriber?: boolean;
+          }>;
+          mpPayments?: MpPaymentRow[];
+          vipEmails?: string[];
+          hasMpToken?: boolean;
+        }) => {
+          if (data.ok) {
+            setHasMpToken(Boolean(data.hasMpToken));
+            if (Array.isArray(data.mpPayments)) setMpPayments(data.mpPayments);
+            if (Array.isArray(data.vipEmails)) setVipEmails(data.vipEmails);
+            if (Array.isArray(data.users)) {
+              const vips = new Set((data.vipEmails ?? []).map((e) => e.toLowerCase()));
+              setUsers(
+                data.users.map((u) => {
+                  const mail = (u.email || "").toLowerCase();
+                  const active = Boolean(u.is_subscriber) || vips.has(mail);
+                  return {
+                    id: u.id,
+                    name: u.full_name || mail.split("@")[0] || "Hincha Xeneize",
+                    email: u.email || "Sin email",
+                    tier: active ? "Suscriptor" : "Gratuito",
+                    manualOverride: active,
+                  };
+                })
+              );
+            }
+          }
+        }
+      )
+      .catch(() => {
+        // ignore
+      })
+      .finally(() => setUsersLoading(false));
+  }, [accessToken, setVipEmails]);
 
   const handleGoogleLogin = async () => {
     const supabase = createSupabaseBrowserClient();
@@ -932,59 +1017,181 @@ export function AdminDashboard() {
         </div>
       )}
 
-      {/* TAB 4: USERS & MANUAL OVERRIDE */}
+      {/* TAB 4: USERS, MERCADO PAGO & MANUAL OVERRIDE */}
       {tab === "users" && (
         <div className="space-y-6">
+          {/* Cobros de Mercado Pago */}
+          <div className="rounded-3xl border border-[var(--border-subtle)] boca-glass p-6 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 className="text-lg font-extrabold text-[var(--accent-gold)]">
+                  Cobros de Mercado Pago (Suscripciones y Donaciones)
+                </h2>
+                <p className="text-xs text-[var(--text-muted)]">
+                  Acá ves quién pagó, su correo, el monto y si fue Suscripción (\$18.000) o Donación.
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={mpSyncLoading || !accessToken}
+                onClick={async () => {
+                  if (!accessToken) return;
+                  setMpSyncLoading(true);
+                  setMpSyncMsg(null);
+                  try {
+                    const res = await fetch("/api/admin/manage", {
+                      method: "POST",
+                      headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${accessToken}`,
+                      },
+                      body: JSON.stringify({ action: "sync_mercadopago_payments", payload: {} }),
+                    });
+                    const data = (await res.json()) as {
+                      ok?: boolean;
+                      error?: string;
+                      mpPayments?: MpPaymentRow[];
+                      vipEmails?: string[];
+                      syncedCount?: number;
+                    };
+                    if (!res.ok) {
+                      setMpSyncMsg(`⚠️ ${data.error || "No se pudo sincronizar."}`);
+                    } else {
+                      if (data.mpPayments) setMpPayments(data.mpPayments);
+                      if (data.vipEmails) setVipEmails(data.vipEmails);
+                      setMpSyncMsg(`✅ Sincronizado (${data.syncedCount ?? 0} cobros aprobados).`);
+                    }
+                  } catch {
+                    setMpSyncMsg("⚠️ Error de conexión al consultar Mercado Pago.");
+                  } finally {
+                    setMpSyncLoading(false);
+                  }
+                }}
+                className="boca-gold-gradient rounded-xl px-3.5 py-2 text-xs font-extrabold text-[#041024] cursor-pointer disabled:opacity-50"
+              >
+                {mpSyncLoading ? "Consultando MP..." : "🔄 Sincronizar Mercado Pago"}
+              </button>
+            </div>
+
+            {mpSyncMsg && (
+              <div className="rounded-xl border border-yellow-400/30 bg-yellow-400/10 px-3 py-2 text-xs text-yellow-200">
+                {mpSyncMsg}
+              </div>
+            )}
+
+            {!hasMpToken && mpPayments.length === 0 && (
+              <div className="rounded-xl border border-white/10 bg-black/25 px-3 py-2 text-xs text-[var(--text-muted)]">
+                Todavía no hay cobros guardados en el panel. Si querés que el botón{" "}
+                <strong className="text-[var(--text-primary)]">Sincronizar Mercado Pago</strong> traiga tus cobros automáticamente, agregá{" "}
+                <code className="text-yellow-300">MERCADOPAGO_ACCESS_TOKEN</code> en Vercel.
+              </div>
+            )}
+
+            {mpPayments.length > 0 && (
+              <div className="space-y-2">
+                {mpPayments.map((p) => (
+                  <div
+                    key={p.id}
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-2xl border border-[var(--border-subtle)] bg-black/25 px-4 py-3 text-xs"
+                  >
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-bold text-[var(--text-primary)]">{p.payerName}</span>
+                        <span
+                          className={`rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
+                            p.type === "subscription" || p.amount >= 18000
+                              ? "bg-yellow-400/20 text-[var(--accent-gold)] border border-yellow-400/40"
+                              : "bg-sky-500/20 text-sky-300 border border-sky-400/30"
+                          }`}
+                        >
+                          {p.type === "subscription" || p.amount >= 18000 ? "Suscripción" : "Donación"}
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-[var(--text-muted)]">
+                        {p.email} • {new Date(p.createdAt).toLocaleString("es-AR")}
+                      </div>
+                    </div>
+                    <div className="font-mono text-sm font-black text-emerald-400">
+                      \${p.amount.toLocaleString("es-AR")} ARS
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Usuarios reales registrados con Google en Supabase */}
           <div className="rounded-3xl border border-[var(--border-subtle)] boca-glass p-6 space-y-4">
             <div>
               <h2 className="text-lg font-extrabold text-[var(--text-primary)]">
-                Usuarios, Suscriptores y Habilitación Manual
+                Usuarios Registrados en la Web ({users.length})
               </h2>
               <p className="text-xs text-[var(--text-muted)]">
-                Habilitá o quitá acceso total con un clic a quienes donen por fuera o a quienes vos
-                elijas.
+                Habilitá o quitá acceso total con un clic a cualquier hincha que haya iniciado sesión con Google.
               </p>
             </div>
 
-            <div className="space-y-2">
-              {users.map((u) => (
-                <div
-                  key={u.id}
-                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-black/20 px-4 py-3"
-                >
-                  <div>
-                    <div className="text-sm font-bold text-[var(--text-primary)]">{u.name}</div>
-                    <div className="text-xs text-[var(--text-muted)]">
-                      {u.email} • <span className="text-[var(--accent-gold)]">{u.tier}</span>
-                    </div>
-                  </div>
-
-                  <button
-                    onClick={() =>
-                      setUsers((prev) =>
-                        prev.map((row) =>
-                          row.id === u.id
-                            ? {
-                                ...row,
-                                manualOverride: !row.manualOverride,
-                                tier: !row.manualOverride ? "Habilitado por Maxi" : "Gratuito",
-                              }
-                            : row
-                        )
-                      )
-                    }
-                    className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold cursor-pointer ${
-                      u.manualOverride
-                        ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/35"
-                        : "border border-yellow-400/40 bg-yellow-400/10 text-[var(--accent-gold)]"
-                    }`}
+            {usersLoading ? (
+              <p className="text-xs text-[var(--text-muted)]">Cargando usuarios desde Supabase...</p>
+            ) : users.length === 0 ? (
+              <p className="text-xs text-[var(--text-muted)]">
+                Todavía no hay usuarios registrados con Google en la tabla <code>profiles</code> (además de los VIP manuales de abajo).
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {users.map((u) => (
+                  <div
+                    key={u.id}
+                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-black/20 px-4 py-3"
                   >
-                    <UserCheck className="h-4 w-4" />
-                    {u.manualOverride ? "Acceso Total Activo" : "Habilitar Acceso Total"}
-                  </button>
-                </div>
-              ))}
-            </div>
+                    <div>
+                      <div className="text-sm font-bold text-[var(--text-primary)]">{u.name}</div>
+                      <div className="text-xs text-[var(--text-muted)]">
+                        {u.email} • <span className="text-[var(--accent-gold)]">{u.tier}</span>
+                      </div>
+                    </div>
+
+                    <button
+                      onClick={async () => {
+                        const enable = !u.manualOverride;
+                        setUsers((prev) =>
+                          prev.map((row) =>
+                            row.id === u.id
+                              ? {
+                                  ...row,
+                                  manualOverride: enable,
+                                  tier: enable ? "Habilitado por Maxi" : "Gratuito",
+                                }
+                              : row
+                          )
+                        );
+                        if (accessToken) {
+                          await fetch("/api/admin/manage", {
+                            method: "POST",
+                            headers: {
+                              "Content-Type": "application/json",
+                              Authorization: `Bearer ${accessToken}`,
+                            },
+                            body: JSON.stringify({
+                              action: "toggle_user_subscriber",
+                              payload: { userId: u.id, email: u.email, enable },
+                            }),
+                          });
+                        }
+                      }}
+                      className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold cursor-pointer ${
+                        u.manualOverride
+                          ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/35"
+                          : "border border-yellow-400/40 bg-yellow-400/10 text-[var(--accent-gold)]"
+                      }`}
+                    >
+                      <UserCheck className="h-4 w-4" />
+                      {u.manualOverride ? "Acceso Total Activo" : "Habilitar Acceso Total"}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Accesos VIP / Cercanos */}
@@ -1276,6 +1483,27 @@ export function AdminDashboard() {
             </div>
           </div>
 
+          <div className="grid grid-cols-3 gap-4">
+            <div className="rounded-2xl border border-[var(--border-subtle)] boca-glass p-4">
+              <div className="text-[11px] font-bold text-[var(--text-muted)] uppercase">Preguntas Bot IA</div>
+              <div className="mt-1 font-mono text-xl font-black text-sky-300">
+                {analyticsSummary?.events?.aiQuestions ?? 0}
+              </div>
+            </div>
+            <div className="rounded-2xl border border-[var(--border-subtle)] boca-glass p-4">
+              <div className="text-[11px] font-bold text-[var(--text-muted)] uppercase">Clics en Colaborar</div>
+              <div className="mt-1 font-mono text-xl font-black text-[var(--accent-gold)]">
+                {analyticsSummary?.events?.supportClicks ?? 0}
+              </div>
+            </div>
+            <div className="rounded-2xl border border-[var(--border-subtle)] boca-glass p-4">
+              <div className="text-[11px] font-bold text-[var(--text-muted)] uppercase">Votos Encuestas</div>
+              <div className="mt-1 font-mono text-xl font-black text-emerald-300">
+                {analyticsSummary?.events?.pollVotes ?? 0}
+              </div>
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="rounded-3xl border border-[var(--border-subtle)] boca-glass p-5 space-y-3">
               <div className="text-sm font-extrabold text-[var(--accent-gold)]">
@@ -1289,13 +1517,15 @@ export function AdminDashboard() {
                 <div className="space-y-1.5">
                   {Object.entries(analyticsSummary?.countries ?? {})
                     .sort((a, b) => b[1] - a[1])
-                    .slice(0, 8)
+                    .slice(0, 10)
                     .map(([country, count]) => (
                       <div
                         key={country}
                         className="flex items-center justify-between rounded-xl bg-black/25 px-3 py-2 text-xs"
                       >
-                        <span className="font-bold text-[var(--text-primary)]">{country}</span>
+                        <span className="font-bold text-[var(--text-primary)]">
+                          {formatCountryLabel(country)}
+                        </span>
                         <span className="font-mono font-extrabold text-[var(--accent-gold)]">
                           {count} visitas
                         </span>
@@ -1331,6 +1561,32 @@ export function AdminDashboard() {
                 </div>
               )}
             </div>
+          </div>
+
+          <div className="rounded-3xl border border-[var(--border-subtle)] boca-glass p-5 space-y-3">
+            <div className="text-sm font-extrabold text-[var(--accent-gold)]">
+              Visitas de los últimos 7 días
+            </div>
+            {Object.keys(analyticsSummary?.dailyViews ?? {}).length === 0 ? (
+              <p className="text-xs text-[var(--text-muted)]">Sin datos diarios todavía.</p>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2">
+                {Object.entries(analyticsSummary?.dailyViews ?? {})
+                  .sort((a, b) => b[0].localeCompare(a[0]))
+                  .slice(0, 7)
+                  .map(([day, count]) => (
+                    <div
+                      key={day}
+                      className="rounded-xl border border-white/10 bg-black/25 px-3 py-2 text-center"
+                    >
+                      <div className="text-[10px] text-[var(--text-muted)]">{day}</div>
+                      <div className="mt-0.5 font-mono text-sm font-black text-[var(--accent-gold)]">
+                        {count}
+                      </div>
+                    </div>
+                  ))}
+              </div>
+            )}
           </div>
         </div>
       )}

@@ -48,7 +48,10 @@ export async function POST(req: NextRequest) {
         | "create_poll"
         | "close_poll"
         | "create_prode_match"
-        | "score_prode_match";
+        | "score_prode_match"
+        | "list_users_and_payments"
+        | "toggle_user_subscriber"
+        | "sync_mercadopago_payments";
       payload: Record<string, unknown>;
     };
 
@@ -270,6 +273,197 @@ export async function POST(req: NextRequest) {
         });
         return NextResponse.json({ ok: true, prodeMatches: updatedMatches });
       }
+    }
+
+    if (body.action === "list_users_and_payments") {
+      const [{ data: profiles }, { data: settings }] = await Promise.all([
+        supabaseAdmin
+          .from("profiles")
+          .select("id, email, full_name, is_subscriber, subscription_expires_at, created_at")
+          .order("created_at", { ascending: false })
+          .limit(100),
+        supabaseAdmin.from("site_settings").select("modules_config").eq("id", 1).maybeSingle(),
+      ]);
+
+      const mc =
+        settings?.modules_config && typeof settings.modules_config === "object"
+          ? (settings.modules_config as Record<string, unknown>)
+          : {};
+
+      const mpPayments = Array.isArray(mc.mpPayments) ? mc.mpPayments : [];
+      const vipEmails = Array.isArray(mc.vipEmails) ? mc.vipEmails : [];
+
+      return NextResponse.json({
+        ok: true,
+        users: profiles ?? [],
+        mpPayments,
+        vipEmails,
+        hasMpToken: Boolean(process.env.MERCADOPAGO_ACCESS_TOKEN),
+      });
+    }
+
+    if (body.action === "toggle_user_subscriber") {
+      const { userId, email, enable } = body.payload as {
+        userId?: string;
+        email?: string;
+        enable: boolean;
+      };
+      const cleanEmail = (email || "").trim().toLowerCase();
+
+      if (userId) {
+        const nextYear = new Date();
+        nextYear.setFullYear(nextYear.getFullYear() + 1);
+        await supabaseAdmin
+          .from("profiles")
+          .update({
+            is_subscriber: enable,
+            subscription_expires_at: enable ? nextYear.toISOString() : null,
+          })
+          .eq("id", userId);
+      }
+
+      if (cleanEmail) {
+        const { data: settings } = await supabaseAdmin
+          .from("site_settings")
+          .select("modules_config")
+          .eq("id", 1)
+          .maybeSingle();
+        const mc =
+          settings?.modules_config && typeof settings.modules_config === "object"
+            ? (settings.modules_config as Record<string, unknown>)
+            : {};
+        const prevVip = Array.isArray(mc.vipEmails) ? (mc.vipEmails as string[]) : [];
+        const updatedVip = enable
+          ? Array.from(new Set([...prevVip, cleanEmail]))
+          : prevVip.filter((e) => e.toLowerCase() !== cleanEmail);
+        await supabaseAdmin.from("site_settings").upsert({
+          id: 1,
+          modules_config: { ...mc, vipEmails: updatedVip },
+          updated_at: new Date().toISOString(),
+        });
+      }
+
+      return NextResponse.json({ ok: true });
+    }
+
+    if (body.action === "sync_mercadopago_payments") {
+      const mpToken = process.env.MERCADOPAGO_ACCESS_TOKEN;
+      if (!mpToken) {
+        return NextResponse.json(
+          {
+            error:
+              "Falta configurar MERCADOPAGO_ACCESS_TOKEN en Vercel para consultar tus cobros automáticamente.",
+          },
+          { status: 400 }
+        );
+      }
+
+      const mpRes = await fetch(
+        "https://api.mercadopago.com/v1/payments/search?sort=date_created&criteria=desc&limit=25",
+        { headers: { Authorization: `Bearer ${mpToken}` } }
+      );
+      if (!mpRes.ok) {
+        return NextResponse.json(
+          { error: `Mercado Pago respondió HTTP ${mpRes.status}.` },
+          { status: 502 }
+        );
+      }
+
+      const mpData = (await mpRes.json()) as {
+        results?: Array<{
+          id?: number | string;
+          status?: string;
+          transaction_amount?: number;
+          description?: string;
+          date_approved?: string;
+          date_created?: string;
+          payer?: { email?: string; first_name?: string; last_name?: string };
+          metadata?: {
+            payment_type?: string;
+            unlocks_subscriber?: boolean;
+            user_email?: string;
+          };
+        }>;
+      };
+
+      const { data: settings } = await supabaseAdmin
+        .from("site_settings")
+        .select("modules_config")
+        .eq("id", 1)
+        .maybeSingle();
+      const mc =
+        settings?.modules_config && typeof settings.modules_config === "object"
+          ? (settings.modules_config as Record<string, unknown>)
+          : {};
+
+      const prevPayments = Array.isArray(mc.mpPayments)
+        ? (mc.mpPayments as Array<Record<string, unknown>>)
+        : [];
+      let updatedVip = Array.isArray(mc.vipEmails) ? [...(mc.vipEmails as string[])] : [];
+
+      const incoming = (mpData.results ?? [])
+        .filter((p) => p.status === "approved")
+        .map((p) => {
+          const amount = Number(p.transaction_amount ?? 0);
+          const email = (p.metadata?.user_email || p.payer?.email || "")
+            .trim()
+            .toLowerCase();
+          const shouldUnlock =
+            Boolean(p.metadata?.unlocks_subscriber) || amount >= 18000;
+          if (shouldUnlock && email && !updatedVip.includes(email)) {
+            updatedVip.push(email);
+          }
+          return {
+            id: String(p.id),
+            email: email || "Sin correo informado",
+            payerName:
+              [p.payer?.first_name, p.payer?.last_name]
+                .filter(Boolean)
+                .join(" ")
+                .trim() ||
+              email ||
+              "Pagador Mercado Pago",
+            amount,
+            type:
+              p.metadata?.payment_type ||
+              (amount >= 18000 ? "subscription" : "donation"),
+            description: p.description || "",
+            status: p.status || "approved",
+            createdAt: p.date_approved || p.date_created || new Date().toISOString(),
+          };
+        });
+
+      const merged = [
+        ...incoming,
+        ...prevPayments.filter((old) => !incoming.some((n) => n.id === String(old.id))),
+      ].slice(0, 100);
+
+      await supabaseAdmin.from("site_settings").upsert({
+        id: 1,
+        modules_config: { ...mc, mpPayments: merged, vipEmails: updatedVip },
+        updated_at: new Date().toISOString(),
+      });
+
+      const nextYear = new Date();
+      nextYear.setFullYear(nextYear.getFullYear() + 1);
+      for (const item of incoming) {
+        if ((item.type === "subscription" || item.amount >= 18000) && item.email.includes("@")) {
+          await supabaseAdmin
+            .from("profiles")
+            .update({
+              is_subscriber: true,
+              subscription_expires_at: nextYear.toISOString(),
+            })
+            .eq("email", item.email);
+        }
+      }
+
+      return NextResponse.json({
+        ok: true,
+        mpPayments: merged,
+        vipEmails: updatedVip,
+        syncedCount: incoming.length,
+      });
     }
 
     return NextResponse.json({ error: "Acción inválida" }, { status: 400 });
