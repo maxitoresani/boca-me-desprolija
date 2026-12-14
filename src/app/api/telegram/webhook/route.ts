@@ -225,6 +225,28 @@ export async function POST(req: NextRequest) {
           updated_at: new Date().toISOString(),
         });
         feedback = "❌ Propuesta de próximo partido descartada.";
+      } else if (action === "run_curator") {
+        try {
+          const curRes = await fetch(`${req.nextUrl.origin}/api/curator`, {
+            method: "GET",
+            signal: AbortSignal.timeout(20000),
+          });
+          if (curRes.ok) {
+            const curData = (await curRes.json()) as {
+              sourcesChecked?: number;
+              inserted?: number;
+              telegramSent?: number;
+              message?: string;
+            };
+            feedback = curData.message
+              ? `📰 ${curData.message}`
+              : `📰 Revisé ${curData.sourcesChecked ?? 0} fuentes: ${curData.inserted ?? 0} novedades guardadas y ${curData.telegramSent ?? 0} alertas enviadas.`;
+          } else {
+            feedback = `⚠️ No pude ejecutar el curador (HTTP ${curRes.status}).`;
+          }
+        } catch {
+          feedback = "⚠️ Tiempo agotado al consultar las fuentes RSS/YouTube.";
+        }
       } else if (action === "add_src") {
         const [, plat, handle] = (cq.data || "").split(":");
         if (plat && handle) {
@@ -277,6 +299,7 @@ export async function POST(req: NextRequest) {
         `💙💛 Centro de Control — Boca me desprolija\n\n` +
           `Podés manejar todo desde acá:\n` +
           `• Compartime un link de X, Instagram o Noticia y elegí cómo publicarlo.\n` +
+          `• /noticias — Buscar ahora noticias nuevas en RSS y YouTube.\n` +
           `• /alta Jugador | Detalle — Suma un refuerzo confirmado.\n` +
           `• /baja Jugador | Detalle — Suma una baja confirmada.\n` +
           `• /rumor Jugador | Detalle — Suma un rumor de mercado.\n` +
@@ -284,6 +307,9 @@ export async function POST(req: NextRequest) {
           `• /estado — Ver pendientes y fuentes activas.\n`,
         {
           inline_keyboard: [
+            [
+              { text: "📰 Buscar noticias ahora", callback_data: "run_curator" },
+            ],
             [
               { text: "🚀 Abrir Web Pública", callback_data: "mode:public" },
               { text: "🔒 Modo Próximamente", callback_data: "mode:coming_soon" },
@@ -353,6 +379,42 @@ export async function POST(req: NextRequest) {
         `✅ Mercado de Pases actualizado:\n[${kind}] ${player} — ${newMove.detail}`
       );
       return NextResponse.json({ ok: true });
+    }
+
+    // Comando /noticias, /curar o /buscar
+    if (text === "/noticias" || text === "/curar" || text === "/buscar") {
+      await sendTelegramMessage(token, chatId, "🔎 Buscando noticias nuevas en RSS y YouTube...");
+      try {
+        const curRes = await fetch(`${req.nextUrl.origin}/api/curator`, {
+          method: "GET",
+          signal: AbortSignal.timeout(20000),
+        });
+        if (curRes.ok) {
+          const curData = (await curRes.json()) as {
+            sourcesChecked?: number;
+            inserted?: number;
+            telegramSent?: number;
+            message?: string;
+          };
+          const summary = curData.message
+            ? `📰 ${curData.message}`
+            : `📰 Búsqueda terminada:\n• Fuentes revisadas: ${curData.sourcesChecked ?? 0}\n• Novedades guardadas: ${curData.inserted ?? 0}\n• Alertas enviadas: ${curData.telegramSent ?? 0}`;
+          await sendTelegramMessage(token, chatId, summary);
+        } else {
+          await sendTelegramMessage(
+            token,
+            chatId,
+            `⚠️ No pude ejecutar la búsqueda (HTTP ${curRes.status}).`
+          );
+        }
+      } catch {
+        await sendTelegramMessage(
+          token,
+          chatId,
+          "⚠️ Se agotó el tiempo al consultar las fuentes RSS/YouTube. Intentá de nuevo en unos segundos."
+        );
+      }
+      return NextResponse.json({ ok: true, action: "noticias" });
     }
 
     // Comando /estado
