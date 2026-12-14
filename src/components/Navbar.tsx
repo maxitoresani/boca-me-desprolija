@@ -65,7 +65,7 @@ export function Navbar() {
               <div className="text-sm sm:text-lg font-extrabold tracking-tight text-[var(--text-primary)] leading-tight whitespace-nowrap group-hover:text-[var(--accent-gold)] transition">
                 Boca me desprolija
               </div>
-              <div className="hidden sm:block text-[11px] font-medium text-[var(--accent-gold)] mt-0.5 whitespace-nowrap">
+              <div className="block text-[9.5px] sm:text-[11px] font-medium text-[var(--accent-gold)] mt-0.5 whitespace-nowrap">
                 El único grande • Cero humo
               </div>
             </div>
@@ -211,8 +211,8 @@ export function Navbar() {
 
         {/* Mobile quick navigation bar (solo móvil/tablet; PC sigue usando nav superior) */}
         {!lockedComingSoon && (
-          <div className="lg:hidden border-t border-[var(--border-subtle)] bg-black/20 px-3 py-2 flex items-center justify-between gap-2 overflow-x-auto">
-            <div className="flex items-center gap-3 text-[11px] font-bold text-[var(--text-secondary)] whitespace-nowrap">
+          <div className="lg:hidden border-t border-[var(--border-subtle)] bg-black/20 px-2.5 py-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px] font-bold text-[var(--text-secondary)]">
               <button
                 onClick={() => setActiveNavModal("stats")}
                 className="hover:text-[var(--accent-gold)] transition cursor-pointer"
@@ -230,7 +230,7 @@ export function Navbar() {
                 onClick={() => setActiveNavModal("max-idols")}
                 className="hover:text-[var(--accent-gold)] transition cursor-pointer"
               >
-                Máximos Ídolos
+                Máx. Ídolos
               </button>
               <button
                 onClick={() => setActiveNavModal("idols")}
