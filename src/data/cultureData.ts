@@ -223,7 +223,7 @@ export const OTHER_IDOLS: IdolProfile[] = [
   {
     id: "cordoba",
     name: "Óscar Córdoba",
-    nickname: "San Óscar",
+    nickname: "Córdoba",
     years: "1997–2001",
     titles: "6 títulos (2 Libertadores, 1 Intercontinental)",
     quote: "Manos gigantes en las definiciones por penales.",
