@@ -262,7 +262,7 @@ export const OTHER_IDOLS: IdolProfile[] = [
     quote: "Revolucionó el arco jugando con los pies y carisma.",
     description: "Arquero emblemático del bicampeonato de América 77-78.",
     image: "/images/idols/gatti.jpg",
-    imageCredit: "Archivo El Gráfico / Wikimedia Commons",
+    imageCredit: "Ilustración editorial • Boca me desprolija",
   },
 ];
 
