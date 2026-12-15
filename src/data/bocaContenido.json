@@ -1,0 +1,855 @@
+{
+  "proyecto": "Boca me desprolija",
+  "version": "1.0.0",
+  "modulo_historia": {
+    "titulo": "Historia del Club Atlético Boca Juniors",
+    "subtitulo": "Del barrio de La Boca a la cima del mundo • 0 descensos desde 1913",
+    "resumen_institucional": "Fundado el 3 de abril de 1905 en un banco de la Plaza Solís por cinco hijos de inmigrantes italianos, Boca Juniors es la institución más popular y laureada del fútbol argentino. Con 0 descensos desde su llegada a Primera División en 1913, su mística se forjó entre el puerto de La Boca, el aliento del 'Jugador Número 12', el cemento vibrante de La Bombonera y gestas inolvidables en América, Europa y Japón.",
+    "etapas": [
+      {
+        "id": "fundacion-y-colores-1905-1912",
+        "periodo": "1905 – 1912",
+        "titulo": "Fundación en Plaza Solís y el azul y oro",
+        "resumen_corto": "Cinco jóvenes hijos de inmigrantes italianos fundan el club el 3 de abril de 1905 y adoptan los colores de un barco sueco en 1907.",
+        "desarrollo_completo": "El 3 de abril de 1905, tras reuniones iniciadas el 1 de abril en la Plaza Solís y en la casa de la familia Farenga, Esteban Baglietto, Alfredo Scarpatti, Santiago Sana y los hermanos Juan Antonio y Teodoro Farenga fundaron oficialmente el Club Atlético Boca Juniors. Baglietto fue su primer presidente y Santiago Sana sugirió sumar 'Juniors' al nombre del barrio. Apenas 18 días después, el 21 de abril, disputó su primer partido amistoso con triunfo 4-0 ante Mariano Moreno. Tras probar camisetas blancas con tiras negras, celestes y blancas a rayas, en 1907 el presidente Juan Rafael Brichetto propuso tomar los colores de la bandera del primer barco que entrara al puerto de La Boca: resultó ser un buque sueco, sellando para siempre el azul y oro (primero con franja diagonal y desde 1912-1913 con la franja horizontal).",
+        "hitos_clave": [
+          "03/04/1905: Fundación oficial del Club Atlético Boca Juniors.",
+          "21/04/1905: Primer partido y victoria 4-0 ante Mariano Moreno.",
+          "1907: Adopción definitiva de los colores azul y oro por un barco sueco.",
+          "1913: Ascenso a Primera División, categoría de la que nunca descendió."
+        ],
+        "figuras_destacadas": [
+          "Esteban Baglietto",
+          "Santiago Sana",
+          "Juan Antonio Farenga",
+          "Juan Rafael Brichetto"
+        ]
+      },
+      {
+        "id": "era-amateur-y-gira-europea-1913-1930",
+        "periodo": "1913 – 1930",
+        "titulo": "Era Amateur, la Gira Europea de 1925 y el Jugador N° 12",
+        "resumen_corto": "Boca domina el amateurismo, conquista Europa en 1925 y nace el apodo eterno de su hinchada.",
+        "desarrollo_completo": "Desde su llegada a la máxima categoría en 1913 —año en que también se disputó el primer Superclásico oficial ante River Plate—, Boca construyó una hegemonía deportiva y popular. En 1924 inauguró su estadio de madera en Brandsen y Del Crucero y conquistó el campeonato local. En febrero de 1925 emprendió una hazaña sin precedentes: la primera gira de un club argentino por Europa (España, Alemania y Francia). En 19 partidos obtuvo 15 victorias, 1 empate y 3 derrotas (40 goles a favor y 16 en contra), recibiendo el título de 'Campeón de Honor' de la Asociación Argentina de Football. Durante aquel viaje, el socio Victoriano Caffarena colaboró económicamente y asistió al plantel como utilero y masajista, ganándose el bautismo de 'Jugador Número 12' por parte del delantero Agustín Cerroti.",
+        "hitos_clave": [
+          "1913: Primer Superclásico oficial.",
+          "1919–1930: Múltiples títulos locales y copas rioplatenses.",
+          "1925: Histórica gira por Europa (15G, 1E, 3P) y nacimiento de 'La 12'.",
+          "1926: Llegada de Roberto Cherro, primer gran artillero histórico."
+        ],
+        "figuras_destacadas": [
+          "Américo Tesoriere",
+          "Domingo Tarasconi",
+          "Roberto Cherro",
+          "Victoriano Caffarena"
+        ]
+      },
+      {
+        "id": "profesionalismo-y-la-bombonera-1931-1959",
+        "periodo": "1931 – 1959",
+        "titulo": "Primer campeón profesional y nacimiento de La Bombonera",
+        "resumen_corto": "Boca gana el primer torneo profesional en 1931 e inaugura su templo de hormigón armado el 25 de mayo de 1940.",
+        "desarrollo_completo": "Con el inicio del profesionalismo en 1931, Boca Juniors se consagró como el primer campeón de la nueva era liderado por goleadores letales como Francisco Varallo y Roberto Cherro, repitiendo con el bicampeonato de 1934-1935. En 1931 el club compró los terrenos definitivos en La Boca y en 1938 inició la construcción del nuevo estadio diseñado por el estudio Delpini-Sulcic-Bes. El 25 de mayo de 1940 se inauguró La Bombonera —bautizada así por su forma similar a una caja de bombones que le regalaron al arquitecto Viktor Sulcic— con un triunfo 2-0 ante San Lorenzo, año en el que Boca también gritó campeón. En las décadas del 40 y 50 brillaron figuras como Natalio Pescia, Mario Boyé, Jaime Sarlanga y Ernesto Lazzatti.",
+        "hitos_clave": [
+          "1931: Primer campeón del fútbol profesional argentino.",
+          "1934–1935: Primer bicampeonato profesional.",
+          "25/05/1940: Inauguración de La Bombonera.",
+          "1954: Título local con una multitud histórica en las tribunas."
+        ],
+        "figuras_destacadas": [
+          "Roberto Cherro",
+          "Francisco Varallo",
+          "Natalio Pescia",
+          "Mario Boyé",
+          "Ernesto Lazzatti"
+        ]
+      },
+      {
+        "id": "decada-del-60-y-primera-era-dorada-1960-1975",
+        "periodo": "1960 – 1975",
+        "titulo": "Garra, potrero y cinco títulos en la década del 60",
+        "resumen_corto": "Antonio Rattín, Silvio Marzolini, Antonio Roma y la magia de Rojitas dominan la escena nacional.",
+        "desarrollo_completo": "La década de 1960 consolidó la identidad combativa y lírica de Boca. Con Antonio Ubaldo Rattín como 'Gran Capitán' en el mediocampo, Silvio Marzolini en el lateral izquierdo, Antonio Roma en el arco (recordado por el penal atajado a Delem en 1962) y la gambeta endiablada de Ángel Clemente Rojas 'Rojitas', el Xeneize conquistó los campeonatos de 1962, 1964, 1965, Nacional 1969 (dando la vuelta olímpica en el Monumental bajo la conducción de Alfredo Di Stéfano) y Nacional 1970. Además, en 1963 alcanzó por primera vez la final de la Copa Libertadores ante el Santos de Pelé.",
+        "hitos_clave": [
+          "1962: Campeonato local con el penal histórico de Roma a Delem.",
+          "1963: Primera final de Copa Libertadores (vs. Santos de Pelé).",
+          "1964–1965: Bicampeonato de Primera División.",
+          "1969–1970: Bicampeonato de Torneos Nacionales con Rojitas y Madurga."
+        ],
+        "figuras_destacadas": [
+          "Antonio Rattín",
+          "Ángel Clemente Rojas (Rojitas)",
+          "Silvio Marzolini",
+          "Antonio Roma",
+          "Alfredo Di Stéfano (DT)"
+        ]
+      },
+      {
+        "id": "era-toto-lorenzo-1976-1979",
+        "periodo": "1976 – 1979",
+        "titulo": "El Boca del Toto Lorenzo: América y el Mundo",
+        "resumen_corto": "Tras el bicampeonato de 1976, Boca conquista sus primeras dos Copas Libertadores (1977 y 1978) y su primera Intercontinental.",
+        "desarrollo_completo": "La llegada de Juan Carlos 'Toto' Lorenzo en 1976 transformó la historia internacional del club. Ese mismo año ganó el Metropolitano y el Nacional (venciendo a River en la final única con el recordado tiro libre de Rubén Suñé). En 1977, con Hugo Gatti, Roberto Mouzo, Francisco Sá, Vicente Pernía, Rubén Suñé, Mario Zanabria y Ernesto Mastrángelo, Boca alzó su primera Copa Libertadores venciendo por penales a Cruzeiro en Montevideo. En 1978 goleó 3-0 al Borussia Mönchengladbach en Karlsruhe (Alemania) para ganar su primera Copa Intercontinental (correspondiente a 1977) y revalidó la Libertadores de manera invicta goleando 4-0 a Deportivo Cali en La Bombonera.",
+        "hitos_clave": [
+          "1976: Bicampeonato local (Metropolitano y Nacional).",
+          "14/09/1977: Primera Copa Libertadores ante Cruzeiro.",
+          "01/08/1978: Primera Copa Intercontinental (3-0 en Alemania).",
+          "28/11/1978: Bicampeón invicto de la Copa Libertadores."
+        ],
+        "figuras_destacadas": [
+          "Juan Carlos Lorenzo (DT)",
+          "Hugo Orlando Gatti",
+          "Roberto Mouzo",
+          "Rubén Suñé",
+          "Ernesto Mastrángelo"
+        ]
+      },
+      {
+        "id": "maradona-1981-y-el-despertar-de-los-90",
+        "periodo": "1980 – 1997",
+        "titulo": "El Metropolitano 1981 con Maradona y la garra de los 90",
+        "resumen_corto": "Diego Maradona cumple su sueño y gana el Metropolitano 1981; tras años difíciles, llegan la Supercopa 89 y el Apertura 92.",
+        "desarrollo_completo": "En 1981, Boca revolucionó el fútbol argentino al incorporar a Diego Armando Maradona. Dirigido por Silvio Marzolini y acompañado por Miguel Brindisi, Hugo Perotti, Oscar Ruggeri y Hugo Gatti, Boca conquistó el Torneo Metropolitano 1981 en un vibrante mano a mano con Ferro. Luego llegaron años de crisis institucional y deportiva en los que el orgullo se sostuvo con títulos internacionales como la Supercopa Sudamericana 1989 y la Recopa 1990, además del temple de referentes como Blas Armando Giunta y Carlos Navarro Montoya. El 20 de diciembre de 1992, conducido por Oscar Washington Tabárez, Boca cortó 11 años sin títulos locales al ganar el Torneo Apertura.",
+        "hitos_clave": [
+          "15/08/1981: Campeón del Metropolitano con Diego Maradona.",
+          "1989: Campeón de la Supercopa Sudamericana.",
+          "20/12/1992: Campeón del Apertura 1992 (fin de 11 años sin ligas).",
+          "1995–1997: Regreso de Maradona y debut de Juan Román Riquelme (1996)."
+        ],
+        "figuras_destacadas": [
+          "Diego Armando Maradona",
+          "Silvio Marzolini (DT)",
+          "Blas Armando Giunta",
+          "Carlos Navarro Montoya",
+          "Alberto Márcico"
+        ]
+      },
+      {
+        "id": "era-dorada-bianchi-1998-2003",
+        "periodo": "1998 – 2003",
+        "titulo": "La Era Dorada de Carlos Bianchi",
+        "resumen_corto": "El ciclo más glorioso de la historia: 9 títulos, tres Libertadores, dos Intercontinentales ante Real Madrid y Milan, y 40 partidos invicto.",
+        "desarrollo_completo": "Con la llegada de Carlos Bianchi en julio de 1998, Boca Juniors inició una etapa irrepetible. Arrancó con el bicampeonato Apertura 1998 (invicto) y Clausura 1999 (alcanzando el récord de 40 partidos sin perder en el profesionalismo argentino). En el año 2000 logró la Triple Corona: Copa Libertadores ante Palmeiras en el Morumbí, Torneo Apertura y la inolvidable Copa Intercontinental en Tokio venciendo 2-1 al Real Madrid con doblete de Martín Palermo y recital de Juan Román Riquelme. En 2001 repitió la Libertadores frente a Cruz Azul con Óscar Córdoba gigante en los penales. Y en 2003, en su segundo ciclo, volvió a ganar la Triple Corona: Libertadores ante Santos (con un joven Carlos Tevez imparable), Apertura y Copa Intercontinental ante el Milan en Yokohama por penales con Roberto Abbondanzieri como héroe.",
+        "hitos_clave": [
+          "1998–1999: Bicampeonato local y récord de 40 partidos invicto.",
+          "2000: Libertadores (vs. Palmeiras), Apertura e Intercontinental (2-1 al Real Madrid).",
+          "2001: Bicampeón de la Copa Libertadores (vs. Cruz Azul).",
+          "2003: Libertadores (vs. Santos), Apertura e Intercontinental (vs. Milan)."
+        ],
+        "figuras_destacadas": [
+          "Carlos Bianchi (DT)",
+          "Juan Román Riquelme",
+          "Martín Palermo",
+          "Guillermo Barros Schelotto",
+          "Carlos Tevez",
+          "Sebastián Battaglia",
+          "Óscar Córdoba",
+          "Hugo Ibarra",
+          "Jorge Bermúdez"
+        ]
+      },
+      {
+        "id": "la-sexta-libertadores-y-siglo-xxi-2004-actualidad",
+        "periodo": "2004 – Actualidad",
+        "titulo": "La Sexta Libertadores de 2007, récords y hegemonía",
+        "resumen_corto": "Bicampeón de la Sudamericana (2004-2005), la sexta Libertadores con Riquelme y Russo en 2007, y la consolidación como el club más ganador de Argentina.",
+        "desarrollo_completo": "Tras la partida de Bianchi, Boca mantuvo su peso internacional ganando dos Copas Sudamericanas consecutivas (2004 con Jorge Benítez y 2005 con Alfio Basile, además del bicampeonato local 2005-2006). En 2007, dirigido por Miguel Ángel Russo y con un Juan Román Riquelme en estado de gracia (8 goles y 7 asistencias), conquistó su sexta Copa Libertadores aplastando a Grêmio en la final con un global histórico de 5-0 (3-0 en La Bombonera y 2-0 en Porto Alegre). En las décadas siguientes sumó ligas locales, Copas Argentina y Supercopas, alcanzando 76 títulos oficiales en su historia (36 ligas, 17 copas nacionales y 23 títulos internacionales), consolidando el orgullo de sus 0 descensos y el liderazgo institucional de Riquelme.",
+        "hitos_clave": [
+          "2004–2005: Bicampeón de la Copa Sudamericana.",
+          "20/06/2007: Sexta Copa Libertadores (5-0 global a Grêmio).",
+          "2010–2026: Nuevos títulos locales, Copas Argentina y protagonismo continental.",
+          "Orgullo eterno: Único grande argentino sin descensos."
+        ],
+        "figuras_destacadas": [
+          "Juan Román Riquelme",
+          "Miguel Ángel Russo (DT)",
+          "Martín Palermo",
+          "Sebastián Battaglia",
+          "Carlos Tevez",
+          "Rodrigo Palacio"
+        ]
+      }
+    ]
+  },
+  "efemerides": [
+    {
+      "id": "fundacion-boca-1905",
+      "fecha": "04-03",
+      "dia": 3,
+      "mes": 4,
+      "anio": 1905,
+      "fecha_completa": "3 de abril de 1905",
+      "titulo": "Fundación del Club Atlético Boca Juniors",
+      "categoria": "institucional",
+      "resena_breve": "Cinco jóvenes hijos de inmigrantes italianos fundan en la Plaza Solís el club más popular de la Argentina.",
+      "desarrollo_completo": {
+        "historia_y_contexto": "El 3 de abril de 1905, luego de reuniones iniciadas el 1 de abril en un banco de la Plaza Solís y continuadas en la casa de la familia Farenga, cinco jóvenes vecinos del barrio de La Boca oficializaron la creación del Club Atlético Boca Juniors. Los fundadores fueron Esteban Baglietto (primer presidente), Alfredo Scarpatti, Santiago Sana y los hermanos Juan Antonio y Teodoro Farenga. Se descartaron nombres como 'Hijos de Italia' o 'Estrella de Italia' para priorizar la identidad barrial, sumando 'Juniors' por sugerencia de Sana.",
+        "resena_campana": null,
+        "plantel_campeon": null,
+        "cuerpo_tecnico": null,
+        "dato_curioso": "Los colores azul y oro recién llegaron en 1907, cuando Juan Rafael Brichetto propuso adoptar la bandera del primer barco que entrara al puerto: un buque sueco."
+      }
+    },
+    {
+      "id": "primer-partido-1905",
+      "fecha": "04-21",
+      "dia": 21,
+      "mes": 4,
+      "anio": 1905,
+      "fecha_completa": "21 de abril de 1905",
+      "titulo": "Primer partido en la historia de Boca",
+      "categoria": "institucional",
+      "resena_breve": "Apenas 18 días después de su fundación, Boca debuta en la Dársena Sur goleando 4-0 a Mariano Moreno.",
+      "desarrollo_completo": {
+        "historia_y_contexto": "El 21 de abril de 1905, en la Dársena Sur, Boca Juniors disputó el primer partido de su historia en un amistoso frente a Mariano Moreno. Con camisetas celestes y un equipo integrado por los propios fundadores y amigos del barrio, el flamante club se impuso por un contundente 4-0. Juan Antonio Farenga tuvo el honor de marcar el primer gol de la historia xeneize.",
+        "resena_campana": "Formación histórica: Esteban Baglietto; José Farenga, Santiago Sana; Vicente Oñate, Guillermo Tyler, Luis De Harenne; Alfredo Scarpatti, Pedro Moltedo (capitán), Amadeo Gelsi, Alberto Tallent y Juan Antonio Farenga.",
+        "plantel_campeon": null,
+        "cuerpo_tecnico": null,
+        "dato_curioso": "Esa camiseta celeste duró pocos encuentros, antes de pasar a una blanca con tiras azules y finalmente al azul y oro en 1907."
+      }
+    },
+    {
+      "id": "inauguracion-bombonera-1940",
+      "fecha": "05-25",
+      "dia": 25,
+      "mes": 5,
+      "anio": 1940,
+      "fecha_completa": "25 de mayo de 1940",
+      "titulo": "Inauguración de La Bombonera",
+      "categoria": "institucional",
+      "resena_breve": "Boca inaugura su mítico estadio en Brandsen 805 venciendo 2-0 a San Lorenzo ante una multitud.",
+      "desarrollo_completo": {
+        "historia_y_contexto": "Tras colocar la piedra fundamental en febrero de 1938 y construir una obra monumental de hormigón armado diseñada por el estudio Delpini-Sulcic-Bes (bajo la presidencia de Camilo Cichero), el 25 de mayo de 1940 se inauguró oficialmente el estadio de Boca Juniors. En el partido inaugural, el Xeneize venció 2-0 a San Lorenzo con goles de Ricardo Alarcón y Aníbal Tenorio.",
+        "resena_campana": "Siete días después, el 2 de junio de 1940, se jugó el primer partido oficial por el campeonato ante Newell's Old Boys (triunfo 2-0). Ese mismo año Boca se consagró campeón del fútbol argentino.",
+        "plantel_campeon": null,
+        "cuerpo_tecnico": null,
+        "dato_curioso": "El apodo 'La Bombonera' nació cuando el arquitecto esloveno Viktor Sulcic recibió una caja de bombones de cumpleaños y notó que su forma era idéntica a la maqueta del estadio."
+      }
+    },
+    {
+      "id": "sexta-libertadores-2007",
+      "fecha": "06-20",
+      "dia": 20,
+      "mes": 6,
+      "anio": 2007,
+      "fecha_completa": "20 de junio de 2007",
+      "titulo": "Campeón de la Copa Libertadores 2007",
+      "categoria": "titulo_internacional",
+      "resena_breve": "Con un Juan Román Riquelme descomunal, Boca golea 5-0 en el global a Grêmio y logra su sexta Libertadores.",
+      "desarrollo_completo": {
+        "historia_y_contexto": "El 20 de junio de 2007 en el Estadio Olímpico de Porto Alegre, Boca Juniors venció 2-0 a Grêmio con doblete de Juan Román Riquelme y redondeó un histórico 5-0 global (había ganado 3-0 en la ida en La Bombonera con goles de Palacio, Riquelme y Ledesma en contra de Patrício). Es hasta hoy la mayor diferencia de gol en una final de Copa Libertadores.",
+        "resena_campana": "Boca integró el Grupo 7 y necesitó golear 7-0 a Bolívar en la última fecha de grupos para clasificar. En octavos eliminó a Vélez (4-3 global), en cuartos a Libertad (3-1 global) y en semifinales protagonizó una épica remontada ante Cúcuta Deportivo: tras caer 3-1 en Colombia, ganó 3-0 bajo una densa niebla en La Bombonera (Riquelme, Palermo y Battaglia).",
+        "plantel_campeon": [
+          "Mauricio Caranta",
+          "Pablo Migliore",
+          "Hugo Ibarra",
+          "Daniel Díaz",
+          "Claudio Morel Rodríguez",
+          "Clemente Rodríguez",
+          "Matías Silvestre",
+          "Sebastián Battaglia",
+          "Éver Banega",
+          "Pablo Ledesma",
+          "Neri Cardozo",
+          "Juan Román Riquelme",
+          "Jesús Dátolo",
+          "Rodrigo Palacio",
+          "Martín Palermo",
+          "Mauro Boselli",
+          "Bruno Marioni",
+          "Sergio Orteman"
+        ],
+        "cuerpo_tecnico": "DT: Miguel Ángel Russo",
+        "dato_curioso": "Juan Román Riquelme fue la figura absoluta del certamen: convirtió 8 goles (3 en las finales) y dio 7 asistencias en 11 partidos."
+      }
+    },
+    {
+      "id": "primera-libertadores-2000",
+      "fecha": "06-21",
+      "dia": 21,
+      "mes": 6,
+      "anio": 2000,
+      "fecha_completa": "21 de junio de 2000",
+      "titulo": "Campeón de la Copa Libertadores 2000",
+      "categoria": "titulo_internacional",
+      "resena_breve": "En el Morumbí ante Palmeiras, Boca gana por penales con Óscar Córdoba figura y vuelve a reinar en América tras 22 años.",
+      "desarrollo_completo": {
+        "historia_y_contexto": "El 21 de junio de 2000, tras empatar 2-2 en La Bombonera (dos goles de Rodolfo Arruabarrena) y 0-0 en el estadio Morumbí de San Pablo, Boca derrotó 4-2 por penales al campeón vigente Palmeiras. Óscar Córdoba atajó los remates de Asprilla y Roque Júnior, mientras que Guillermo Barros Schelotto, Riquelme, Palermo y Jorge Bermúdez (el penal decisivo) convirtieron para cortar 22 años sin Copas Libertadores.",
+        "resena_campana": "Boca ganó el Grupo 2 con 13 puntos (incluyendo un 6-1 a Blooming). En octavos eliminó a El Nacional (5-3 global), en cuartos dejó en el camino a River Plate con un inolvidable 3-0 en La Bombonera (noche del regreso y gol de Martín Palermo tras su lesión) y en semifinales superó al América de México (5-4 global con cabezazo agónico de Walter Samuel en el Azteca).",
+        "plantel_campeon": [
+          "Óscar Córdoba",
+          "Roberto Abbondanzieri",
+          "Hugo Ibarra",
+          "Jorge Bermúdez",
+          "Walter Samuel",
+          "Rodolfo Arruabarrena",
+          "Cristian Traverso",
+          "Sebastián Battaglia",
+          "José Basualdo",
+          "Mauricio Serna",
+          "Gustavo Barros Schelotto",
+          "Juan Román Riquelme",
+          "Guillermo Barros Schelotto",
+          "Martín Palermo",
+          "Marcelo Delgado",
+          "Antonio Barijho",
+          "Alfredo Moreno",
+          "Julio Marchant"
+        ],
+        "cuerpo_tecnico": "DT: Carlos Bianchi | PF: Julio Santella | AC: Carlos Ischia",
+        "dato_curioso": "Carlos Bianchi pegó en el vestuario del Morumbí fotocopias con declaraciones del técnico rival Luiz Felipe Scolari dando por ganado el título, encendiendo la motivación del plantel."
+      }
+    },
+    {
+      "id": "bicampeon-libertadores-2001",
+      "fecha": "06-28",
+      "dia": 28,
+      "mes": 6,
+      "anio": 2001,
+      "fecha_completa": "28 de junio de 2001",
+      "titulo": "Bicampeón de la Copa Libertadores 2001",
+      "categoria": "titulo_internacional",
+      "resena_breve": "Boca supera por penales a Cruz Azul en La Bombonera y conquista su cuarta Copa Libertadores.",
+      "desarrollo_completo": {
+        "historia_y_contexto": "El 28 de junio de 2001 en La Bombonera, Boca Juniors defendió su corona continental frente al Cruz Azul de México. Tras ganar 1-0 en el Estadio Azteca con gol de Marcelo Delgado y caer 0-1 en Buenos Aires (gol de Francisco Palencia), el título se definió por penales: Boca se impuso 3-1 con otra actuación monumental de Óscar Córdoba (atajó uno y otro dio en el travesaño).",
+        "resena_campana": "Boca lideró su grupo con 15 puntos. En octavos eliminó a Junior de Barranquilla (4-3 global), en cuartos goleó a Vasco da Gama (4-0 global con un 3-0 brillante en La Bombonera) y en semifinales volvió a eliminar a Palmeiras por penales en Brasil tras empatar 2-2 ambos partidos.",
+        "plantel_campeon": [
+          "Óscar Córdoba",
+          "Roberto Abbondanzieri",
+          "Hugo Ibarra",
+          "Jorge Bermúdez",
+          "Aníbal Matellán",
+          "Clemente Rodríguez",
+          "Nicolás Burdisso",
+          "Cristian Traverso",
+          "Mauricio Serna",
+          "Javier Villarreal",
+          "Gustavo Pinto",
+          "José Pereda",
+          "Juan Román Riquelme",
+          "Guillermo Barros Schelotto",
+          "Marcelo Delgado",
+          "Antonio Barijho",
+          "Walter Gaitán"
+        ],
+        "cuerpo_tecnico": "DT: Carlos Bianchi | PF: Julio Santella | AC: Carlos Ischia",
+        "dato_curioso": "Fue la última vez que un club argentino logró ser bicampeón consecutivo de la Copa Libertadores."
+      }
+    },
+    {
+      "id": "quinta-libertadores-2003",
+      "fecha": "07-02",
+      "dia": 2,
+      "mes": 7,
+      "anio": 2003,
+      "fecha_completa": "2 de julio de 2003",
+      "titulo": "Campeón de la Copa Libertadores 2003",
+      "categoria": "titulo_internacional",
+      "resena_breve": "Con Tevez y Delgado imparables, Boca vence 3-1 a Santos en el Morumbí (5-1 global) y alza su quinta Libertadores.",
+      "desarrollo_completo": {
+        "historia_y_contexto": "El 2 de julio de 2003, 40 años después de la final de 1963 ante el Santos de Pelé, Boca se tomó revancha venciendo al Santos de Robinho y Diego por 3-1 en el Morumbí (goles de Carlos Tevez, Marcelo Delgado y Rolando Schiavi de penal), completando un aplastante 5-1 global tras el 2-0 en La Bombonera (doblete de Delgado).",
+        "resena_campana": "Tras avanzar segundo en su grupo y perder 1-0 la ida de octavos ante Paysandú en La Bombonera, el equipo de Bianchi encadenó siete victorias consecutivas: 4-2 en Brasil a Paysandú (triplete de Guillermo), doble triunfo a Cobreloa en cuartos (4-2 global), doble victoria ante América de Cali en semifinales (6-0 global) y los dos triunfos finales ante Santos.",
+        "plantel_campeon": [
+          "Roberto Abbondanzieri",
+          "Wilfredo Caballero",
+          "Hugo Ibarra",
+          "Rolando Schiavi",
+          "Nicolás Burdisso",
+          "Clemente Rodríguez",
+          "Pablo Jerez",
+          "Sebastián Battaglia",
+          "Raúl Cascini",
+          "Diego Cagna",
+          "Javier Villarreal",
+          "Matías Donnet",
+          "Carlos Tevez",
+          "Marcelo Delgado",
+          "Guillermo Barros Schelotto",
+          "Franco Cángele"
+        ],
+        "cuerpo_tecnico": "DT: Carlos Bianchi | PF: Julio Santella",
+        "dato_curioso": "Carlos Bianchi se convirtió en ese partido en el entrenador más ganador de la historia de la Copa Libertadores (4 títulos: 1 con Vélez y 3 con Boca), récord vigente."
+      }
+    },
+    {
+      "id": "primera-intercontinental-1977",
+      "fecha": "08-01",
+      "dia": 1,
+      "mes": 8,
+      "anio": 1978,
+      "fecha_completa": "1 de agosto de 1978 (Edición 1977)",
+      "titulo": "Primera Copa Intercontinental (1977)",
+      "categoria": "titulo_internacional",
+      "resena_breve": "Boca golea 3-0 al Borussia Mönchengladbach en Alemania y se consagra Campeón del Mundo por primera vez.",
+      "desarrollo_completo": {
+        "historia_y_contexto": "Tras empatar 2-2 en la ida disputada el 21 de marzo de 1978 en La Bombonera (goles de Mastrángelo y Ribolzi), Boca viajó a Karlsruhe, Alemania Occidental, el 1 de agosto de 1978 para enfrentar al Borussia Mönchengladbach (subcampeón europeo que reemplazó al Liverpool). Con un planteo táctico maestro del Toto Lorenzo, Boca goleó 3-0 en el primer tiempo con tantos de Darío Felman, Ernesto Mastrángelo y Carlos Salinas.",
+        "resena_campana": "Serie a dos partidos correspondiente a la Copa Intercontinental 1977. En la vuelta, Boca formó con Hugo Gatti; Vicente Pernía, José Luis Tesare, Miguel Ángel Bordón, José María Suárez; Carlos Salinas, Rubén Suñé, Mario Zanabria; Ernesto Mastrángelo, José Luis Saldaño y Darío Felman.",
+        "plantel_campeon": [
+          "Hugo Gatti",
+          "Vicente Pernía",
+          "Francisco Sá",
+          "Roberto Mouzo",
+          "Miguel Ángel Bordón",
+          "José Luis Tesare",
+          "José María Suárez",
+          "Rubén Suñé",
+          "Jorge Benítez",
+          "Mario Zanabria",
+          "Jorge Ribolzi",
+          "Carlos Salinas",
+          "Ernesto Mastrángelo",
+          "Darío Felman",
+          "José Luis Saldaño",
+          "Carlos Veglio"
+        ],
+        "cuerpo_tecnico": "DT: Juan Carlos 'Toto' Lorenzo",
+        "dato_curioso": "Darío Felman había sido transferido al Valencia de España, pero tenía una cláusula especial que le permitió volver exclusivamente para jugar la revancha en Alemania, donde abrió el marcador a los 2 minutos."
+      }
+    },
+    {
+      "id": "metropolitano-1981",
+      "fecha": "08-15",
+      "dia": 15,
+      "mes": 8,
+      "anio": 1981,
+      "fecha_completa": "15 de agosto de 1981",
+      "titulo": "Campeón del Torneo Metropolitano 1981",
+      "categoria": "titulo_nacional",
+      "resena_breve": "De la mano de Diego Maradona y Silvio Marzolini, Boca empata 1-1 con Racing y da la vuelta olímpica en La Bombonera.",
+      "desarrollo_completo": {
+        "historia_y_contexto": "El 15 de agosto de 1981, por la última fecha del Torneo Metropolitano, Boca recibió a Racing en La Bombonera necesitando al menos un punto para consagrarse campeón. Diego Armando Maradona abrió el marcador de penal y, pese al empate final de Racing (1-1), La Bombonera estalló en una vuelta olímpica histórica con Diego llevado en andas por sus compañeros.",
+        "resena_campana": "Boca lideró casi todo el certamen y sumó 50 puntos en 34 fechas (20 triunfos, 10 empates, 4 derrotas; 60 goles a favor), superando por 1 punto a un durísimo Ferro Carril Oeste dirigido por Carlos Griguol. Momentos clave: el 3-0 a River bajo la lluvia y el triunfo 1-0 ante Ferro en la fecha 32 con gol de Hugo Perotti.",
+        "plantel_campeon": [
+          "Hugo Gatti",
+          "Carlos Rodríguez",
+          "Vicente Pernía",
+          "Roberto Mouzo",
+          "Oscar Ruggeri",
+          "Carlos Córdoba",
+          "José María Suárez",
+          "Jorge Benítez",
+          "Miguel Brindisi",
+          "Roberto Passucci",
+          "Ariel Krasouski",
+          "Marcelo Trobbiani",
+          "Diego Armando Maradona",
+          "Hugo Perotti",
+          "Osvaldo Escudero",
+          "Carlos Morete",
+          "Ricardo Gareca"
+        ],
+        "cuerpo_tecnico": "DT: Silvio Marzolini",
+        "dato_curioso": "Fue el único título oficial que Diego Armando Maradona conquistó en el fútbol argentino a nivel clubes."
+      }
+    },
+    {
+      "id": "primera-libertadores-1977",
+      "fecha": "09-14",
+      "dia": 14,
+      "mes": 9,
+      "anio": 1977,
+      "fecha_completa": "14 de septiembre de 1977",
+      "titulo": "Primera Copa Libertadores de América",
+      "categoria": "titulo_internacional",
+      "resena_breve": "En el Centenario de Montevideo, el Loco Gatti ataja el penal decisivo a Vanderley ante Cruzeiro y Boca conquista América por primera vez.",
+      "desarrollo_completo": {
+        "historia_y_contexto": "Luego de ganar 1-0 la ida en La Bombonera (gol de Carlos Veglio) y caer 1-0 en el Mineirão, Boca y Cruzeiro definieron la Copa Libertadores 1977 en un tercer partido desempate el 14 de septiembre en el Estadio Centenario de Montevideo. Tras empatar 0-0 en 120 minutos, la serie fue a penales: Boca ganó 5-4 y Hugo Orlando Gatti selló la gloria atajando el último disparo a Vanderley.",
+        "resena_campana": "En la fase de grupos (donde solo avanzaba el primero), Boca terminó invicto con 10 puntos y sin goles en contra frente a River Plate, Peñarol y Defensor Sporting. En la zona semifinal superó a Libertad de Paraguay y Deportivo Cali con 6 puntos (2 triunfos y 2 empates).",
+        "plantel_campeon": [
+          "Hugo Gatti",
+          "Osvaldo Santos",
+          "Vicente Pernía",
+          "Francisco Sá",
+          "Roberto Mouzo",
+          "Alberto Tarantini",
+          "Miguel Ángel Bordón",
+          "José Luis Tesare",
+          "Rubén Suñé",
+          "Jorge Benítez",
+          "Mario Zanabria",
+          "Jorge Ribolzi",
+          "Carlos Salinas",
+          "Ernesto Mastrángelo",
+          "Carlos Veglio",
+          "Darío Felman",
+          "Daniel Pavón",
+          "Eduardo Ortiz"
+        ],
+        "cuerpo_tecnico": "DT: Juan Carlos 'Toto' Lorenzo",
+        "dato_curioso": "Fue la primera final en la historia de la Copa Libertadores definida mediante tiros desde el punto penal."
+      }
+    },
+    {
+      "id": "bicampeon-libertadores-1978",
+      "fecha": "11-28",
+      "dia": 28,
+      "mes": 11,
+      "anio": 1978,
+      "fecha_completa": "28 de noviembre de 1978",
+      "titulo": "Bicampeón invicto de América (Libertadores 1978)",
+      "categoria": "titulo_internacional",
+      "resena_breve": "Boca golea 4-0 al Deportivo Cali de Bilardo en La Bombonera y revalida la Libertadores de forma invicta.",
+      "desarrollo_completo": {
+        "historia_y_contexto": "El 28 de noviembre de 1978 en una Bombonera colmada, tras haber igualado 0-0 la ida en Cali, el Boca del Toto Lorenzo aplastó 4-0 al Deportivo Cali dirigido por Carlos Salvador Bilardo. Hugo Perotti (2), Ernesto Mastrángelo y Carlos Salinas anotaron los goles para consagrar al primer Boca bicampeón de América.",
+        "resena_campana": "Al ser campeón vigente, Boca ingresó directamente en semifinales, donde integró grupo junto a River Plate y Atlético Mineiro. Logró 7 puntos (3 triunfos, incluido un 2-0 ante River en el Monumental, y 1 empate) y cerró la final invicto en todo el torneo.",
+        "plantel_campeon": [
+          "Carlos Rodríguez",
+          "Hugo Gatti",
+          "Vicente Pernía",
+          "Francisco Sá",
+          "Roberto Mouzo",
+          "Miguel Ángel Bordón",
+          "José Luis Tesare",
+          "José María Suárez",
+          "Rubén Suñé",
+          "Jorge Benítez",
+          "Mario Zanabria",
+          "Carlos Salinas",
+          "Ernesto Mastrángelo",
+          "Hugo Perotti",
+          "Carlos Veglio",
+          "Carlos Salguero"
+        ],
+        "cuerpo_tecnico": "DT: Juan Carlos 'Toto' Lorenzo",
+        "dato_curioso": "Con esta consagración, el defensor Francisco 'Pancho' Sá alcanzó su sexta Copa Libertadores personal (4 con Independiente y 2 con Boca), récord histórico absoluto."
+      }
+    },
+    {
+      "id": "intercontinental-tokio-2000",
+      "fecha": "11-28",
+      "dia": 28,
+      "mes": 11,
+      "anio": 2000,
+      "fecha_completa": "28 de noviembre de 2000",
+      "titulo": "Copa Intercontinental 2000 ante el Real Madrid",
+      "categoria": "titulo_internacional",
+      "resena_breve": "Con dos goles de Palermo en 5 minutos y un Riquelme magistral, Boca derrota 2-1 al Real Madrid en Tokio.",
+      "desarrollo_completo": {
+        "historia_y_contexto": "El 28 de noviembre de 2000 en el Estadio Olímpico Nacional de Tokio, Boca Juniors sorprendió al mundo venciendo 2-1 al Real Madrid de los 'Galácticos' (Figo, Raúl, Roberto Carlos, Casillas). Martín Palermo anotó a los 3 minutos (asistencia de Marcelo Delgado) y a los 6 minutos (pase milimétrico de Juan Román Riquelme). Roberto Carlos descontó a los 12 minutos, pero Boca controló el partido con el fútbol de Riquelme y la solidez colectiva.",
+        "resena_campana": "Final a partido único entre el campeón de la Copa Libertadores 2000 y el campeón de la UEFA Champions League 1999-2000. Once inicial histórico: Óscar Córdoba; Hugo Ibarra, Jorge Bermúdez, Cristian Traverso, Aníbal Matellán; Sebastián Battaglia, Mauricio Serna, José Basualdo; Juan Román Riquelme; Marcelo Delgado y Martín Palermo.",
+        "plantel_campeon": [
+          "Óscar Córdoba",
+          "Roberto Abbondanzieri",
+          "Hugo Ibarra",
+          "Jorge Bermúdez",
+          "Cristian Traverso",
+          "Aníbal Matellán",
+          "Nicolás Burdisso",
+          "José Fagiani",
+          "Sebastián Battaglia",
+          "Mauricio Serna",
+          "José Basualdo",
+          "Gustavo Barros Schelotto",
+          "Juan Román Riquelme",
+          "Marcelo Delgado",
+          "Martín Palermo",
+          "Guillermo Barros Schelotto",
+          "Antonio Barijho",
+          "Daniel Fagiani"
+        ],
+        "cuerpo_tecnico": "DT: Carlos Bianchi | PF: Julio Santella | AC: Carlos Ischia",
+        "dato_curioso": "Fue el segundo título de una Triple Corona histórica en 2000 (Libertadores, Intercontinental y Apertura) y le valió a Boca ser reconocido mundialmente como el mejor equipo del planeta ese año."
+      }
+    },
+    {
+      "id": "dia-del-hincha-de-boca",
+      "fecha": "12-12",
+      "dia": 12,
+      "mes": 12,
+      "anio": 2012,
+      "fecha_completa": "12 de diciembre (instituido en 2012)",
+      "titulo": "Día Mundial del Hincha de Boca (12/12)",
+      "categoria": "cultura_hincha",
+      "resena_breve": "Cada 12 de diciembre el pueblo xeneize celebra su día en homenaje al 'Jugador Número 12'.",
+      "desarrollo_completo": {
+        "historia_y_contexto": "¿Por qué quedó el 12 de diciembre? La fecha rinde homenaje al histórico apodo de 'Jugador Número 12', que identifica a la hinchada de Boca desde hace más de un siglo. El 12 de diciembre de 2012 (la irrepetible fecha 12/12/12), agrupaciones de hinchas se autoconvocaron masivamente en el Obelisco porteño y en distintas plazas del mundo para celebrar su pertenencia. Tras los festejos callejeros de 2012 y 2013, desde 2014 el club oficializó la fecha y abre anualmente las puertas de La Bombonera con shows, glorias y banderas.",
+        "resena_campana": "El origen real del 'Jugador N° 12' se remonta a la gira europea de 1925: el socio Victoriano Agustín Caffarena acompañó al plantel durante cinco meses financiando parte del viaje y colaborando como utilero y masajista, por lo que el goleador Agustín Cerroti lo bautizó 'El Jugador Número 12'.",
+        "plantel_campeon": null,
+        "cuerpo_tecnico": null,
+        "dato_curioso": "Años después, el presidente Alberto J. Armando distinguió oficialmente a Victoriano Caffarena con una plaqueta como el primer 'Jugador Número 12' de la historia."
+      }
+    },
+    {
+      "id": "intercontinental-yokohama-2003",
+      "fecha": "12-14",
+      "dia": 14,
+      "mes": 12,
+      "anio": 2003,
+      "fecha_completa": "14 de diciembre de 2003",
+      "titulo": "Copa Intercontinental 2003 ante el Milan",
+      "categoria": "titulo_internacional",
+      "resena_breve": "En Yokohama, Boca iguala 1-1 con el Milan (gol de Donnet) y gana 3-1 por penales con Abbondanzieri enorme.",
+      "desarrollo_completo": {
+        "historia_y_contexto": "El 14 de diciembre de 2003 en el Estadio Internacional de Yokohama, Japón, Boca Juniors enfrentó al poderoso AC Milan de Carlo Ancelotti, Maldini, Pirlo, Kaká y Shevchenko. Jon Dahl Tomasson abrió el marcador para los italianos, pero a los pocos minutos Matías Donnet empató de zurda tras un centro de Guillermo Barros Schelotto desviado por Iarley. En los penales, Roberto 'Pato' Abbondanzieri atajó los remates de Pirlo y Costacurta (más el desvío de Seedorf), y Raúl Cascini selló el 3-1 definitivo.",
+        "resena_campana": "Partido único entre el campeón de la Copa Libertadores 2003 y el campeón de la Champions League 2002-03. Boca formó con Roberto Abbondanzieri; Luis Perea, Rolando Schiavi, Nicolás Burdisso, Clemente Rodríguez; Sebastián Battaglia, Raúl Cascini, Diego Cagna; Matías Donnet; Guillermo Barros Schelotto y Pedro Iarley (ingresó Carlos Tevez).",
+        "plantel_campeon": [
+          "Roberto Abbondanzieri",
+          "Wilfredo Caballero",
+          "Luis Amaranto Perea",
+          "Rolando Schiavi",
+          "Nicolás Burdisso",
+          "Clemente Rodríguez",
+          "Sebastián Battaglia",
+          "Raúl Cascini",
+          "Diego Cagna",
+          "Matías Donnet",
+          "Fabián Vargas",
+          "Javier Villarreal",
+          "Guillermo Barros Schelotto",
+          "Pedro Iarley",
+          "Carlos Tevez",
+          "Antonio Barijho"
+        ],
+        "cuerpo_tecnico": "DT: Carlos Bianchi | PF: Julio Santella",
+        "dato_curioso": "Con esta conquista, Boca alcanzó su tercera Copa Intercontinental y se convirtió en el club argentino más ganador del mundo en esta competencia."
+      }
+    },
+    {
+      "id": "apertura-1992",
+      "fecha": "12-20",
+      "dia": 20,
+      "mes": 12,
+      "anio": 1992,
+      "fecha_completa": "20 de diciembre de 1992",
+      "titulo": "Campeón del Torneo Apertura 1992",
+      "categoria": "titulo_nacional",
+      "resena_breve": "Con gol de Claudio Benetti ante San Martín de Tucumán, Boca empata 1-1 en La Bombonera y corta 11 años sin títulos locales.",
+      "desarrollo_completo": {
+        "historia_y_contexto": "El 20 de diciembre de 1992, La Bombonera vivió una de las tardes más emotivas de su historia. Boca necesitaba empatar ante San Martín de Tucumán para consagrarse campeón tras 11 años de sequía en torneos locales (desde el Metropolitano 1981). La visita sorprendió con gol de Solbes, pero al inicio del segundo tiempo el juvenil Claudio Benetti marcó el 1-1 que desató el llanto y el festejo interminable.",
+        "resena_campana": "Conducido por el uruguayo Oscar Washington Tabárez, Boca sumó 27 puntos (en época de 2 puntos por triunfo: 10 ganados, 7 empatados, 2 perdidos), con triunfos clave como el 1-0 a River en La Bombonera con gol de Sergio 'Manteca' Martínez y penal atajado por Navarro Montoya.",
+        "plantel_campeon": [
+          "Carlos Navarro Montoya",
+          "Diego Soñora",
+          "Juan Simón",
+          "Alejandro Giuntini",
+          "Carlos Mac Allister",
+          "Luis Medero",
+          "Blas Armando Giunta",
+          "José Luis Villarreal",
+          "Alberto Márcico",
+          "Carlos Tapia",
+          "Roberto Cabañas",
+          "Sergio Martínez",
+          "Claudio Benetti",
+          "Gustavo Neffa",
+          "Luis Carranza",
+          "Sergio Saturno"
+        ],
+        "cuerpo_tecnico": "DT: Oscar Washington Tabárez",
+        "dato_curioso": "El partido ante San Martín de Tucumán se jugó bajo una tensión extrema y el grito de '¡Dale Campeón!' retumbó como una liberación tras más de una década de espera."
+      }
+    }
+  ],
+  "maximos_idolos": [
+    {
+      "id": "juan-roman-riquelme",
+      "nombre": "Juan Román Riquelme",
+      "apodo": "Román / El Último Diez",
+      "categoria": "maximo_idolo",
+      "posicion_o_rol": "Enganche / Mediocampista ofensivo (y Presidente del club)",
+      "periodos_en_boca": "1996–2002, 2007–2014",
+      "imagen_archivo": "01_juan_roman_riquelme.jpg",
+      "estadisticas": { "partidos": 388, "goles": 92, "titulos_en_boca": 11 },
+      "resena_corta": "El máximo ídolo moderno de Boca. Genio de la pausa, el pase filtrado y la pelota parada; conquistó 3 Copas Libertadores y la Intercontinental 2000.",
+      "biografia_completa": "Nacido en San Fernando en 1978, Juan Román Riquelme debutó en la Primera de Boca el 10 de noviembre de 1996 ante Unión y rápidamente enamoró a La Bombonera con su elegancia, pisada y visión de juego. Fue el cerebro futbolístico de la Era Bianchi: brilló en el bicampeonato 1998-99, lideró la conquista de las Copas Libertadores 2000 y 2001 y dio una exhibición antológica ante el Real Madrid en la Intercontinental 2000. Tras su paso por Europa (Barcelona y Villarreal), regresó en 2007 para firmar una de las actuaciones individuales más grandes de la historia de la Copa Libertadores (8 goles en 11 partidos, 3 en la final ante Grêmio). Con 11 títulos como jugador (3 Libertadores, 1 Intercontinental, 1 Recopa y 6 títulos locales/copas), hoy continúa ligado al club como Presidente.",
+      "momento_iconico": "El festejo del 'Topo Gigio' ante River en 2001 y su recital en la Copa Libertadores 2007."
+    },
+    {
+      "id": "martin-palermo",
+      "nombre": "Martín Palermo",
+      "apodo": "El Titán / El Optimista del Gol",
+      "categoria": "maximo_idolo",
+      "posicion_o_rol": "Centrodelantero",
+      "periodos_en_boca": "1997–2000, 2004–2011",
+      "imagen_archivo": "02_martin_palermo.jpg",
+      "estadisticas": { "partidos": 404, "goles": 236, "titulos_en_boca": 13 },
+      "resena_corta": "Máximo goleador de toda la historia de Boca Juniors (236 goles). Autor de hazañas imposibles y el doblete al Real Madrid en Tokio.",
+      "biografia_completa": "Llegado desde Estudiantes de La Plata en 1997, Martín Palermo escribió la biografía goleadora más increíble del club. Con 236 tantos en 404 partidos oficiales, superó el récord de 70 años de Roberto Cherro para quedar en la cima histórica. Su carrera en Boca estuvo marcada por la épica: anotó el gol 100 con la rodilla rota ante Colón en 1999, volvió de una grave lesión de ligamentos en 2000 para eliminar a River en la Libertadores en muletas anímicas y metió los dos goles históricos en 5 minutos ante el Real Madrid en Tokio. Volvió en 2004 y sumó títulos con Basile, Russo e Ischia, incluyendo goles de cabeza desde 38 metros o con el pie desde 61 metros.",
+      "momento_iconico": "Sus dos goles en 5 minutos al Real Madrid en la Intercontinental 2000 y el gol en muletas/regreso ante River en 2000."
+    },
+    {
+      "id": "diego-armando-maradona",
+      "nombre": "Diego Armando Maradona",
+      "apodo": "El Diego / D10S / Pelusa",
+      "categoria": "maximo_idolo",
+      "posicion_o_rol": "Enganche / Mediapunta",
+      "periodos_en_boca": "1981–1982, 1995–1997",
+      "imagen_archivo": "03_diego_maradona.jpg",
+      "estadisticas": { "partidos": 71, "goles": 35, "titulos_en_boca": 1 },
+      "resena_corta": "El más grande de todos los tiempos y símbolo eterno de la pasión bostera. Campeón inolvidable del Metropolitano 1981.",
+      "biografia_completa": "Aunque River le ofrecía un contrato superior, Diego Armando Maradona eligió vestir la camiseta de sus amores en 1981. En apenas un año dejó una huella imborrable: condujo a Boca al título del Torneo Metropolitano 1981 (su único campeonato en el fútbol argentino), brilló en noches mágicas como el 3-0 a River bajo la lluvia dejando desparramado a Fillol, y convirtió 28 goles en esa temporada. Regresó en 1995 para transitar el tramo final de su carrera y regalar sus últimos destellos de magia en La Bombonera, donde su palco se volvió santuario y su partido despedida de 2001 selló el amor eterno con el pueblo xeneize.",
+      "momento_iconico": "La vuelta olímpica en andas en el Metropolitano 1981 y su gol a River bajo la lluvia."
+    },
+    {
+      "id": "guillermo-barros-schelotto",
+      "nombre": "Guillermo Barros Schelotto",
+      "apodo": "El Mellizo / El Guille",
+      "categoria": "maximo_idolo",
+      "posicion_o_rol": "Delantero (y Director Técnico)",
+      "periodos_en_boca": "1997–2007 (Jugador) | 2016–2018 (DT)",
+      "imagen_archivo": "04_guillermo_barros_schelotto.jpg",
+      "estadisticas": { "partidos": 300, "goles": 86, "titulos_en_boca": 16 },
+      "resena_corta": "Picardía, carácter y jerarquía ganadora. Ganó 16 títulos como jugador (4 Libertadores y 2 Intercontinentales) y 2 ligas como DT.",
+      "biografia_completa": "Arribado en 1997 desde Gimnasia y Esgrima La Plata junto a su hermano Gustavo, Guillermo Barros Schelotto se convirtió en el socio ideal de Martín Palermo y en el símbolo de la astucia xeneize. Con Carlos Bianchi se adueñó de la camiseta número 7 y fue pieza fundamental en la Era Dorada: ganó 16 títulos como futbolista (entre ellos 4 Copas Libertadores, 2 Intercontinentales, 2 Sudamericanas, 2 Recopas y 6 ligas locales). Más tarde regresó como director técnico (2016-2018) y conquistó el bicampeonato local 2016/17 y 2017/18.",
+      "momento_iconico": "Su triplete ante Paysandú en Brasil (2003) y su picardía en los Superclásicos."
+    },
+    {
+      "id": "carlos-bianchi",
+      "nombre": "Carlos Bianchi",
+      "apodo": "El Virrey",
+      "categoria": "maximo_idolo",
+      "posicion_o_rol": "Director Técnico",
+      "periodos_en_boca": "1998–2001, 2003–2004, 2013–2014",
+      "imagen_archivo": "07_carlos_bianchi.jpg",
+      "estadisticas": { "partidos": 349, "goles": null, "titulos_en_boca": 9 },
+      "resena_corta": "El entrenador más ganador de la historia de Boca: 9 títulos, 3 Copas Libertadores y 2 Copas Intercontinentales.",
+      "biografia_completa": "Carlos Bianchi asumió en julio de 1998 y cambió para siempre la mentalidad competitiva de Boca Juniors. Con liderazgo sereno, convicción táctica y una capacidad única para potenciar planteles, construyó un invicto récord de 40 partidos en el fútbol argentino y conquistó 9 títulos oficiales: 4 campeonatos locales (Apertura 1998, Clausura 1999, Apertura 2000, Apertura 2003), 3 Copas Libertadores (2000, 2001 y 2003) y 2 Copas Intercontinentales venciendo nada menos que al Real Madrid (2000) y al Milan (2003). Es el técnico más laureado del club y de la historia de la Copa Libertadores.",
+      "momento_iconico": "Sus indicaciones a Óscar Córdoba antes de los penales en el Morumbí 2000 y las noches de Tokio y Yokohama."
+    },
+    {
+      "id": "carlos-tevez",
+      "nombre": "Carlos Tevez",
+      "apodo": "El Apache / Carlitos",
+      "categoria": "maximo_idolo",
+      "posicion_o_rol": "Delantero",
+      "periodos_en_boca": "2001–2004, 2015–2016, 2018–2021",
+      "imagen_archivo": "05_carlos_tevez.jpg",
+      "estadisticas": { "partidos": 279, "goles": 94, "titulos_en_boca": 11 },
+      "resena_corta": "El hincha dentro de la cancha. Campeón de América y del Mundo con 19 años, regresó en plenitud europea para volver a salir campeón.",
+      "biografia_completa": "Surgido de las divisiones inferiores tras criarse en Fuerte Apache, Carlos Tevez debutó en 2001 con 17 años. En 2003 explotó como figura determinante de la Copa Libertadores (5 goles, uno en la final ante Santos), ganó el Apertura, la Intercontinental ante el Milan y la Sudamericana 2004. Tras brillar en Brasil, Inglaterra e Italia, protagonizó un gesto de amor inédito en 2015: dejó la Juventus tras jugar la final de la Champions para volver a Boca en su mejor momento, conquistando más ligas, la Copa Argentina 2015 y la Superliga 2019-20 con su gol decisivo ante Gimnasia.",
+      "momento_iconico": "Su gol en la final de la Libertadores 2003 ante Santos y la definición de la Superliga 2019-20."
+    }
+  ],
+  "idolos": [
+    {
+      "id": "sebastian-battaglia",
+      "nombre": "Sebastián Battaglia",
+      "apodo": "Seba / El León",
+      "categoria": "idolo",
+      "posicion_o_rol": "Mediocampista central (y Director Técnico)",
+      "periodos_en_boca": "1998–2003, 2005–2011 (Jugador) | 2021–2022 (DT)",
+      "imagen_archivo": "06_sebastian_battaglia.jpg",
+      "estadisticas": { "partidos": 313, "goles": 24, "titulos_en_boca": 17 },
+      "resena_corta": "El futbolista con más títulos en toda la historia de Boca Juniors: 17 vueltas olímpicas con la azul y oro.",
+      "biografia_completa": "Formado en las inferiores del club, Sebastián Battaglia debutó en 1998 y se convirtió en el motor silencioso del mediocampo xeneize durante más de una década. Su despliegue físico, quite y llegada al área lo transformaron en el jugador más ganador de la historia de Boca con 17 títulos oficiales: 7 campeonatos locales, 4 Copas Libertadores (2000, 2001, 2003 y 2007), 2 Copas Intercontinentales (2000 y 2003), 1 Copa Sudamericana y 3 Recopas Sudamericanas. Además, dirigió al primer equipo en 2021-2022 sumando una Copa Argentina y una Copa de la Liga.",
+      "momento_iconico": "Su gol bajo la niebla ante Cúcuta en la semifinal de la Libertadores 2007."
+    },
+    {
+      "id": "roberto-cherro",
+      "nombre": "Roberto Cherro",
+      "apodo": "Cabecita de Oro",
+      "categoria": "idolo",
+      "posicion_o_rol": "Delantero",
+      "periodos_en_boca": "1926–1938",
+      "imagen_archivo": "08_roberto_cherro.jpg",
+      "estadisticas": { "partidos": 305, "goles": 221, "titulos_en_boca": 5 },
+      "resena_corta": "Segundo máximo goleador histórico del club (221 goles) y dueño de la marca absoluta durante más de 70 años.",
+      "biografia_completa": "Llegó a Boca en 1926 y de inmediato fue goleador del campeonato. Roberto Cherro fue el gran artillero de la transición entre el amateurismo y los primeros años del profesionalismo: convirtió 221 goles oficiales (223 según algunas estadísticas de época) en 305 partidos, récord que permaneció imbatible hasta que Martín Palermo lo superó en 2010. Con su cabezazo certero y potencia en el área, conquistó los títulos de 1926, 1930, 1931 (primer campeón profesional), 1934 y 1935.",
+      "momento_iconico": "Bicampeón profesional 1934-1935 y goleador histórico durante siete décadas."
+    },
+    {
+      "id": "antonio-rattin",
+      "nombre": "Antonio Ubaldo Rattín",
+      "apodo": "El Rata / El Gran Capitán",
+      "categoria": "idolo",
+      "posicion_o_rol": "Mediocampista central",
+      "periodos_en_boca": "1956–1970",
+      "imagen_archivo": "09_antonio_rattin.jpg",
+      "estadisticas": { "partidos": 382, "goles": 28, "titulos_en_boca": 5 },
+      "resena_corta": "Símbolo máximo de la garra, el liderazgo y la fidelidad: jugó toda su carrera en Boca (1956-1970).",
+      "biografia_completa": "Antonio Rattín encarnó como pocos el espíritu combativo de Boca Juniors. Jugó toda su carrera profesional con una sola camiseta entre 1956 y 1970, disputando 382 partidos oficiales (uno de los futbolistas con más presencias en la historia del club). Caudillo incansable del círculo central, fue capitán indiscutido en la década del 60 y conquistó 4 campeonatos de Primera División (1962, 1964, 1965 y Nacional 1969) más la Copa Argentina 1969.",
+      "momento_iconico": "Liderar al Boca multicampeón de los años 60 con la cinta de capitán."
+    },
+    {
+      "id": "angel-clemente-rojas",
+      "nombre": "Ángel Clemente Rojas",
+      "apodo": "Rojitas",
+      "categoria": "idolo",
+      "posicion_o_rol": "Delantero / Mediapunta",
+      "periodos_en_boca": "1963–1971",
+      "imagen_archivo": "10_angel_clemente_rojas.jpg",
+      "estadisticas": { "partidos": 222, "goles": 79, "titulos_en_boca": 5 },
+      "resena_corta": "El artista de la gambeta y la cintura quebrada. Ídolo de potrero de toda una generación y referente de Maradona.",
+      "biografia_completa": "Surgido de las divisiones inferiores, Ángel Clemente Rojas debutó en 1963 y rápidamente se ganó el corazón de la tribuna por su talento puro, pícaro e impredecible. Su amague de cintura y su capacidad para dejar rivales en el camino convirtieron cada partido en un espectáculo. Con Boca ganó los campeonatos de 1964, 1965, Nacional 1969 y Nacional 1970 (más la Copa Argentina 1969), incluyendo goles inolvidables en el Monumental en la consagración de 1969.",
+      "momento_iconico": "Su gol y vuelta olímpica ante Rosario Central en la cancha de River en el Nacional 1969."
+    },
+    {
+      "id": "roberto-mouzo",
+      "nombre": "Roberto Mouzo",
+      "apodo": "El Capitán Eterno",
+      "categoria": "idolo",
+      "posicion_o_rol": "Defensor central",
+      "periodos_en_boca": "1971–1984",
+      "imagen_archivo": "11_roberto_mouzo.jpg",
+      "estadisticas": { "partidos": 426, "goles": 25, "titulos_en_boca": 6 },
+      "resena_corta": "El jugador con más partidos jugados en toda la historia de Boca Juniors: 426 presencias oficiales.",
+      "biografia_completa": "Defensor surgido de la cantera xeneize, Roberto Mouzo es el futbolista que más veces defendió la camiseta de Boca Juniors en partidos oficiales (426 encuentros entre 1971 y 1984). Pilar defensivo de la era de Juan Carlos Lorenzo y también campeón junto a Maradona en 1981, combinó solvencia aérea, entrega total y una efectividad notable en los penales. Ganó 6 títulos: Metropolitano 1976, Nacional 1976, Libertadores 1977, Intercontinental 1977, Libertadores 1978 y Metropolitano 1981.",
+      "momento_iconico": "Convertir el primer penal de la serie histórica ante Cruzeiro en la final de la Libertadores 1977."
+    },
+    {
+      "id": "blas-armando-giunta",
+      "nombre": "Blas Armando Giunta",
+      "apodo": "Blas / El Huevo",
+      "categoria": "idolo",
+      "posicion_o_rol": "Mediocampista central",
+      "periodos_en_boca": "1989–1993, 1995–1997",
+      "imagen_archivo": "12_blas_giunta.jpg",
+      "estadisticas": { "partidos": 189, "goles": 10, "titulos_en_boca": 5 },
+      "resena_corta": "La personificación de la entrega en La Bombonera. El dueño del histórico cantito 'Giunta, Giunta, Giunta, huevo, huevo, huevo'.",
+      "biografia_completa": "Llegado en 1989 desde San Lorenzo, Blas Armando Giunta conquistó a La Bombonera en cuestión de partidos gracias a su temperamento, despliegue físico y corazón innegociable. Fue el emblema de una etapa en la que Boca volvió a levantar copas internacionales (Supercopa 1989, Recopa 1990, Copa Master 1992 y Copa de Oro 1993) y cortó la sequía local en el Apertura 1992. Su entrega inspiró uno de los cánticos más recordados de la tribuna xeneize.",
+      "momento_iconico": "El penal decisivo en la final de la Supercopa 1989 ante Independiente en Avellaneda."
+    },
+    {
+      "id": "oscar-cordoba",
+      "nombre": "Óscar Córdoba",
+      "apodo": "Córdoba",
+      "categoria": "idolo",
+      "posicion_o_rol": "Arquero",
+      "periodos_en_boca": "1997–2001",
+      "imagen_archivo": "13_oscar_cordoba.jpg",
+      "estadisticas": { "partidos": 162, "goles": 0, "titulos_en_boca": 6 },
+      "resena_corta": "Héroe colombiano bajo los tres palos en las Copas Libertadores 2000 y 2001 y figura en Tokio ante el Real Madrid.",
+      "biografia_completa": "Contratado en 1997 desde América de Cali, Óscar Córdoba se adueñó del arco de Boca en el inicio del ciclo Bianchi y alcanzó estatus de leyenda por su seguridad, juego con los pies y frialdad en las definiciones por penales. Atajó remates decisivos ante Palmeiras en la final del 2000 y en la semifinal de 2001, además de brillar en la final ante Cruz Azul (2001) y en la Intercontinental 2000 frente al Real Madrid. Ganó 6 títulos en cuatro años.",
+      "momento_iconico": "Sus atajadas en las tandas de penales ante Palmeiras (2000 y 2001) y Cruz Azul (2001)."
+    },
+    {
+      "id": "hugo-ibarra",
+      "nombre": "Hugo Benjamín Ibarra",
+      "apodo": "El Negro",
+      "categoria": "idolo",
+      "posicion_o_rol": "Lateral derecho (y Director Técnico)",
+      "periodos_en_boca": "1998–2001, 2002–2003, 2005–2010",
+      "imagen_archivo": "14_hugo_ibarra.jpg",
+      "estadisticas": { "partidos": 323, "goles": 10, "titulos_en_boca": 15 },
+      "resena_corta": "Para muchos, el mejor lateral derecho de la historia de Boca. Ganó 15 títulos como jugador (4 Libertadores y 1 Intercontinental).",
+      "biografia_completa": "Llegado desde Colón en 1998, Hugo Ibarra combinó potencia física, marca férrea, proyección constante y un remate potente de media distancia. En sus tres etapas como futbolista defendió la banda derecha durante una década gloriosa, cosechando 15 títulos oficiales (4 Copas Libertadores: 2000, 2001, 2003 y 2007; 1 Intercontinental en 2000; 1 Sudamericana; 3 Recopas y 6 torneos locales). En 2022 asumió como entrenador de Primera División y sumó la Liga Profesional y la Supercopa Argentina.",
+      "momento_iconico": "Su golazo de emboquillada ante River en 2007 y su dominio absoluto de la banda derecha en cuatro Libertadores."
+    },
+    {
+      "id": "jorge-bermudez",
+      "nombre": "Jorge Bermúdez",
+      "apodo": "El Patrón",
+      "categoria": "idolo",
+      "posicion_o_rol": "Defensor central",
+      "periodos_en_boca": "1997–2001",
+      "imagen_archivo": "15_jorge_bermudez.jpg",
+      "estadisticas": { "partidos": 165, "goles": 16, "titulos_en_boca": 6 },
+      "resena_corta": "El gran capitán colombiano de la Era Bianchi. Voz de mando, firmeza defensiva y el penal definitivo en el Morumbí.",
+      "biografia_completa": "Jorge 'El Patrón' Bermúdez llegó en 1997 y se transformó en el líder espiritual y defensivo del Boca multicampeón de Carlos Bianchi. Capitán dentro y fuera de la cancha, formó una dupla central impenetrable junto a Walter Samuel primero y Aníbal Matellán después. Con 165 partidos y 16 goles, conquistó el bicampeonato 1998-99, el Apertura 2000, la Intercontinental 2000 y las Copas Libertadores 2000 y 2001 antes de emigrar al fútbol europeo.",
+      "momento_iconico": "Sus diez pasos de carrera para ejecutar el penal que le dio a Boca la Libertadores 2000 en Brasil."
+    },
+    {
+      "id": "hugo-orlando-gatti",
+      "nombre": "Hugo Orlando Gatti",
+      "apodo": "El Loco",
+      "categoria": "idolo",
+      "posicion_o_rol": "Arquero",
+      "periodos_en_boca": "1976–1988",
+      "imagen_archivo": "16_hugo_orlando_gatti.jpg",
+      "estadisticas": { "partidos": 417, "goles": 0, "titulos_en_boca": 6 },
+      "resena_corta": "Segundo jugador con más presencias en la historia del club (417 partidos). Revolucionó el puesto de arquero y fue héroe de la primera Libertadores.",
+      "biografia_completa": "Con su vincha amarilla, buzo colorido, pelo largo y estilo audaz jugando fuera del área como un líbero más, Hugo Orlando Gatti marcó una época irrepetible en Boca entre 1976 y 1988. Disputó 417 partidos oficiales (solo superado por Roberto Mouzo) y fue pieza clave de la era del Toto Lorenzo y del Metropolitano 1981. Su atajada en el último penal de la final de la Copa Libertadores 1977 ante Cruzeiro en Montevideo quedó inmortalizada como uno de los momentos fundacionales de la mística copera.",
+      "momento_iconico": "El penal atajado a Vanderley en Montevideo el 14 de septiembre de 1977."
+    }
+  ]
+}

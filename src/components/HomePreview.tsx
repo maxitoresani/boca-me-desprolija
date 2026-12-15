@@ -253,26 +253,30 @@ export function HomePreview() {
             <div className="pr-8 space-y-1">
               <div className="inline-flex items-center gap-1.5 rounded-full border border-yellow-400/40 bg-yellow-400/15 px-3 py-0.5 text-[11px] font-extrabold text-yellow-300">
                 <Flame className="h-3.5 w-3.5" />
-                {String(selectedEfemeride.day).padStart(2, "0")}/
-                {String(selectedEfemeride.month).padStart(2, "0")}
-                {selectedEfemeride.year ? ` • ${selectedEfemeride.year}` : ""}
+                {selectedEfemeride.fullDate}
               </div>
               <h3 className="text-xl font-black text-white">{selectedEfemeride.title}</h3>
-              {selectedEfemeride.scoreOrMilestone && (
-                <p className="text-xs font-bold text-yellow-300">
-                  {selectedEfemeride.scoreOrMilestone}
-                </p>
-              )}
             </div>
 
             <div className="rounded-2xl border border-white/10 bg-white/5 p-4 space-y-1.5">
               <div className="text-xs font-extrabold uppercase text-sky-300">
-                Contexto Histórico
+                Historia y Contexto
               </div>
               <p className="text-xs sm:text-sm leading-relaxed text-slate-200">
                 {selectedEfemeride.context}
               </p>
             </div>
+
+            {selectedEfemeride.campaignSummary && (
+              <div className="rounded-2xl border border-white/10 bg-black/25 p-4 space-y-1.5">
+                <div className="text-xs font-extrabold uppercase text-yellow-300">
+                  Reseña de la Campaña
+                </div>
+                <p className="text-xs sm:text-sm leading-relaxed text-slate-200">
+                  {selectedEfemeride.campaignSummary}
+                </p>
+              </div>
+            )}
 
             {selectedEfemeride.coach && (
               <div className="rounded-2xl border border-yellow-400/30 bg-yellow-400/10 px-4 py-3 text-xs sm:text-sm">
@@ -284,13 +288,25 @@ export function HomePreview() {
             {selectedEfemeride.lineup && selectedEfemeride.lineup.length > 0 && (
               <div className="rounded-2xl border border-white/10 bg-black/30 p-4 space-y-2">
                 <div className="text-xs font-extrabold uppercase text-yellow-300">
-                  Plantel / Protagonistas
+                  Plantel Campeón
                 </div>
-                <ul className="space-y-1 text-xs sm:text-sm text-slate-200">
-                  {selectedEfemeride.lineup.map((line, idx) => (
-                    <li key={idx}>• {line}</li>
+                <div className="flex flex-wrap gap-1.5">
+                  {selectedEfemeride.lineup.map((player, idx) => (
+                    <span
+                      key={idx}
+                      className="rounded-full border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] font-semibold text-slate-100"
+                    >
+                      {player}
+                    </span>
                   ))}
-                </ul>
+                </div>
+              </div>
+            )}
+
+            {selectedEfemeride.curiousFact && (
+              <div className="rounded-2xl border border-yellow-400/35 bg-yellow-400/10 p-3.5 text-xs sm:text-sm text-yellow-100">
+                <span className="font-extrabold text-yellow-300">Dato curioso: </span>
+                {selectedEfemeride.curiousFact}
               </div>
             )}
           </div>

@@ -1,23 +1,19 @@
 "use client";
 
 import React, { useState } from "react";
-import { Star, X } from "lucide-react";
-import { MAX_IDOLS, OTHER_IDOLS } from "@/data/cultureData";
-import { getPersonBio, PersonBio } from "@/data/peopleBios";
+import { Award, Sparkles, Star, X } from "lucide-react";
+import { IDOLOS_LIST, JsonIdolItem, MAXIMOS_IDOLOS_LIST } from "@/data/idolsFromJson";
 import { useAppPreferences } from "./ThemeProvider";
 import { StatsAndPalmaresSection } from "./modules/StatsAndPalmaresSection";
-import { PersonBioModal } from "./PersonBioModal";
 
 export function NavModals() {
   const { activeNavModal, setActiveNavModal } = useAppPreferences();
-  const [selectedBio, setSelectedBio] = useState<{
-    person: PersonBio;
-    extraStat?: string;
-  } | null>(null);
+  const [selectedIdol, setSelectedIdol] = useState<JsonIdolItem | null>(null);
 
   if (!activeNavModal) return null;
 
-  const idolsList = activeNavModal === "max-idols" ? MAX_IDOLS : OTHER_IDOLS;
+  const idolsList =
+    activeNavModal === "max-idols" ? MAXIMOS_IDOLOS_LIST : IDOLOS_LIST;
 
   return (
     <div
@@ -46,45 +42,44 @@ export function NavModals() {
                 </h2>
                 <p className="text-xs text-[var(--text-muted)]">
                   {activeNavModal === "max-idols"
-                    ? "Tocá cualquier ídolo para ver su historia en Boca y su carrera profesional."
-                    : "Tocá cualquier referente para ver su paso por el club y su trayectoria."}
+                    ? "Las leyendas máximas de Boca. Tocá cualquier figura para ver su biografía completa y estadísticas."
+                    : "Gloria eterna azul y oro. Tocá cualquier ídolo para ver su biografía, números y momento icónico."}
                 </p>
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {idolsList.map((idol) => (
                 <button
                   key={idol.id}
                   type="button"
-                  onClick={() => {
-                    const bio = getPersonBio(idol.name);
-                    if (bio) setSelectedBio({ person: bio, extraStat: idol.titles });
-                  }}
+                  onClick={() => setSelectedIdol(idol)}
                   className="text-left overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[#041024] text-white shadow-lg flex flex-col justify-between hover:border-yellow-400/60 transition cursor-pointer"
                 >
-                  <div className="relative h-52 w-full overflow-hidden">
+                  <div className="relative h-56 w-full overflow-hidden">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={idol.image}
-                      alt={idol.name}
+                      alt={idol.nombre}
                       onError={(e) => {
                         e.currentTarget.src = "/images/hinchada-azul-oro.jpg";
                       }}
                       className="h-full w-full object-cover object-top"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#041024] via-[#041024]/30 to-transparent" />
-                    <span className="absolute left-3 top-3 rounded-full bg-[#041024]/80 border border-yellow-400/50 px-2.5 py-0.5 text-[10px] font-bold uppercase text-yellow-300">
-                      {idol.nickname}
+                    <span className="absolute left-3 top-3 rounded-full bg-[#041024]/85 border border-yellow-400/50 px-2.5 py-0.5 text-[10px] font-bold uppercase text-yellow-300">
+                      {idol.apodo}
                     </span>
                   </div>
                   <div className="p-4 space-y-1.5">
-                    <h3 className="text-base font-black">{idol.name}</h3>
-                    <p className="text-[11px] text-yellow-300 font-semibold">{idol.titles}</p>
-                    <p className="text-xs text-slate-200">{idol.description}</p>
-                    <p className="text-[11px] italic text-yellow-200 pt-1">“{idol.quote}”</p>
+                    <h3 className="text-base font-black">{idol.nombre}</h3>
+                    <p className="text-[11px] text-yellow-300 font-semibold">
+                      {idol.estadisticas.titulos_en_boca} títulos • {idol.estadisticas.partidos} PJ
+                      {idol.estadisticas.goles !== null ? ` • ${idol.estadisticas.goles} goles` : ""}
+                    </p>
+                    <p className="text-xs text-slate-200">{idol.resena_corta}</p>
                     <div className="pt-1 text-[11px] font-bold text-yellow-300">
-                      Ver reseña histórica →
+                      Ver biografía completa →
                     </div>
                   </div>
                 </button>
@@ -94,11 +89,85 @@ export function NavModals() {
         )}
       </div>
 
-      <PersonBioModal
-        person={selectedBio?.person ?? null}
-        extraStat={selectedBio?.extraStat}
-        onClose={() => setSelectedBio(null)}
-      />
+      {selectedIdol && (
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setSelectedIdol(null)}
+        >
+          <div
+            className="relative w-full max-w-xl max-h-[88vh] overflow-y-auto rounded-3xl border border-yellow-400/40 bg-[#041024] text-white p-6 shadow-2xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setSelectedIdol(null)}
+              className="absolute right-4 top-4 rounded-full bg-white/10 p-1.5 text-slate-200 hover:bg-white/20 cursor-pointer"
+              aria-label="Cerrar biografía"
+            >
+              <X className="h-4 w-4" />
+            </button>
+
+            <div className="flex items-center gap-4 pr-8">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={selectedIdol.image}
+                alt={selectedIdol.nombre}
+                className="h-20 w-20 shrink-0 rounded-2xl object-cover object-top border border-yellow-400/50 shadow"
+              />
+              <div>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-yellow-300">
+                  {selectedIdol.apodo} • {selectedIdol.posicion_o_rol}
+                </span>
+                <h3 className="text-xl font-black text-white">{selectedIdol.nombre}</h3>
+                <div className="text-xs text-slate-300">{selectedIdol.periodos_en_boca}</div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2.5">
+              <div className="rounded-2xl border border-white/10 bg-white/5 p-3 text-center">
+                <div className="font-mono text-xl font-black text-yellow-300">
+                  {selectedIdol.estadisticas.partidos}
+                </div>
+                <div className="text-[10px] uppercase tracking-wider text-slate-300">Partidos</div>
+              </div>
+              <div className="rounded-2xl border border-white/10 bg-white/5 p-3 text-center">
+                <div className="font-mono text-xl font-black text-yellow-300">
+                  {selectedIdol.estadisticas.goles ?? "DT"}
+                </div>
+                <div className="text-[10px] uppercase tracking-wider text-slate-300">
+                  {selectedIdol.estadisticas.goles !== null ? "Goles" : "Rol"}
+                </div>
+              </div>
+              <div className="rounded-2xl border border-yellow-400/35 bg-yellow-400/15 p-3 text-center">
+                <div className="font-mono text-xl font-black text-yellow-300">
+                  {selectedIdol.estadisticas.titulos_en_boca}
+                </div>
+                <div className="text-[10px] uppercase tracking-wider text-yellow-200">Títulos</div>
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-white/10 bg-white/5 p-4 space-y-1.5">
+              <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase text-sky-300">
+                <Award className="h-3.5 w-3.5" />
+                Biografía Completa
+              </div>
+              <p className="text-xs sm:text-sm leading-relaxed text-slate-100">
+                {selectedIdol.biografia_completa}
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-yellow-400/35 bg-yellow-400/10 p-3.5 space-y-1">
+              <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase text-yellow-300">
+                <Sparkles className="h-3.5 w-3.5" />
+                Momento Icónico
+              </div>
+              <p className="text-xs sm:text-sm text-yellow-100">{selectedIdol.momento_iconico}</p>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
