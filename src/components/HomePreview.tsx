@@ -56,6 +56,9 @@ const MODULE_ICONS: Record<ModuleKey, React.ReactNode> = {
   music: <Music className="h-5 w-5" />,
   wallpapers: <ImageIcon className="h-5 w-5" />,
   ai_assistant: <Bot className="h-5 w-5" />,
+  polls: <Flame className="h-5 w-5" />,
+  fan_ranking: <Trophy className="h-5 w-5" />,
+  prode: <Trophy className="h-5 w-5" />,
   support: <HeartHandshake className="h-5 w-5" />,
 };
 
@@ -310,6 +313,20 @@ export function HomePreview() {
                 {selectedEfemeride.curiousFact}
               </div>
             )}
+
+            <div className="flex justify-end pt-1">
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(
+                  `🔵🟡 Efeméride de Boca (${selectedEfemeride.fullDate}): ${selectedEfemeride.title}\n${selectedEfemeride.description}\n\nLeé la historia completa en Boca me desprolija 👉 https://www.bocamedesprolija.com.ar`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 px-3.5 py-2 text-xs font-bold text-emerald-300 hover:bg-emerald-500/30"
+              >
+                <Share2 className="h-3.5 w-3.5" />
+                Compartir por WhatsApp
+              </a>
+            </div>
           </div>
         </div>
       )}
@@ -433,7 +450,28 @@ export function HomePreview() {
                       <h3 className="text-sm font-extrabold leading-snug group-hover:text-yellow-300 transition">
                         {item.title}
                       </h3>
-                      <p className="text-[11px] text-slate-200 line-clamp-2">{item.summary}</p>
+                      <div className="flex items-center justify-between gap-2 pt-1">
+                        <p className="text-[11px] text-slate-200 line-clamp-2">{item.summary}</p>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            window.open(
+                              `https://wa.me/?text=${encodeURIComponent(
+                                `🔵🟡 ${item.title} (${item.source})\nLeelo sin humo en Boca me desprolija 👉 https://www.bocamedesprolija.com.ar`
+                              )}`,
+                              "_blank",
+                              "noopener,noreferrer"
+                            );
+                          }}
+                          title="Compartir por WhatsApp"
+                          className="shrink-0 inline-flex items-center gap-1 rounded-lg bg-emerald-500/20 border border-emerald-400/40 px-2 py-1 text-[10px] font-bold text-emerald-300 hover:bg-emerald-500/35 cursor-pointer"
+                        >
+                          <Share2 className="h-3 w-3" />
+                          WhatsApp
+                        </button>
+                      </div>
                     </div>
                   </a>
                 ))}

@@ -20,6 +20,7 @@ function getOrCreateVoterId(userEmail: string | null): string {
 
 export function FanPollsSection() {
   const {
+    enabledModules,
     communityPolls,
     setCommunityPolls,
     communityRankings,
@@ -50,13 +51,16 @@ export function FanPollsSection() {
     }
   }, [userEmail]);
 
-  const activePoll = communityPolls[0];
-  const pollOptions = activePoll?.options ?? [];
-  const totalPollVotes = pollOptions.reduce((sum, o) => sum + o.votes, 0);
-  const hasVotedPoll = Boolean(voterId && activePoll?.voterIds?.includes(voterId));
+  const showPolls = enabledModules.polls ?? true;
+  const showRanking = enabledModules.fan_ranking ?? false;
+  const showProde = enabledModules.prode ?? false;
 
-  const handleVotePoll = async (optionId: string) => {
-    if (!activePoll || hasVotedPoll || activePoll.closed) return;
+  if (!showPolls && !showRanking && !showProde) return null;
+
+  const handleVotePoll = async (pollId: string, optionId: string) => {
+    const targetPoll = communityPolls.find((p) => p.id === pollId);
+    const alreadyVoted = Boolean(voterId && targetPoll?.voterIds?.includes(voterId));
+    if (!targetPoll || alreadyVoted || targetPoll.closed) return;
     setPollError(null);
     const currentVoter = voterId || getOrCreateVoterId(userEmail);
 
@@ -69,7 +73,7 @@ export function FanPollsSection() {
         },
         body: JSON.stringify({
           action: "vote_poll",
-          pollId: activePoll.id,
+          pollId,
           optionId,
           voterId: currentVoter,
           hasLocalVip: isSubscriber,
@@ -211,74 +215,106 @@ export function FanPollsSection() {
   };
 
   return (
-    <section className="space-y-5">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        {/* Encuesta Real del Hincha */}
-        <div className="lg:col-span-6 rounded-3xl border border-[var(--border-subtle)] boca-glass p-5 sm:p-6 space-y-4 shadow-xl">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-yellow-400/15 text-[var(--accent-gold)]">
-                <BarChart3 className="h-5 w-5" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <h2 className="text-base sm:text-lg font-extrabold text-[var(--text-primary)]">
-                    Encuesta Bostera
-                  </h2>
-                  {activePoll?.subscribersOnly && (
-                    <span className="rounded-full bg-yellow-400/20 px-2 py-0.5 text-[10px] font-bold text-[var(--accent-gold)]">
-                      Solo Socios
-                    </span>
-                  )}
-                  {activePoll?.closed && (
-                    <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold text-[var(--text-muted)]">
-                      Cerrada
-                    </span>
-                  )}
-                </div>
-                <p className="text-[11px] text-[var(--text-muted)]">{activePoll?.question}</p>
-              </div>
-            </div>
-            <span className="text-[11px] font-bold text-[var(--accent-gold)] shrink-0">
-              {totalPollVotes.toLocaleString("es-AR")} votos
-            </span>
-          </div>
+    <section id="modulo-polls" className="space-y-5">
+      {(showPolls || showRanking) && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          {/* Encuestas Reales del Hincha (soporta múltiples encuestas activas) */}
+          {showPolls && (
+            <div
+              className={`${
+                showRanking ? "lg:col-span-6" : "lg:col-span-12"
+              } grid grid-cols-1 ${
+                !showRanking && communityPolls.length > 1 ? "md:grid-cols-2" : ""
+              } gap-5`}
+            >
+              {communityPolls.map((poll) => {
+                const pollOptions = poll.options ?? [];
+                const totalPollVotes = pollOptions.reduce((sum, o) => sum + o.votes, 0);
+                const hasVotedPoll = Boolean(voterId && poll.voterIds?.includes(voterId));
 
-          <div className="space-y-2.5">
-            {pollOptions.map((opt) => {
-              const pct = totalPollVotes > 0 ? Math.round((opt.votes / totalPollVotes) * 100) : 0;
-              const showBar = hasVotedPoll || activePoll?.closed;
-              return (
-                <button
-                  key={opt.id}
-                  onClick={() => handleVotePoll(opt.id)}
-                  disabled={hasVotedPoll || Boolean(activePoll?.closed)}
-                  className="relative w-full overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-black/20 p-3 text-left transition hover:border-yellow-400/50 cursor-pointer disabled:cursor-default"
-                >
+                return (
                   <div
-                    className="absolute inset-y-0 left-0 bg-yellow-400/15 transition-all duration-500"
-                    style={{ width: showBar ? `${pct}%` : "0%" }}
-                  />
-                  <div className="relative z-10 flex items-center justify-between gap-2 text-xs">
-                    <span className="font-bold text-[var(--text-primary)] flex items-center gap-1.5">
-                      {hasVotedPoll && <Check className="h-3.5 w-3.5 text-[var(--accent-gold)]" />}
-                      {opt.label}
-                    </span>
-                    {showBar && (
-                      <span className="font-mono font-extrabold text-[var(--accent-gold)]">
-                        {pct}% ({opt.votes})
+                    key={poll.id}
+                    className="rounded-3xl border border-[var(--border-subtle)] boca-glass p-5 sm:p-6 space-y-4 shadow-xl"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-yellow-400/15 text-[var(--accent-gold)]">
+                          <BarChart3 className="h-5 w-5" />
+                        </div>
+                        <div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h2 className="text-base sm:text-lg font-extrabold text-[var(--text-primary)]">
+                              Encuesta Bostera
+                            </h2>
+                            {poll.subscribersOnly && (
+                              <span className="rounded-full bg-yellow-400/20 px-2 py-0.5 text-[10px] font-bold text-[var(--accent-gold)]">
+                                Solo Socios
+                              </span>
+                            )}
+                            {poll.closed && (
+                              <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold text-[var(--text-muted)]">
+                                Cerrada
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-[11px] text-[var(--text-muted)]">{poll.question}</p>
+                        </div>
+                      </div>
+                      <span className="text-[11px] font-bold text-[var(--accent-gold)] shrink-0">
+                        {totalPollVotes.toLocaleString("es-AR")} votos
                       </span>
+                    </div>
+
+                    <div className="space-y-2.5">
+                      {pollOptions.map((opt) => {
+                        const pct =
+                          totalPollVotes > 0 ? Math.round((opt.votes / totalPollVotes) * 100) : 0;
+                        const showBar = hasVotedPoll || poll.closed;
+                        return (
+                          <button
+                            key={opt.id}
+                            onClick={() => handleVotePoll(poll.id, opt.id)}
+                            disabled={hasVotedPoll || Boolean(poll.closed)}
+                            className="relative w-full overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-black/20 p-3 text-left transition hover:border-yellow-400/50 cursor-pointer disabled:cursor-default"
+                          >
+                            <div
+                              className="absolute inset-y-0 left-0 bg-yellow-400/15 transition-all duration-500"
+                              style={{ width: showBar ? `${pct}%` : "0%" }}
+                            />
+                            <div className="relative z-10 flex items-center justify-between gap-2 text-xs">
+                              <span className="font-bold text-[var(--text-primary)] flex items-center gap-1.5">
+                                {hasVotedPoll && (
+                                  <Check className="h-3.5 w-3.5 text-[var(--accent-gold)]" />
+                                )}
+                                {opt.label}
+                              </span>
+                              {showBar && (
+                                <span className="font-mono font-extrabold text-[var(--accent-gold)]">
+                                  {pct}% ({opt.votes})
+                                </span>
+                              )}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {pollError && (
+                      <p className="text-[11px] font-semibold text-amber-300">{pollError}</p>
                     )}
                   </div>
-                </button>
-              );
-            })}
-          </div>
-          {pollError && <p className="text-[11px] font-semibold text-amber-300">{pollError}</p>}
-        </div>
+                );
+              })}
+            </div>
+          )}
 
-        {/* Rankings de Ídolos & DTs */}
-        <div className="lg:col-span-6 rounded-3xl border border-[var(--border-subtle)] boca-glass p-5 sm:p-6 space-y-4 shadow-xl">
+          {/* Rankings de Ídolos & DTs */}
+          {showRanking && (
+            <div
+              className={`${
+                showPolls ? "lg:col-span-6" : "lg:col-span-12"
+              } rounded-3xl border border-[var(--border-subtle)] boca-glass p-5 sm:p-6 space-y-4 shadow-xl`}
+            >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div className="flex items-center gap-2.5">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-yellow-400/15 text-[var(--accent-gold)]">
@@ -361,10 +397,13 @@ export function FanPollsSection() {
               );
             })}
           </div>
+            </div>
+          )}
         </div>
-      </div>
+      )}
 
       {/* Prode Xeneize (Suscriptores & Cercanos, 100% por puntos sin apuestas) */}
+      {showProde && (
       <div className="rounded-3xl border border-yellow-400/30 boca-glass p-5 sm:p-6 shadow-xl">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-7 space-y-3">
@@ -482,6 +521,7 @@ export function FanPollsSection() {
           </div>
         </div>
       </div>
+      )}
     </section>
   );
 }

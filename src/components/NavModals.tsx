@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Award, Sparkles, Star, X } from "lucide-react";
+import { Award, Share2, Sparkles, Star, X } from "lucide-react";
 import { IDOLOS_LIST, JsonIdolItem, MAXIMOS_IDOLOS_LIST } from "@/data/idolsFromJson";
 import { useAppPreferences } from "./ThemeProvider";
 import { StatsAndPalmaresSection } from "./modules/StatsAndPalmaresSection";
@@ -164,6 +164,20 @@ export function NavModals() {
                 Momento Icónico
               </div>
               <p className="text-xs sm:text-sm text-yellow-100">{selectedIdol.momento_iconico}</p>
+            </div>
+
+            <div className="flex justify-end">
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(
+                  `🔵🟡 ${selectedIdol.nombre} (${selectedIdol.apodo}) en Boca: ${selectedIdol.estadisticas.titulos_en_boca} títulos, ${selectedIdol.estadisticas.partidos} partidos.\n\nMirá su historia completa en Boca me desprolija 👉 https://www.bocamedesprolija.com.ar`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 px-3.5 py-2 text-xs font-bold text-emerald-300 hover:bg-emerald-500/30"
+              >
+                <Share2 className="h-3.5 w-3.5" />
+                Compartir por WhatsApp
+              </a>
             </div>
           </div>
         </div>

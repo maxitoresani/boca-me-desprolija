@@ -45,6 +45,9 @@ export type ModuleKey =
   | "music"
   | "wallpapers"
   | "ai_assistant"
+  | "polls"
+  | "fan_ranking"
+  | "prode"
   | "support";
 
 export interface AppModule {
@@ -187,6 +190,36 @@ export const MODULES: AppModule[] = [
     badge: "IA",
   },
   {
+    key: "polls",
+    title: "Encuesta Bostera",
+    subtitle: "Encuestas en vivo para toda la mitad más uno (soporta múltiples activas)",
+    category: "Comunidad",
+    tier: "free",
+    defaultEnabled: true,
+    href: "#modulo-polls",
+    image: "/images/hinchada-azul-oro.jpg",
+  },
+  {
+    key: "fan_ranking",
+    title: "Ranking de la Gente",
+    subtitle: "Podio histórico votado por la comunidad entre ídolos y DTs",
+    category: "Comunidad",
+    tier: "free",
+    defaultEnabled: false,
+    href: "#modulo-polls",
+    image: "/images/bombonera-noche.jpg",
+  },
+  {
+    key: "prode",
+    title: "Prode Xeneize",
+    subtitle: "Juego de pronósticos por puntos (sin apuestas) para suscriptores",
+    category: "Comunidad",
+    tier: "pro",
+    defaultEnabled: false,
+    href: "#modulo-polls",
+    image: "/images/hinchada-azul-oro.jpg",
+  },
+  {
     key: "support",
     title: "Sumate a la Comunidad",
     subtitle: "Suscripción anual o donación voluntaria para sostener la plataforma",
@@ -218,7 +251,7 @@ export const MANIFESTO_DATA = {
   tagline: "Información precisa, mística bostera y cero humo.",
   authorName: "Maxi",
   paragraphs: [
-    "Soy Maxi, hincha fanático de Boca desde la cuna (eso se lo debo a mi viejo). Pensando en todo lo que me gustaría tener a mano todos los días para seguir mi pasión —noticias sin humo, citas reales, estadísticas claras, historia, música de cancha y la cuenta regresiva para volver a vernos— decidí crear este proyecto independiente.",
+    "Soy Maxi, hincha fanático de Boca desde la cuna (eso se lo debo a mi viejo), desde Posadas, Misiones. Pensando en todo lo que me gustaría tener a mano todos los días para seguir mi pasión —noticias sin humo, citas reales, estadísticas claras, historia, música de cancha y la cuenta regresiva para volver a vernos— decidí crear este proyecto independiente.",
     "\"Boca me desprolija\" nace a pulmón para juntar en un solo lugar la información precisa del club con la chispa, el folclore y el orgullo de ser del único grande.",
     "El acceso al sitio es gratuito para toda la mitad más uno. Si en algún momento querés dar una mano para que el proyecto siga creciendo de forma independiente y sume cada vez más herramientas para la comunidad bostera en Argentina y el mundo, siempre tenés la opción de colaborar.",
   ],

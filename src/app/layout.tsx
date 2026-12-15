@@ -16,9 +16,20 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://www.bocamedesprolija.com.ar"),
   title: "Boca me desprolija — Pasión, Información y Mística Azul y Oro",
   description:
-    "Proyecto independiente creado por Maxi, hincha fanático de Boca. Noticias filtradas sin humo, citas de periodistas, estadísticas, historia, ídolos, música de cancha y más.",
+    "Proyecto independiente creado por Maxi desde Posadas, Misiones. Noticias de Boca sin humo, citas reales de periodistas, estadísticas, historia, ídolos, audios para WhatsApp y música de cancha.",
+  keywords: [
+    "Boca Juniors",
+    "Boca me desprolija",
+    "noticias de Boca sin humo",
+    "La Bombonera",
+    "audios de Maradona Boca WhatsApp",
+    "estadísticas Boca Juniors",
+    "efemérides Boca Juniors",
+    "ídolos de Boca",
+  ],
   manifest: "/manifest.webmanifest",
   icons: {
     icon: "/icons/icon-192.png",
