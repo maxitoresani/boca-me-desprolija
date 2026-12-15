@@ -12,12 +12,23 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  themeColor: "#041024",
 };
 
 export const metadata: Metadata = {
   title: "Boca me desprolija — Pasión, Información y Mística Azul y Oro",
   description:
     "Proyecto independiente creado por Maxi, hincha fanático de Boca. Noticias filtradas sin humo, citas de periodistas, estadísticas, historia, ídolos, música de cancha y más.",
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: "/icons/icon-192.png",
+    apple: "/icons/icon-192.png",
+  },
+  appleWebApp: {
+    capable: true,
+    title: "Boca me desprolija",
+    statusBarStyle: "black-translucent",
+  },
   openGraph: {
     title: "Boca me desprolija — El único grande, en un solo lugar",
     description:

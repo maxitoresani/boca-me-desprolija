@@ -39,6 +39,7 @@ import { shareAudioToWhatsApp } from "@/lib/shareAudio";
 import { useAppPreferences } from "./ThemeProvider";
 import { CountdownBanner } from "./CountdownBanner";
 import { TopSupportBar } from "./modules/TopSupportBar";
+import { InstallAppButton } from "./InstallAppButton";
 import { FanPollsSection } from "./modules/FanPollsSection";
 import { ComingSoonLanding } from "./ComingSoonLanding";
 
@@ -354,6 +355,7 @@ export function HomePreview() {
                 <HeartHandshake className="h-4 w-4 text-yellow-300" />
                 Sobre el proyecto
               </button>
+              <InstallAppButton />
             </div>
           </div>
         </div>
