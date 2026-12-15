@@ -1,13 +1,19 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { Star, X } from "lucide-react";
 import { MAX_IDOLS, OTHER_IDOLS } from "@/data/cultureData";
+import { getPersonBio, PersonBio } from "@/data/peopleBios";
 import { useAppPreferences } from "./ThemeProvider";
 import { StatsAndPalmaresSection } from "./modules/StatsAndPalmaresSection";
+import { PersonBioModal } from "./PersonBioModal";
 
 export function NavModals() {
   const { activeNavModal, setActiveNavModal } = useAppPreferences();
+  const [selectedBio, setSelectedBio] = useState<{
+    person: PersonBio;
+    extraStat?: string;
+  } | null>(null);
 
   if (!activeNavModal) return null;
 
@@ -40,17 +46,22 @@ export function NavModals() {
                 </h2>
                 <p className="text-xs text-[var(--text-muted)]">
                   {activeNavModal === "max-idols"
-                    ? "Las leyendas eternas con sus fotos icónicas y títulos."
-                    : "Referentes históricos del club (editables desde tu panel)."}
+                    ? "Tocá cualquier ídolo para ver su historia en Boca y su carrera profesional."
+                    : "Tocá cualquier referente para ver su paso por el club y su trayectoria."}
                 </p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {idolsList.map((idol) => (
-                <div
+                <button
                   key={idol.id}
-                  className="overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[#041024] text-white shadow-lg flex flex-col justify-between"
+                  type="button"
+                  onClick={() => {
+                    const bio = getPersonBio(idol.name);
+                    if (bio) setSelectedBio({ person: bio, extraStat: idol.titles });
+                  }}
+                  className="text-left overflow-hidden rounded-3xl border border-[var(--border-subtle)] bg-[#041024] text-white shadow-lg flex flex-col justify-between hover:border-yellow-400/60 transition cursor-pointer"
                 >
                   <div className="relative h-52 w-full overflow-hidden">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -72,13 +83,22 @@ export function NavModals() {
                     <p className="text-[11px] text-yellow-300 font-semibold">{idol.titles}</p>
                     <p className="text-xs text-slate-200">{idol.description}</p>
                     <p className="text-[11px] italic text-yellow-200 pt-1">“{idol.quote}”</p>
+                    <div className="pt-1 text-[11px] font-bold text-yellow-300">
+                      Ver reseña histórica →
+                    </div>
                   </div>
-                </div>
+                </button>
               ))}
             </div>
           </div>
         )}
       </div>
+
+      <PersonBioModal
+        person={selectedBio?.person ?? null}
+        extraStat={selectedBio?.extraStat}
+        onClose={() => setSelectedBio(null)}
+      />
     </div>
   );
 }

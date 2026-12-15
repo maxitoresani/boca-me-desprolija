@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowLeft, History } from "lucide-react";
 import { HISTORY_CHAPTERS } from "@/data/cultureData";
 import { Navbar } from "@/components/Navbar";
+import { HistoriaChaptersClient } from "@/components/HistoriaChaptersClient";
 
 export default function HistoriaPage() {
   return (
@@ -33,45 +34,7 @@ export default function HistoriaPage() {
           </Link>
         </div>
 
-        <div className="space-y-8">
-          {HISTORY_CHAPTERS.map((chap, idx) => (
-            <article
-              key={chap.id}
-              id={chap.id}
-              className="overflow-hidden rounded-3xl border border-[var(--border-subtle)] boca-glass shadow-xl"
-            >
-              <div className="relative h-56 sm:h-72 w-full">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={chap.image}
-                  alt={chap.title}
-                  className="h-full w-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#030d1d] via-[#041024]/50 to-transparent" />
-                <div className="absolute bottom-5 left-6 right-6 text-white">
-                  <span className="text-[11px] font-bold uppercase tracking-widest text-yellow-300">
-                    Capítulo {idx + 1} • {chap.subtitle}
-                  </span>
-                  <h2 className="text-2xl sm:text-3xl font-black mt-1">{chap.title}</h2>
-                </div>
-              </div>
-
-              <div className="p-6 sm:p-8 space-y-4">
-                {chap.body.map((paragraph, pIdx) => (
-                  <p
-                    key={pIdx}
-                    className="text-sm sm:text-base leading-relaxed text-[var(--text-secondary)]"
-                  >
-                    {paragraph}
-                  </p>
-                ))}
-                <div className="rounded-2xl border border-yellow-400/35 bg-yellow-400/10 px-4 py-3 text-xs sm:text-sm font-bold text-[var(--accent-gold)]">
-                  {chap.keyFact}
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
+        <HistoriaChaptersClient chapters={HISTORY_CHAPTERS} />
       </main>
     </div>
   );

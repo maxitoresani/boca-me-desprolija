@@ -21,6 +21,7 @@ import {
   Trophy,
   Users,
   Volume2,
+  X,
 } from "lucide-react";
 import { BOCA_CHICANAS, MODULES, ModuleKey } from "@/data/siteConfig";
 import { BOCA_EFEMERIDES, EfemerideItem, getTodayEfemeride } from "@/data/efemerides";
@@ -76,6 +77,7 @@ export function HomePreview() {
   const [playingAudioQuoteId, setPlayingAudioQuoteId] = useState<string | null>(null);
   const [efemerideModalOpen, setEfemerideModalOpen] = useState(false);
   const [todayEfemeride, setTodayEfemeride] = useState<EfemerideItem | null>(null);
+  const [selectedEfemeride, setSelectedEfemeride] = useState<EfemerideItem | null>(null);
   const [liveNews, setLiveNews] = useState<CuratedNewsItem[]>(CURATED_NEWS);
   const [liveQuotes, setLiveQuotes] = useState<JournalistQuote[]>(JOURNALIST_QUOTES);
   const [liveTransfers, setLiveTransfers] = useState<TransferMove[]>(INITIAL_TRANSFERS);
@@ -180,16 +182,21 @@ export function HomePreview() {
       {/* Efeméride / Día Importante de Boca (ej. 12/12 Día del Hincha) */}
       {todayEfemeride && (
         <section className="rounded-2xl border border-yellow-400/50 boca-gold-gradient px-4 py-3 text-[#041024] shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setSelectedEfemeride(todayEfemeride)}
+            className="flex items-center gap-2.5 text-left cursor-pointer hover:opacity-90"
+          >
             <Flame className="h-5 w-5 shrink-0" />
             <div className="text-xs sm:text-sm">
               <strong className="font-black">
                 Hoy {String(todayEfemeride.day).padStart(2, "0")}/
                 {String(todayEfemeride.month).padStart(2, "0")} — {todayEfemeride.title}:
               </strong>{" "}
-              {todayEfemeride.description}
+              {todayEfemeride.description}{" "}
+              <span className="underline font-extrabold">Ver historia y plantel →</span>
             </div>
-          </div>
+          </button>
           <button
             type="button"
             onClick={() => setEfemerideModalOpen((o) => !o)}
@@ -203,9 +210,11 @@ export function HomePreview() {
       {efemerideModalOpen && (
         <section className="rounded-2xl border border-[var(--border-subtle)] boca-glass p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {BOCA_EFEMERIDES.map((ef) => (
-            <div
+            <button
               key={ef.id}
-              className="rounded-xl border border-[var(--border-subtle)] bg-black/20 p-3 space-y-1"
+              type="button"
+              onClick={() => setSelectedEfemeride(ef)}
+              className="text-left rounded-xl border border-[var(--border-subtle)] bg-black/20 p-3 space-y-1 hover:border-yellow-400/60 transition cursor-pointer"
             >
               <div className="text-[11px] font-black text-[var(--accent-gold)]">
                 {String(ef.day).padStart(2, "0")}/{String(ef.month).padStart(2, "0")}
@@ -213,9 +222,79 @@ export function HomePreview() {
               </div>
               <div className="text-xs font-bold text-[var(--text-primary)]">{ef.title}</div>
               <p className="text-[11px] text-[var(--text-muted)]">{ef.description}</p>
-            </div>
+              <div className="pt-1 text-[11px] font-bold text-[var(--accent-gold)]">
+                Ver historia y plantel →
+              </div>
+            </button>
           ))}
         </section>
+      )}
+
+      {selectedEfemeride && (
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/75 backdrop-blur-md"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setSelectedEfemeride(null)}
+        >
+          <div
+            className="relative w-full max-w-xl max-h-[88vh] overflow-y-auto rounded-3xl border border-yellow-400/40 bg-[#041024] text-white p-6 shadow-2xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setSelectedEfemeride(null)}
+              className="absolute right-4 top-4 rounded-full bg-white/10 p-1.5 text-slate-200 hover:bg-white/20 cursor-pointer"
+              aria-label="Cerrar efeméride"
+            >
+              <X className="h-4 w-4" />
+            </button>
+
+            <div className="pr-8 space-y-1">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-yellow-400/40 bg-yellow-400/15 px-3 py-0.5 text-[11px] font-extrabold text-yellow-300">
+                <Flame className="h-3.5 w-3.5" />
+                {String(selectedEfemeride.day).padStart(2, "0")}/
+                {String(selectedEfemeride.month).padStart(2, "0")}
+                {selectedEfemeride.year ? ` • ${selectedEfemeride.year}` : ""}
+              </div>
+              <h3 className="text-xl font-black text-white">{selectedEfemeride.title}</h3>
+              {selectedEfemeride.scoreOrMilestone && (
+                <p className="text-xs font-bold text-yellow-300">
+                  {selectedEfemeride.scoreOrMilestone}
+                </p>
+              )}
+            </div>
+
+            <div className="rounded-2xl border border-white/10 bg-white/5 p-4 space-y-1.5">
+              <div className="text-xs font-extrabold uppercase text-sky-300">
+                Contexto Histórico
+              </div>
+              <p className="text-xs sm:text-sm leading-relaxed text-slate-200">
+                {selectedEfemeride.context}
+              </p>
+            </div>
+
+            {selectedEfemeride.coach && (
+              <div className="rounded-2xl border border-yellow-400/30 bg-yellow-400/10 px-4 py-3 text-xs sm:text-sm">
+                <span className="font-extrabold text-yellow-300">Cuerpo Técnico: </span>
+                <span className="text-slate-100">{selectedEfemeride.coach}</span>
+              </div>
+            )}
+
+            {selectedEfemeride.lineup && selectedEfemeride.lineup.length > 0 && (
+              <div className="rounded-2xl border border-white/10 bg-black/30 p-4 space-y-2">
+                <div className="text-xs font-extrabold uppercase text-yellow-300">
+                  Plantel / Protagonistas
+                </div>
+                <ul className="space-y-1 text-xs sm:text-sm text-slate-200">
+                  {selectedEfemeride.lineup.map((line, idx) => (
+                    <li key={idx}>• {line}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+        </div>
       )}
 
       {/* FILA 1: 50% Panel Principal | 50% Banca el Proyecto + Cuenta Regresiva */}

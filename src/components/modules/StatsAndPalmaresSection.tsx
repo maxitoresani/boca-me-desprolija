@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Award, Lock, Trophy } from "lucide-react";
+import { ChevronRight, Lock, Trophy } from "lucide-react";
 import {
   PALMARES_LIST,
   TOP_APPEARANCES_MANAGERS,
@@ -10,8 +10,10 @@ import {
   TOP_SCORERS,
   TOP_TITLE_PLAYERS,
 } from "@/data/statsData";
+import { getPersonBio, PersonBio } from "@/data/peopleBios";
 import { useAppPreferences } from "../ThemeProvider";
 import { TrophyMiniature } from "../TrophyMiniature";
+import { PersonAvatar, PersonBioModal } from "../PersonBioModal";
 
 export function StatsAndPalmaresSection() {
   const { enabledModules } = useAppPreferences();
@@ -20,6 +22,15 @@ export function StatsAndPalmaresSection() {
   const [tab, setTab] = useState<
     "palmares" | "goleadores" | "presencias" | "titulos_jug" | "tecnicos" | "dts_partidos"
   >("palmares");
+  const [selectedBio, setSelectedBio] = useState<{
+    person: PersonBio;
+    extraStat?: string;
+  } | null>(null);
+
+  const openBio = (name: string, extraStat?: string) => {
+    const bio = getPersonBio(name);
+    if (bio) setSelectedBio({ person: bio, extraStat });
+  };
 
   if (!enabledModules.stats) return null;
 
@@ -152,22 +163,38 @@ export function StatsAndPalmaresSection() {
       {tab === "goleadores" && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {TOP_SCORERS.map((s) => (
-            <div
+            <button
               key={s.rank}
-              className="rounded-2xl border border-[var(--border-subtle)] bg-black/20 p-4 flex items-center justify-between"
+              type="button"
+              onClick={() => openBio(s.name, `${s.goals} goles en ${s.matches} PJ`)}
+              className="w-full text-left rounded-2xl border border-[var(--border-subtle)] bg-black/20 p-4 flex items-center justify-between gap-3 hover:border-yellow-400/60 transition cursor-pointer"
             >
-              <div>
-                <span className="text-[11px] font-bold text-[var(--accent-gold)]">#{s.rank} Histórico</span>
-                <h3 className="text-base font-extrabold text-[var(--text-primary)]">{s.name}</h3>
-                <p className="text-xs text-[var(--text-muted)]">
-                  {s.matches} partidos • {s.era}
-                </p>
+              <div className="flex items-center gap-3 min-w-0">
+                <PersonAvatar name={s.name} />
+                <div className="min-w-0">
+                  <span className="text-[11px] font-bold text-[var(--accent-gold)]">
+                    #{s.rank} Histórico
+                  </span>
+                  <h3 className="text-sm sm:text-base font-extrabold text-[var(--text-primary)] truncate">
+                    {s.name}
+                  </h3>
+                  <p className="text-[11px] text-[var(--text-muted)]">
+                    {s.matches} PJ • {s.era}
+                  </p>
+                </div>
               </div>
-              <div className="text-right">
-                <div className="font-mono text-2xl font-black text-[var(--accent-gold)]">{s.goals}</div>
-                <div className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">goles</div>
+              <div className="text-right shrink-0 flex items-center gap-1.5">
+                <div>
+                  <div className="font-mono text-2xl font-black text-[var(--accent-gold)]">
+                    {s.goals}
+                  </div>
+                  <div className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                    goles
+                  </div>
+                </div>
+                <ChevronRight className="h-4 w-4 text-[var(--text-muted)]" />
               </div>
-            </div>
+            </button>
           ))}
         </div>
       )}
@@ -175,20 +202,36 @@ export function StatsAndPalmaresSection() {
       {tab === "presencias" && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {TOP_APPEARANCES_PLAYERS.map((p) => (
-            <div
+            <button
               key={p.rank}
-              className="rounded-2xl border border-[var(--border-subtle)] bg-black/20 p-4 flex items-center justify-between"
+              type="button"
+              onClick={() => openBio(p.name, `${p.matches} partidos oficiales`)}
+              className="w-full text-left rounded-2xl border border-[var(--border-subtle)] bg-black/20 p-4 flex items-center justify-between gap-3 hover:border-yellow-400/60 transition cursor-pointer"
             >
-              <div>
-                <span className="text-[11px] font-bold text-[var(--accent-gold)]">#{p.rank} Histórico</span>
-                <h3 className="text-base font-extrabold text-[var(--text-primary)]">{p.name}</h3>
-                <p className="text-xs text-[var(--text-muted)]">{p.era}</p>
+              <div className="flex items-center gap-3 min-w-0">
+                <PersonAvatar name={p.name} />
+                <div className="min-w-0">
+                  <span className="text-[11px] font-bold text-[var(--accent-gold)]">
+                    #{p.rank} Histórico
+                  </span>
+                  <h3 className="text-sm sm:text-base font-extrabold text-[var(--text-primary)] truncate">
+                    {p.name}
+                  </h3>
+                  <p className="text-[11px] text-[var(--text-muted)]">{p.era}</p>
+                </div>
               </div>
-              <div className="text-right">
-                <div className="font-mono text-2xl font-black text-[var(--accent-gold)]">{p.matches}</div>
-                <div className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">partidos</div>
+              <div className="text-right shrink-0 flex items-center gap-1.5">
+                <div>
+                  <div className="font-mono text-2xl font-black text-[var(--accent-gold)]">
+                    {p.matches}
+                  </div>
+                  <div className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                    partidos
+                  </div>
+                </div>
+                <ChevronRight className="h-4 w-4 text-[var(--text-muted)]" />
               </div>
-            </div>
+            </button>
           ))}
         </div>
       )}
@@ -196,20 +239,36 @@ export function StatsAndPalmaresSection() {
       {tab === "titulos_jug" && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
           {TOP_TITLE_PLAYERS.map((p) => (
-            <div
+            <button
               key={p.rank}
-              className="rounded-2xl border border-[var(--border-subtle)] bg-black/20 p-4 flex items-center justify-between"
+              type="button"
+              onClick={() => openBio(p.name, `${p.titles} títulos en Boca`)}
+              className="w-full text-left rounded-2xl border border-[var(--border-subtle)] bg-black/20 p-4 flex items-center justify-between gap-3 hover:border-yellow-400/60 transition cursor-pointer"
             >
-              <div>
-                <span className="text-[11px] font-bold text-[var(--accent-gold)]">#{p.rank} Histórico</span>
-                <h3 className="text-base font-extrabold text-[var(--text-primary)]">{p.name}</h3>
-                <p className="text-xs text-[var(--text-muted)]">{p.era}</p>
+              <div className="flex items-center gap-3 min-w-0">
+                <PersonAvatar name={p.name} />
+                <div className="min-w-0">
+                  <span className="text-[11px] font-bold text-[var(--accent-gold)]">
+                    #{p.rank} Histórico
+                  </span>
+                  <h3 className="text-sm sm:text-base font-extrabold text-[var(--text-primary)] truncate">
+                    {p.name}
+                  </h3>
+                  <p className="text-[11px] text-[var(--text-muted)]">{p.era}</p>
+                </div>
               </div>
-              <div className="text-right">
-                <div className="font-mono text-2xl font-black text-[var(--accent-gold)]">{p.titles}</div>
-                <div className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">títulos</div>
+              <div className="text-right shrink-0 flex items-center gap-1.5">
+                <div>
+                  <div className="font-mono text-2xl font-black text-[var(--accent-gold)]">
+                    {p.titles}
+                  </div>
+                  <div className="text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
+                    títulos
+                  </div>
+                </div>
+                <ChevronRight className="h-4 w-4 text-[var(--text-muted)]" />
               </div>
-            </div>
+            </button>
           ))}
         </div>
       )}
@@ -217,24 +276,32 @@ export function StatsAndPalmaresSection() {
       {tab === "tecnicos" && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {TOP_MANAGERS.map((m) => (
-            <div
+            <button
               key={m.rank}
-              className="rounded-2xl border border-[var(--border-subtle)] bg-black/20 p-4 flex items-center justify-between gap-4"
+              type="button"
+              onClick={() => openBio(m.name, `${m.titles} títulos como DT`)}
+              className="w-full text-left rounded-2xl border border-[var(--border-subtle)] bg-black/20 p-4 flex items-center justify-between gap-4 hover:border-yellow-400/60 transition cursor-pointer"
             >
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-yellow-400/15 text-[var(--accent-gold)]">
-                  <Award className="h-5 w-5" />
-                </div>
-                <div>
+              <div className="flex items-center gap-3 min-w-0">
+                <PersonAvatar name={m.name} />
+                <div className="min-w-0">
+                  <span className="text-[10px] font-bold text-[var(--accent-gold)]">
+                    #{m.rank} Histórico
+                  </span>
                   <h3 className="text-sm font-extrabold text-[var(--text-primary)]">{m.name}</h3>
                   <p className="text-xs text-[var(--text-muted)]">{m.highlight}</p>
                 </div>
               </div>
-              <div className="text-right shrink-0">
-                <div className="font-mono text-xl font-black text-[var(--accent-gold)]">{m.titles}</div>
-                <div className="text-[10px] uppercase text-[var(--text-muted)]">títulos</div>
+              <div className="text-right shrink-0 flex items-center gap-1.5">
+                <div>
+                  <div className="font-mono text-xl font-black text-[var(--accent-gold)]">
+                    {m.titles}
+                  </div>
+                  <div className="text-[10px] uppercase text-[var(--text-muted)]">títulos</div>
+                </div>
+                <ChevronRight className="h-4 w-4 text-[var(--text-muted)]" />
               </div>
-            </div>
+            </button>
           ))}
         </div>
       )}
@@ -242,25 +309,32 @@ export function StatsAndPalmaresSection() {
       {tab === "dts_partidos" && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {TOP_APPEARANCES_MANAGERS.map((m) => (
-            <div
+            <button
               key={m.rank}
-              className="rounded-2xl border border-[var(--border-subtle)] bg-black/20 p-4 flex items-center justify-between gap-4"
+              type="button"
+              onClick={() => openBio(m.name, `${m.matches} partidos dirigidos`)}
+              className="w-full text-left rounded-2xl border border-[var(--border-subtle)] bg-black/20 p-4 flex items-center justify-between gap-4 hover:border-yellow-400/60 transition cursor-pointer"
             >
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-yellow-400/15 text-[var(--accent-gold)]">
-                  <Award className="h-5 w-5" />
-                </div>
-                <div>
-                  <span className="text-[10px] font-bold text-[var(--accent-gold)]">#{m.rank} Histórico</span>
+              <div className="flex items-center gap-3 min-w-0">
+                <PersonAvatar name={m.name} />
+                <div className="min-w-0">
+                  <span className="text-[10px] font-bold text-[var(--accent-gold)]">
+                    #{m.rank} Histórico
+                  </span>
                   <h3 className="text-sm font-extrabold text-[var(--text-primary)]">{m.name}</h3>
                   <p className="text-xs text-[var(--text-muted)]">{m.era}</p>
                 </div>
               </div>
-              <div className="text-right shrink-0">
-                <div className="font-mono text-xl font-black text-[var(--accent-gold)]">{m.matches}</div>
-                <div className="text-[10px] uppercase text-[var(--text-muted)]">partidos</div>
+              <div className="text-right shrink-0 flex items-center gap-1.5">
+                <div>
+                  <div className="font-mono text-xl font-black text-[var(--accent-gold)]">
+                    {m.matches}
+                  </div>
+                  <div className="text-[10px] uppercase text-[var(--text-muted)]">partidos</div>
+                </div>
+                <ChevronRight className="h-4 w-4 text-[var(--text-muted)]" />
               </div>
-            </div>
+            </button>
           ))}
         </div>
       )}
@@ -283,6 +357,12 @@ export function StatsAndPalmaresSection() {
           Ver planes →
         </a>
       </div>
+
+      <PersonBioModal
+        person={selectedBio?.person ?? null}
+        extraStat={selectedBio?.extraStat}
+        onClose={() => setSelectedBio(null)}
+      />
     </section>
   );
 }
