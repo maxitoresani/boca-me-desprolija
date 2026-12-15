@@ -175,7 +175,7 @@ export function StatsAndPalmaresSection() {
                   <span className="text-[11px] font-bold text-[var(--accent-gold)]">
                     #{s.rank} Histórico
                   </span>
-                  <h3 className="text-sm sm:text-base font-extrabold text-[var(--text-primary)] truncate">
+                  <h3 className="text-sm sm:text-base font-extrabold text-[var(--text-primary)] leading-snug">
                     {s.name}
                   </h3>
                   <p className="text-[11px] text-[var(--text-muted)]">
@@ -214,7 +214,7 @@ export function StatsAndPalmaresSection() {
                   <span className="text-[11px] font-bold text-[var(--accent-gold)]">
                     #{p.rank} Histórico
                   </span>
-                  <h3 className="text-sm sm:text-base font-extrabold text-[var(--text-primary)] truncate">
+                  <h3 className="text-sm sm:text-base font-extrabold text-[var(--text-primary)] leading-snug">
                     {p.name}
                   </h3>
                   <p className="text-[11px] text-[var(--text-muted)]">{p.era}</p>
@@ -251,7 +251,7 @@ export function StatsAndPalmaresSection() {
                   <span className="text-[11px] font-bold text-[var(--accent-gold)]">
                     #{p.rank} Histórico
                   </span>
-                  <h3 className="text-sm sm:text-base font-extrabold text-[var(--text-primary)] truncate">
+                  <h3 className="text-sm sm:text-base font-extrabold text-[var(--text-primary)] leading-snug">
                     {p.name}
                   </h3>
                   <p className="text-[11px] text-[var(--text-muted)]">{p.era}</p>
