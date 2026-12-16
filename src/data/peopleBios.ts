@@ -252,6 +252,7 @@ export const PEOPLE_BIOS: Record<string, PersonBio> = {
   },
   "Alfio Basile": {
     name: "Alfio Basile",
+    avatar: "/images/idols/basile.jpg",
     role: "Director Técnico • El Coco",
     era: "2005–2006 / 2009–2010",
     bocaCareer:
