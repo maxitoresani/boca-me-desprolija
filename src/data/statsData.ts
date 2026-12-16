@@ -67,12 +67,15 @@ export const TOP_SCORERS: TopScorer[] = [
 
 export const TOP_MANAGERS: TopManager[] = [
   { rank: 1, name: "Carlos Bianchi", titles: 9, highlight: "3 Libertadores • 2 Intercontinentales • 4 Torneos Locales" },
-  { rank: 2, name: "Juan Carlos Lorenzo", titles: 5, highlight: "2 Libertadores • 1 Intercontinental • 2 Torneos Locales" },
-  { rank: 3, name: "Alfio Basile", titles: 5, highlight: "2 Recopas • 1 Sudamericana • 2 Torneos Locales" },
-  { rank: 4, name: "Rodolfo Arruabarrena", titles: 5, highlight: "Liga 2015 y 2026 • Copa Argentina 2015 y 2026 • Sudamericana 2026" },
-  { rank: 5, name: "Mario Fortunato", titles: 4, highlight: "4 Campeonatos de Primera División (1930–1935)" },
-  { rank: 6, name: "Alfredo Di Stéfano", titles: 2, highlight: "Nacional 1969 • Copa Argentina 1969" },
-  { rank: 7, name: "Guillermo Barros Schelotto", titles: 2, highlight: "Bicampeón Primera División (2016–17 / 2017–18)" },
+  { rank: 2, name: "Mario Fortunato", titles: 6, highlight: "4 Campeonatos de Primera División + Copas Nacionales (1930–1935)" },
+  { rank: 3, name: "Juan Carlos Lorenzo", titles: 5, highlight: "2 Libertadores • 1 Intercontinental • 2 Torneos Locales" },
+  { rank: 4, name: "Alfio Basile", titles: 5, highlight: "2 Recopas • 1 Sudamericana • 2 Torneos Locales" },
+  { rank: 5, name: "Rodolfo Arruabarrena", titles: 5, highlight: "Liga 2015 y 2026 • Copa Argentina 2015 y 2026 • Sudamericana 2026" },
+  { rank: 6, name: "Miguel Ángel Russo", titles: 4, highlight: "Libertadores 2007 • Superliga 2019/20 • Copa Maradona 2020 • Copa Arg. 2020" },
+  { rank: 7, name: "Alfredo Di Stéfano", titles: 2, highlight: "Nacional 1969 • Copa Argentina 1969" },
+  { rank: 8, name: "Guillermo Barros Schelotto", titles: 2, highlight: "Bicampeón Primera División (2016–17 / 2017–18)" },
+  { rank: 9, name: "Julio César Falcioni", titles: 2, highlight: "Apertura 2011 (invicto) • Copa Argentina 2012" },
+  { rank: 10, name: "Sebastián Battaglia", titles: 2, highlight: "Copa Argentina 2021 • Copa de la Liga 2022" },
 ];
 
 export const TOP_APPEARANCES_PLAYERS: TopAppearance[] = [
@@ -93,6 +96,12 @@ export const TOP_APPEARANCES_MANAGERS: TopAppearance[] = [
   { rank: 2, name: "Mario Fortunato", matches: 330, era: "1930–1956" },
   { rank: 3, name: "Juan Carlos Lorenzo", matches: 289, era: "1976–1979 / 1987" },
   { rank: 4, name: "Rogelio Domínguez", matches: 195, era: "1973–1975" },
+  { rank: 5, name: "Óscar Washington Tabárez", matches: 195, era: "1991–1993 / 2002" },
+  { rank: 6, name: "Alfredo Garasini", matches: 142, era: "1943–1946" },
+  { rank: 7, name: "Miguel Ángel Russo", matches: 137, era: "2007 / 2020–2021" },
+  { rank: 8, name: "Guillermo Barros Schelotto", matches: 135, era: "2016–2018" },
+  { rank: 9, name: "José D'Amico", matches: 124, era: "1960–1963 / 1968" },
+  { rank: 10, name: "Bernardo Gandulla", matches: 114, era: "1957–1958" },
 ];
 
 export const TOP_TITLE_PLAYERS: TopTitlePlayer[] = [
@@ -101,6 +110,9 @@ export const TOP_TITLE_PLAYERS: TopTitlePlayer[] = [
   { rank: 3, name: "Hugo Ibarra", titles: 15, era: "1998–2010" },
   { rank: 4, name: "Roberto Abbondanzieri", titles: 14, era: "1997–2010" },
   { rank: 5, name: "Martín Palermo", titles: 13, era: "1997–2011" },
-  { rank: 6, name: "Juan Román Riquelme", titles: 11, era: "1996–2014" },
-  { rank: 7, name: "Carlos Tevez", titles: 11, era: "2001–2021" },
+  { rank: 6, name: "José María Calvo", titles: 12, era: "2000–2011" },
+  { rank: 7, name: "Juan Román Riquelme", titles: 11, era: "1996–2014" },
+  { rank: 8, name: "Carlos Tevez", titles: 11, era: "2001–2021" },
+  { rank: 9, name: "Rolando Schiavi", titles: 10, era: "2001–2005 / 2011–2012" },
+  { rank: 10, name: "Marcelo Delgado", titles: 10, era: "2000–2003 / 2005–2006" },
 ];

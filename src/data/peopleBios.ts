@@ -349,6 +349,87 @@ export const PEOPLE_BIOS: Record<string, PersonBio> = {
     proCareer:
       "Debutó en Rosario Central, jugó en Getafe de España (donde ganó el Trofeo Zamora) e Internacional de Porto Alegre (Libertadores 2010). Fue el arquero titular de Argentina en el Mundial 2006.",
   },
+  "Miguel Ángel Russo": {
+    name: "Miguel Ángel Russo",
+    role: "Director Técnico • Campeón de América 2007",
+    era: "2007 / 2020–2021",
+    bocaCareer:
+      "Condujo a Boca a la sexta Copa Libertadores en 2007 (5-0 global a Grêmio) y en su segundo ciclo ganó la Superliga 2019/20 y la Copa Diego Maradona 2020.",
+    proCareer:
+      "Como futbolista jugó toda su carrera en Estudiantes de La Plata (418 partidos). Como entrenador dirigió a Rosario Central, Vélez, San Lorenzo, Millonarios (Colombia) y Cerro Porteño.",
+  },
+  "Julio César Falcioni": {
+    name: "Julio César Falcioni",
+    role: "Director Técnico",
+    era: "2011–2012",
+    bocaCareer:
+      "Dirigió al Boca campeón invicto del Torneo Apertura 2011 (12 puntos de ventaja) y conquistó la Copa Argentina 2012, además de alcanzar la final de la Libertadores 2012.",
+    proCareer:
+      "Como arquero brilló en Vélez Sarsfield y América de Cali. Como DT fue campeón con Banfield en 2009 y dirigió a Independiente, Colón y Universidad Católica.",
+  },
+  "Óscar Washington Tabárez": {
+    name: "Óscar Washington Tabárez",
+    role: "Director Técnico • El Maestro",
+    era: "1991–1993 / 2002",
+    bocaCareer:
+      "Dirigió 195 partidos en Boca y conquistó el Torneo Apertura 1992 que cortó 11 años sin títulos locales, además de la Copa Master 1992.",
+    proCareer:
+      "Histórico entrenador de la Selección de Uruguay (campeón de la Copa América 2011 y 4° puesto en el Mundial 2010), además de dirigir a Peñarol, Milan y Oviedo.",
+  },
+  "Alfredo Garasini": {
+    name: "Alfredo Garasini",
+    role: "Delantero y Director Técnico",
+    era: "1916–1928 (Jug.) / 1943–1946 (DT)",
+    bocaCareer:
+      "Como jugador ganó múltiples títulos en el amateurismo; como DT dirigió 142 partidos y condujo al Boca bicampeón de 1943 y 1944.",
+    proCareer:
+      "Leyenda integral del club en sus primeras décadas. Como futbolista también integró la Selección Argentina.",
+  },
+  "José D'Amico": {
+    name: "José D'Amico",
+    role: "Director Técnico",
+    era: "1960–1963 / 1968",
+    bocaCareer:
+      "Dirigió 124 partidos oficiales y fue campeón del recordado Torneo 1962 (penal atajado por Roma a Delem) y subcampeón de América en 1963.",
+    proCareer:
+      "Dirigió a Chacarita, Racing, Ferro, Banfield y la Selección Argentina.",
+  },
+  "Bernardo Gandulla": {
+    name: "Bernardo Gandulla",
+    role: "Delantero y Director Técnico",
+    era: "1940–1943 (Jug.) / 1957–1958 (DT)",
+    bocaCareer:
+      "Campeón como jugador en 1940 y 1943 (anotó en la inauguración de La Bombonera) y entrenador de 114 partidos oficiales en el club.",
+    proCareer:
+      "Brilló en Ferro Carril Oeste y Vasco da Gama de Brasil antes de llegar a Boca.",
+  },
+  "José María Calvo": {
+    name: "José María Calvo",
+    role: "Defensor • El Pampa",
+    era: "2000–2011",
+    bocaCareer:
+      "Multicampeón polifuncional de la era dorada: sumó 12 títulos oficiales con Boca entre ligas locales, Libertadores, Sudamericanas, Recopas e Intercontinental.",
+    proCareer:
+      "Formado en Boca Juniors, también tuvo un paso por Gimnàstic de Tarragona y Recreativo de Huelva en España antes de regresar al club.",
+  },
+  "Rolando Schiavi": {
+    name: "Rolando Schiavi",
+    role: "Defensor Central • El Flaco",
+    era: "2001–2005 / 2011–2012",
+    bocaCareer:
+      "Baluarte defensivo ganador de 10 títulos en Boca, incluidas la Libertadores e Intercontinental 2003, el Apertura 2011 invicto y la Copa Argentina 2012.",
+    proCareer:
+      "Debutó en Argentino de Rosario, brilló en Argentinos Juniors, Hércules (España), Grêmio y Newell's Old Boys (Libertadores 2009 con Estudiantes).",
+  },
+  "Marcelo Delgado": {
+    name: "Marcelo Delgado",
+    role: "Delantero • El Chelo",
+    era: "2000–2003 / 2005–2006",
+    bocaCareer:
+      "Especialista en tres dedos y noches coperas: ganó 10 títulos en Boca (3 Libertadores y 2 Intercontinentales), siendo goleador de la Libertadores 2003.",
+    proCareer:
+      "Surgió en Rosario Central, fue figura en Racing Club y Cruz Azul (México), y disputó el Mundial de Francia 1998 con la Selección Argentina.",
+  },
 };
 
 export function getPersonBio(name: string): PersonBio | null {
