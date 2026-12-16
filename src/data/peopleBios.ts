@@ -262,6 +262,7 @@ export const PEOPLE_BIOS: Record<string, PersonBio> = {
   },
   "Rodolfo Arruabarrena": {
     name: "Rodolfo Arruabarrena",
+    avatar: "/images/idols/arruabarrena.jpg",
     role: "Lateral Izquierdo y DT • El Vasco",
     era: "1993–2000 (Jug.) / 2014–2016 / 2026 (DT)",
     bocaCareer:
