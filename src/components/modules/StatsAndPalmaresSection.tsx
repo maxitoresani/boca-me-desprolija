@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
-import { ChevronRight, Lock, Trophy } from "lucide-react";
+import { ChevronRight, Lock, Share2, Trophy, X } from "lucide-react";
 import {
   PALMARES_LIST,
+  TitleItem,
   TOP_APPEARANCES_MANAGERS,
   TOP_APPEARANCES_PLAYERS,
   TOP_MANAGERS,
@@ -26,6 +27,7 @@ export function StatsAndPalmaresSection() {
     person: PersonBio;
     extraStat?: string;
   } | null>(null);
+  const [selectedTitle, setSelectedTitle] = useState<TitleItem | null>(null);
 
   const openBio = (name: string, extraStat?: string) => {
     const bio = getPersonBio(name);
@@ -41,6 +43,86 @@ export function StatsAndPalmaresSection() {
   });
 
   const totalTitles = filteredPalmares.reduce((sum, item) => sum + item.count, 0);
+
+  const tabMeta: Record<typeof tab, { title: string; subtitle: string }> = {
+    palmares: {
+      title: "Palmarés Oficial",
+      subtitle: `${totalTitles} títulos (${scopeFilter} • ${typeFilter})`,
+    },
+    goleadores: {
+      title: "Máximos Goleadores Históricos",
+      subtitle: "Top 10 en partidos oficiales",
+    },
+    presencias: {
+      title: "Jugadores con Más Partidos",
+      subtitle: "Top 10 en partidos oficiales",
+    },
+    titulos_jug: {
+      title: "Jugadores con Más Títulos",
+      subtitle: "Top 10 más ganadores",
+    },
+    tecnicos: {
+      title: "Directores Técnicos Más Ganadores",
+      subtitle: "Top 10 DTs campeones",
+    },
+    dts_partidos: {
+      title: "Directores Técnicos con Más Partidos",
+      subtitle: "Top 10 en el banco xeneize",
+    },
+  };
+
+  const shareCurrentTableToWhatsApp = () => {
+    const origin =
+      typeof window !== "undefined" ? window.location.origin : "https://www.bocamedesprolija.com.ar";
+
+    let header = "";
+    let lines: string[] = [];
+
+    if (tab === "palmares") {
+      const filterLabel =
+        scopeFilter === "Todos" && typeFilter === "Todos"
+          ? "Todos los títulos"
+          : `${scopeFilter} • ${typeFilter}`;
+      header = `🏆 *Palmarés Oficial de Boca Juniors* (${filterLabel} — ${totalTitles} títulos)`;
+      lines = filteredPalmares.map(
+        (item) => `• *${item.name}*: *${item.count}* (${item.years})`
+      );
+    } else if (tab === "goleadores") {
+      header = "⚽ *Máximos Goleadores Históricos de Boca Juniors*";
+      lines = TOP_SCORERS.map(
+        (s) => `${s.rank}. *${s.name}* — *${s.goals} goles* (${s.matches} PJ • ${s.era})`
+      );
+    } else if (tab === "presencias") {
+      header = "👕 *Jugadores con Más Partidos en Boca Juniors*";
+      lines = TOP_APPEARANCES_PLAYERS.map(
+        (p) => `${p.rank}. *${p.name}* — *${p.matches} PJ* (${p.era})`
+      );
+    } else if (tab === "titulos_jug") {
+      header = "🥇 *Jugadores con Más Títulos en Boca Juniors*";
+      lines = TOP_TITLE_PLAYERS.map(
+        (p) => `${p.rank}. *${p.name}* — *${p.titles} títulos* (${p.era})`
+      );
+    } else if (tab === "tecnicos") {
+      header = "👔 *Directores Técnicos Más Ganadores de Boca Juniors*";
+      lines = TOP_MANAGERS.map(
+        (m) => `${m.rank}. *${m.name}* — *${m.titles} títulos* (${m.highlight})`
+      );
+    } else {
+      header = "📋 *Directores Técnicos con Más Partidos en Boca Juniors*";
+      lines = TOP_APPEARANCES_MANAGERS.map(
+        (m) => `${m.rank}. *${m.name}* — *${m.matches} partidos* (${m.era})`
+      );
+    }
+
+    const shareText = `${header}\n\n${lines.join("\n")}\n\n💙💛 Mirá más en Boca me desprolija: ${origin}/#modulo-stats`;
+    if (typeof window !== "undefined") {
+      window.open(
+        `https://wa.me/?text=${encodeURIComponent(shareText)}`,
+        "_blank",
+        "noopener,noreferrer"
+      );
+    }
+  };
 
   return (
     <section
@@ -84,6 +166,24 @@ export function StatsAndPalmaresSection() {
             </button>
           ))}
         </div>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-black/20 px-4 py-2.5">
+        <div>
+          <h3 className="text-sm font-extrabold text-[var(--text-primary)]">
+            {tabMeta[tab].title}
+          </h3>
+          <p className="text-[11px] text-[var(--text-muted)]">{tabMeta[tab].subtitle}</p>
+        </div>
+        <button
+          type="button"
+          onClick={shareCurrentTableToWhatsApp}
+          className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-1.5 text-xs font-bold text-emerald-300 hover:bg-emerald-500/25 transition cursor-pointer"
+          title="Enviar esta tabla por WhatsApp"
+        >
+          <Share2 className="h-3.5 w-3.5" />
+          Enviar tabla por WhatsApp
+        </button>
       </div>
 
       {tab === "palmares" && (
@@ -131,15 +231,17 @@ export function StatsAndPalmaresSection() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {filteredPalmares.map((item) => (
-              <div
+              <button
                 key={item.id}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-black/15 p-4"
+                type="button"
+                onClick={() => setSelectedTitle(item)}
+                className="w-full text-left flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-subtle)] bg-black/15 p-4 hover:border-yellow-400/60 transition cursor-pointer"
               >
-                <div className="flex items-center gap-3.5">
+                <div className="flex items-center gap-3.5 min-w-0">
                   <div className="flex h-14 w-12 shrink-0 items-center justify-center rounded-2xl border border-yellow-400/25 bg-[#041024]/70">
                     <TrophyMiniature titleId={item.id} />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--accent-gold)]">
                         {item.scope} • {item.type}
@@ -148,13 +250,18 @@ export function StatsAndPalmaresSection() {
                     <h3 className="text-sm font-bold text-[var(--text-primary)] mt-0.5">
                       {item.name}
                     </h3>
-                    <p className="text-xs text-[var(--text-muted)]">{item.years}</p>
+                    <p className="text-xs text-[var(--text-muted)]">
+                      {item.years} • Tocá para ver años
+                    </p>
                   </div>
                 </div>
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-yellow-400/35 bg-yellow-400/15 font-mono text-xl font-black text-[var(--accent-gold)]">
-                  {item.count}
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-yellow-400/35 bg-yellow-400/15 font-mono text-xl font-black text-[var(--accent-gold)]">
+                    {item.count}
+                  </div>
+                  <ChevronRight className="h-4 w-4 text-[var(--text-muted)]" />
                 </div>
-              </div>
+              </button>
             ))}
           </div>
         </div>
@@ -363,6 +470,93 @@ export function StatsAndPalmaresSection() {
         extraStat={selectedBio?.extraStat}
         onClose={() => setSelectedBio(null)}
       />
+
+      {selectedTitle && (
+        <div
+          className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-black/75 backdrop-blur-md"
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setSelectedTitle(null)}
+        >
+          <div
+            className="relative w-full max-w-lg max-h-[88vh] flex flex-col rounded-3xl border border-yellow-400/40 bg-[#041024] text-white p-6 shadow-2xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setSelectedTitle(null)}
+              className="absolute right-4 top-4 rounded-full bg-white/10 p-1.5 text-slate-200 hover:bg-white/20 cursor-pointer"
+              aria-label="Cerrar detalle del título"
+            >
+              <X className="h-4 w-4" />
+            </button>
+
+            <div className="flex items-center gap-4 pr-8">
+              <div className="flex h-16 w-14 shrink-0 items-center justify-center rounded-2xl border border-yellow-400/35 bg-yellow-400/10">
+                <TrophyMiniature titleId={selectedTitle.id} />
+              </div>
+              <div>
+                <div className="text-[11px] font-bold uppercase tracking-wider text-yellow-300">
+                  {selectedTitle.scope} • {selectedTitle.type}
+                </div>
+                <h3 className="text-lg sm:text-xl font-black text-white leading-snug">
+                  {selectedTitle.name}
+                </h3>
+                <div className="text-xs text-slate-300 mt-0.5">
+                  {selectedTitle.count}{" "}
+                  {selectedTitle.count === 1 ? "conquista oficial" : "conquistas oficiales"} •{" "}
+                  {selectedTitle.years}
+                </div>
+              </div>
+            </div>
+
+            <div className="overflow-y-auto pr-1 space-y-2">
+              <div className="text-xs font-extrabold uppercase tracking-wider text-yellow-300">
+                Detalle de años conseguidos
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {selectedTitle.editions.map((edition, idx) => (
+                  <div
+                    key={`${selectedTitle.id}-${idx}`}
+                    className="flex items-center gap-2.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs text-slate-100"
+                  >
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-yellow-400/20 font-mono text-[10px] font-black text-yellow-300">
+                      {idx + 1}
+                    </span>
+                    <span className="font-semibold leading-snug">{edition}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="pt-1 flex justify-end">
+              <button
+                type="button"
+                onClick={() => {
+                  const origin =
+                    typeof window !== "undefined"
+                      ? window.location.origin
+                      : "https://www.bocamedesprolija.com.ar";
+                  const text = `🏆 *${selectedTitle.name}* (${selectedTitle.count} títulos de Boca Juniors)\n\n${selectedTitle.editions
+                    .map((ed, i) => `${i + 1}. ${ed}`)
+                    .join("\n")}\n\n💙💛 Mirá el palmarés completo en Boca me desprolija: ${origin}/#modulo-stats`;
+                  if (typeof window !== "undefined") {
+                    window.open(
+                      `https://wa.me/?text=${encodeURIComponent(text)}`,
+                      "_blank",
+                      "noopener,noreferrer"
+                    );
+                  }
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3.5 py-2 text-xs font-bold text-emerald-300 hover:bg-emerald-500/25 transition cursor-pointer"
+              >
+                <Share2 className="h-3.5 w-3.5" />
+                Compartir años por WhatsApp
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
