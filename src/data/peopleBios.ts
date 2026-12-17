@@ -243,6 +243,7 @@ export const PEOPLE_BIOS: Record<string, PersonBio> = {
   },
   "Juan Carlos Lorenzo": {
     name: "Juan Carlos Lorenzo",
+    avatar: "/images/idols/lorenzo.jpg",
     role: "Director Técnico • El Toto",
     era: "1976–1979 / 1987",
     bocaCareer:
@@ -272,6 +273,7 @@ export const PEOPLE_BIOS: Record<string, PersonBio> = {
   },
   "Mario Fortunato": {
     name: "Mario Fortunato",
+    avatar: "/images/idols/fortunato.jpg",
     role: "Director Técnico • Pionero Ganador",
     era: "1930–1936 / 1942 / 1946 / 1953–1956",
     bocaCareer:
@@ -299,6 +301,7 @@ export const PEOPLE_BIOS: Record<string, PersonBio> = {
   },
   "Carlos Navarro Montoya": {
     name: "Carlos Navarro Montoya",
+    avatar: "/images/idols/navarro-montoya.jpg",
     role: "Arquero • El Mono",
     era: "1988–1996",
     bocaCareer:
@@ -344,6 +347,7 @@ export const PEOPLE_BIOS: Record<string, PersonBio> = {
   },
   "Roberto Abbondanzieri": {
     name: "Roberto Abbondanzieri",
+    avatar: "/images/idols/abbondanzieri.jpg",
     role: "Arquero • El Pato",
     era: "1997–2006 / 2009–2010",
     bocaCareer:
@@ -353,6 +357,7 @@ export const PEOPLE_BIOS: Record<string, PersonBio> = {
   },
   "Miguel Ángel Russo": {
     name: "Miguel Ángel Russo",
+    avatar: "/images/idols/russo.jpg",
     role: "Director Técnico • Campeón de América 2007",
     era: "2007 / 2020–2021",
     bocaCareer:
@@ -371,6 +376,7 @@ export const PEOPLE_BIOS: Record<string, PersonBio> = {
   },
   "Óscar Washington Tabárez": {
     name: "Óscar Washington Tabárez",
+    avatar: "/images/idols/tabarez.jpg",
     role: "Director Técnico • El Maestro",
     era: "1991–1993 / 2002",
     bocaCareer:
