@@ -200,6 +200,7 @@ export const PEOPLE_BIOS: Record<string, PersonBio> = {
   },
   "Jaime Sarlanga": {
     name: "Jaime Sarlanga",
+    avatar: "/images/idols/sarlanga.jpg",
     role: "Centrodelantero • Piraña",
     era: "1940–1948",
     bocaCareer:
@@ -209,6 +210,7 @@ export const PEOPLE_BIOS: Record<string, PersonBio> = {
   },
   "Mario Boyé": {
     name: "Mario Boyé",
+    avatar: "/images/idols/boye.jpg",
     role: "Puntero Derecho • El Atómico",
     era: "1941–1949 / 1955",
     bocaCareer:
@@ -218,6 +220,7 @@ export const PEOPLE_BIOS: Record<string, PersonBio> = {
   },
   "Delfín Benítez Cáceres": {
     name: "Delfín Benítez Cáceres",
+    avatar: "/images/idols/benitez-caceres.jpg",
     role: "Delantero Paraguayo • El Machetero",
     era: "1932–1939",
     bocaCareer:
@@ -227,6 +230,7 @@ export const PEOPLE_BIOS: Record<string, PersonBio> = {
   },
   "Pío Corcuera": {
     name: "Pío Corcuera",
+    avatar: "/images/idols/corcuera.jpg",
     role: "Delantero • Goleador de los 40",
     era: "1941–1948",
     bocaCareer:
@@ -236,6 +240,7 @@ export const PEOPLE_BIOS: Record<string, PersonBio> = {
   },
   "Pedro Calomino": {
     name: "Pedro Calomino",
+    avatar: "/images/idols/calomino.jpg",
     role: "Wing Derecho • Primer Gran Ídolo",
     era: "1911–1924",
     bocaCareer:
