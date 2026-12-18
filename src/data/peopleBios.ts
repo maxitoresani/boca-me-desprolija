@@ -283,6 +283,7 @@ export const PEOPLE_BIOS: Record<string, PersonBio> = {
   },
   "Alfredo Di Stéfano": {
     name: "Alfredo Di Stéfano",
+    avatar: "/images/idols/di-stefano.jpg",
     role: "Director Técnico • La Saeta Rubia",
     era: "1969 / 1985",
     bocaCareer:
@@ -292,6 +293,7 @@ export const PEOPLE_BIOS: Record<string, PersonBio> = {
   },
   "Silvio Marzolini": {
     name: "Silvio Marzolini",
+    avatar: "/images/idols/marzolini.jpg",
     role: "Lateral Izquierdo y DT",
     era: "1960–1972 (Jug.) / 1981 / 1995 (DT)",
     bocaCareer:
@@ -320,6 +322,7 @@ export const PEOPLE_BIOS: Record<string, PersonBio> = {
   },
   "Rubén Suñé": {
     name: "Rubén Suñé",
+    avatar: "/images/idols/sune.jpg",
     role: "Volante Central • El Chapa",
     era: "1967–1972 / 1976–1980",
     bocaCareer:
@@ -329,6 +332,7 @@ export const PEOPLE_BIOS: Record<string, PersonBio> = {
   },
   "Natalio Pescia": {
     name: "Natalio Pescia",
+    avatar: "/images/idols/pescia.jpg",
     role: "Volante Izquierdo • Símbolo de la 12",
     era: "1942–1956",
     bocaCareer:
@@ -422,6 +426,7 @@ export const PEOPLE_BIOS: Record<string, PersonBio> = {
   },
   "Rolando Schiavi": {
     name: "Rolando Schiavi",
+    avatar: "/images/idols/schiavi.jpg",
     role: "Defensor Central • El Flaco",
     era: "2001–2005 / 2011–2012",
     bocaCareer:
@@ -431,6 +436,7 @@ export const PEOPLE_BIOS: Record<string, PersonBio> = {
   },
   "Marcelo Delgado": {
     name: "Marcelo Delgado",
+    avatar: "/images/idols/delgado.jpg",
     role: "Delantero • El Chelo",
     era: "2000–2003 / 2005–2006",
     bocaCareer:
