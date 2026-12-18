@@ -313,6 +313,7 @@ export const PEOPLE_BIOS: Record<string, PersonBio> = {
   },
   "Ernesto Lazzatti": {
     name: "Ernesto Lazzatti",
+    avatar: "/images/idols/lazzatti.jpg",
     role: "Volante Central • El Pibe de Oro",
     era: "1934–1947",
     bocaCareer:
@@ -332,7 +333,6 @@ export const PEOPLE_BIOS: Record<string, PersonBio> = {
   },
   "Natalio Pescia": {
     name: "Natalio Pescia",
-    avatar: "/images/idols/pescia.jpg",
     role: "Volante Izquierdo • Símbolo de la 12",
     era: "1942–1956",
     bocaCareer:
@@ -351,7 +351,6 @@ export const PEOPLE_BIOS: Record<string, PersonBio> = {
   },
   "Roberto Abbondanzieri": {
     name: "Roberto Abbondanzieri",
-    avatar: "/images/idols/abbondanzieri.jpg",
     role: "Arquero • El Pato",
     era: "1997–2006 / 2009–2010",
     bocaCareer:
@@ -371,6 +370,7 @@ export const PEOPLE_BIOS: Record<string, PersonBio> = {
   },
   "Julio César Falcioni": {
     name: "Julio César Falcioni",
+    avatar: "/images/idols/falcioni.jpg",
     role: "Director Técnico",
     era: "2011–2012",
     bocaCareer:
@@ -417,6 +417,7 @@ export const PEOPLE_BIOS: Record<string, PersonBio> = {
   },
   "José María Calvo": {
     name: "José María Calvo",
+    avatar: "/images/idols/calvo.jpg",
     role: "Defensor • El Pampa",
     era: "2000–2011",
     bocaCareer:
