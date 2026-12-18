@@ -190,6 +190,7 @@ export const PEOPLE_BIOS: Record<string, PersonBio> = {
   },
   "Domingo Tarasconi": {
     name: "Domingo Tarasconi",
+    avatar: "/images/idols/tarasconi.jpg",
     role: "Delantero • Goleador de los años 20",
     era: "1922–1932",
     bocaCareer:
@@ -334,7 +335,6 @@ export const PEOPLE_BIOS: Record<string, PersonBio> = {
   },
   "Natalio Pescia": {
     name: "Natalio Pescia",
-    avatar: "/images/idols/pescia.jpg",
     role: "Volante Izquierdo • Símbolo de la 12",
     era: "1942–1956",
     bocaCareer:
