@@ -350,6 +350,7 @@ export const PEOPLE_BIOS: Record<string, PersonBio> = {
   },
   "Rogelio Domínguez": {
     name: "Rogelio Domínguez",
+    avatar: "/images/idols/rogelio-dominguez.jpg",
     role: "Director Técnico",
     era: "1973–1975",
     bocaCareer:
@@ -399,6 +400,7 @@ export const PEOPLE_BIOS: Record<string, PersonBio> = {
   },
   "Alfredo Garasini": {
     name: "Alfredo Garasini",
+    avatar: "/images/idols/garasini.jpg",
     role: "Delantero y Director Técnico",
     era: "1916–1928 (Jug.) / 1943–1946 (DT)",
     bocaCareer:
@@ -408,6 +410,7 @@ export const PEOPLE_BIOS: Record<string, PersonBio> = {
   },
   "José D'Amico": {
     name: "José D'Amico",
+    avatar: "/images/idols/damico.jpg",
     role: "Director Técnico",
     era: "1960–1963 / 1968",
     bocaCareer:
@@ -417,6 +420,7 @@ export const PEOPLE_BIOS: Record<string, PersonBio> = {
   },
   "Bernardo Gandulla": {
     name: "Bernardo Gandulla",
+    avatar: "/images/idols/gandulla.jpg",
     role: "Delantero y Director Técnico",
     era: "1940–1943 (Jug.) / 1957–1958 (DT)",
     bocaCareer:
