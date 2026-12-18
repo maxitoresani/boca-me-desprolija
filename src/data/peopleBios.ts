@@ -285,7 +285,6 @@ export const PEOPLE_BIOS: Record<string, PersonBio> = {
   },
   "Alfredo Di Stéfano": {
     name: "Alfredo Di Stéfano",
-    avatar: "/images/idols/di-stefano.jpg",
     role: "Director Técnico • La Saeta Rubia",
     era: "1969 / 1985",
     bocaCareer:
@@ -335,6 +334,7 @@ export const PEOPLE_BIOS: Record<string, PersonBio> = {
   },
   "Natalio Pescia": {
     name: "Natalio Pescia",
+    avatar: "/images/idols/pescia.jpg",
     role: "Volante Izquierdo • Símbolo de la 12",
     era: "1942–1956",
     bocaCareer:
