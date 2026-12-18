@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { CalendarClock, Clock, MapPin } from "lucide-react";
+import { Calendar, CalendarClock, ChevronRight, Clock, MapPin } from "lucide-react";
 import { useAppPreferences } from "./ThemeProvider";
 
 function getRemaining(targetMs: number) {
@@ -13,9 +13,29 @@ function getRemaining(targetMs: number) {
   return { days, hours, minutes, seconds };
 }
 
-export function CountdownBanner() {
+function formatMatchDate(isoDate?: string): string {
+  if (!isoDate) return "";
+  const date = new Date(isoDate);
+  if (Number.isNaN(date.getTime())) return "";
+  const datePart = new Intl.DateTimeFormat("es-AR", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    timeZone: "America/Argentina/Buenos_Aires",
+  }).format(date);
+  const timePart = new Intl.DateTimeFormat("es-AR", {
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+    timeZone: "America/Argentina/Buenos_Aires",
+  }).format(date);
+  return `${datePart} • ${timePart} hs`;
+}
+
+export function CountdownBanner({ onClick }: { onClick?: () => void }) {
   const { nextMatchConfig } = useAppPreferences();
   const targetMs = nextMatchConfig.isoDate ? new Date(nextMatchConfig.isoDate).getTime() : 0;
+  const formattedDate = formatMatchDate(nextMatchConfig.isoDate);
   const [time, setTime] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
 
   useEffect(() => {
@@ -37,7 +57,23 @@ export function CountdownBanner() {
   return (
     <div
       id="modulo-countdown"
-      className="relative overflow-hidden rounded-2xl border border-yellow-400/35 shadow-xl"
+      role={onClick ? "button" : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onClick={onClick}
+      onKeyDown={
+        onClick
+          ? (e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onClick();
+              }
+            }
+          : undefined
+      }
+      title={onClick ? "Ir al Fixture y Resultados" : undefined}
+      className={`group relative overflow-hidden rounded-2xl border border-yellow-400/35 shadow-xl transition ${
+        onClick ? "cursor-pointer hover:border-yellow-400/80 hover:brightness-105" : ""
+      }`}
     >
       <div
         className="absolute inset-0 bg-cover bg-center"
@@ -46,10 +82,17 @@ export function CountdownBanner() {
       <div className="absolute inset-0" style={{ background: "var(--hero-overlay)" }} />
 
       <div className="relative z-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 sm:p-5">
-        <div className="space-y-1">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-yellow-400/20 border border-yellow-400/40 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-yellow-300">
-            <CalendarClock className="h-3 w-3" />
-            Próximo Partido
+        <div className="space-y-1.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-yellow-400/20 border border-yellow-400/40 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-yellow-300">
+              <CalendarClock className="h-3 w-3" />
+              Próximo Partido
+            </div>
+            {onClick && (
+              <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-yellow-300/90 group-hover:text-yellow-200 transition">
+                Ver fixture <ChevronRight className="h-3 w-3" />
+              </span>
+            )}
           </div>
 
           {nextMatchConfig.confirmed && targetMs > 0 ? (
@@ -57,6 +100,12 @@ export function CountdownBanner() {
               <h2 className="text-base sm:text-lg font-black tracking-tight text-white">
                 Boca vs. {nextMatchConfig.rival}
               </h2>
+              {formattedDate && (
+                <div className="flex items-center gap-1.5 text-[11px] font-bold text-yellow-300">
+                  <Calendar className="h-3.5 w-3.5 shrink-0" />
+                  <span>{formattedDate}</span>
+                </div>
+              )}
               <div className="flex items-center gap-1.5 text-[11px] text-slate-200">
                 <MapPin className="h-3.5 w-3.5 text-yellow-400 shrink-0" />
                 <span>

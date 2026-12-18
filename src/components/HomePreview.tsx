@@ -379,7 +379,20 @@ export function HomePreview() {
 
         <div className="lg:col-span-6 flex flex-col justify-between gap-4">
           <TopSupportBar />
-          {enabledModules.countdown && <CountdownBanner />}
+          {enabledModules.countdown && (
+            <CountdownBanner
+              onClick={() => {
+                setExpandedCard("fixture");
+                setMatchTab("upcoming");
+                setTimeout(() => {
+                  document.getElementById("modulo-fixture")?.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start",
+                  });
+                }, 80);
+              }}
+            />
+          )}
         </div>
       </section>
 
@@ -572,6 +585,7 @@ export function HomePreview() {
             return (
               <div
                 key={mod.key}
+                id={`modulo-${mod.key}`}
                 className={`relative overflow-hidden rounded-3xl border shadow-lg transition-all duration-300 ${
                   isExpanded
                     ? "sm:col-span-2 lg:col-span-3 border-yellow-400 ring-2 ring-yellow-400/40 boca-glass"
