@@ -290,6 +290,7 @@ export const PEOPLE_BIOS: Record<string, PersonBio> = {
   },
   "Alfredo Di Stéfano": {
     name: "Alfredo Di Stéfano",
+    avatar: "/images/idols/di-stefano.jpg",
     role: "Director Técnico • La Saeta Rubia",
     era: "1969 / 1985",
     bocaCareer:
