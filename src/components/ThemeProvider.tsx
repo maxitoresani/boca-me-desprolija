@@ -27,6 +27,7 @@ export interface NextMatchConfig {
   competition: string;
   stadium: string;
   isoDate: string;
+  timeLabel?: string;
 }
 
 function getDefaultNextMatchFromFixture(): NextMatchConfig {
@@ -49,6 +50,7 @@ function getDefaultNextMatchFromFixture(): NextMatchConfig {
     competition: next.competition,
     stadium: next.stadium,
     isoDate: next.isoDate || "",
+    timeLabel: next.timeLabel,
   };
 }
 

@@ -13,7 +13,7 @@ function getRemaining(targetMs: number) {
   return { days, hours, minutes, seconds };
 }
 
-function formatMatchDate(isoDate?: string): string {
+function formatMatchDate(isoDate?: string, timeLabel?: string): string {
   if (!isoDate) return "";
   const date = new Date(isoDate);
   if (Number.isNaN(date.getTime())) return "";
@@ -23,6 +23,9 @@ function formatMatchDate(isoDate?: string): string {
     year: "numeric",
     timeZone: "America/Argentina/Buenos_Aires",
   }).format(date);
+  if (timeLabel && /confirmar/i.test(timeLabel)) {
+    return `${datePart} • ${timeLabel}`;
+  }
   const timePart = new Intl.DateTimeFormat("es-AR", {
     hour: "2-digit",
     minute: "2-digit",
@@ -35,7 +38,7 @@ function formatMatchDate(isoDate?: string): string {
 export function CountdownBanner({ onClick }: { onClick?: () => void }) {
   const { nextMatchConfig } = useAppPreferences();
   const targetMs = nextMatchConfig.isoDate ? new Date(nextMatchConfig.isoDate).getTime() : 0;
-  const formattedDate = formatMatchDate(nextMatchConfig.isoDate);
+  const formattedDate = formatMatchDate(nextMatchConfig.isoDate, nextMatchConfig.timeLabel);
   const [time, setTime] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
 
   useEffect(() => {
