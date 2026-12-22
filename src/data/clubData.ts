@@ -59,7 +59,7 @@ export const FIXTURE_MATCHES: FixtureMatch[] = [
   {
     id: "apertura-2027-f02",
     competition: "Torneo Apertura",
-    dateLabel: "Fecha 2 • Fin de semana",
+    dateLabel: "Fecha 2 • 31/01/2027",
     timeLabel: "Día y horario a confirmar",
     homeTeam: "Boca Juniors",
     awayTeam: "Talleres",
@@ -70,13 +70,24 @@ export const FIXTURE_MATCHES: FixtureMatch[] = [
   {
     id: "apertura-2027-f03",
     competition: "Torneo Apertura",
-    dateLabel: "Fecha 3 • Fin de semana",
+    dateLabel: "Fecha 3 • 07/02/2027",
     timeLabel: "Día y horario a confirmar",
     homeTeam: "Boca Juniors",
     awayTeam: "San Lorenzo",
     stadium: "La Bombonera",
     status: "upcoming",
     isHomeBoca: true,
+  },
+  {
+    id: "apertura-2027-f04",
+    competition: "Torneo Apertura",
+    dateLabel: "Fecha 4 • 14/02/2027",
+    timeLabel: "Día y horario a confirmar",
+    homeTeam: "Barracas Central",
+    awayTeam: "Boca Juniors",
+    stadium: "Estadio Claudio Tapia",
+    status: "upcoming",
+    isHomeBoca: false,
   },
   {
     id: "recopa-ida-2027",
@@ -91,6 +102,17 @@ export const FIXTURE_MATCHES: FixtureMatch[] = [
     isoDate: "2027-02-18T21:00:00-03:00",
   },
   {
+    id: "apertura-2027-f05",
+    competition: "Torneo Apertura",
+    dateLabel: "Fecha 5 • 21/02/2027",
+    timeLabel: "Día y horario a confirmar",
+    homeTeam: "Sarmiento",
+    awayTeam: "Boca Juniors",
+    stadium: "Estadio Eva Perón",
+    status: "upcoming",
+    isHomeBoca: false,
+  },
+  {
     id: "recopa-vuelta-2027",
     competition: "Recopa Sudamericana",
     dateLabel: "25/02/2027",
@@ -103,31 +125,9 @@ export const FIXTURE_MATCHES: FixtureMatch[] = [
     isoDate: "2027-02-25T21:00:00-03:00",
   },
   {
-    id: "apertura-2027-f04",
-    competition: "Torneo Apertura",
-    dateLabel: "Fecha 4 • Fin de semana",
-    timeLabel: "Día y horario a confirmar",
-    homeTeam: "Barracas Central",
-    awayTeam: "Boca Juniors",
-    stadium: "Estadio Claudio Tapia",
-    status: "upcoming",
-    isHomeBoca: false,
-  },
-  {
-    id: "apertura-2027-f05",
-    competition: "Torneo Apertura",
-    dateLabel: "Fecha 5 • Fin de semana",
-    timeLabel: "Día y horario a confirmar",
-    homeTeam: "Sarmiento",
-    awayTeam: "Boca Juniors",
-    stadium: "Estadio Eva Perón",
-    status: "upcoming",
-    isHomeBoca: false,
-  },
-  {
     id: "apertura-2027-f06",
     competition: "Torneo Apertura",
-    dateLabel: "Fecha 6 • Fin de semana",
+    dateLabel: "Fecha 6 • 28/02/2027",
     timeLabel: "Día y horario a confirmar",
     homeTeam: "Boca Juniors",
     awayTeam: "Atlético Tucumán",
@@ -138,7 +138,7 @@ export const FIXTURE_MATCHES: FixtureMatch[] = [
   {
     id: "apertura-2027-f07",
     competition: "Torneo Apertura",
-    dateLabel: "Fecha 7 • Fin de semana",
+    dateLabel: "Fecha 7 • 07/03/2027",
     timeLabel: "Día y horario a confirmar",
     homeTeam: "Boca Juniors",
     awayTeam: "Newell's Old Boys",
@@ -149,7 +149,7 @@ export const FIXTURE_MATCHES: FixtureMatch[] = [
   {
     id: "apertura-2027-f08",
     competition: "Torneo Apertura",
-    dateLabel: "Fecha 8 • Fin de semana",
+    dateLabel: "Fecha 8 • 14/03/2027",
     timeLabel: "Día y horario a confirmar",
     homeTeam: "Lanús",
     awayTeam: "Boca Juniors",
@@ -160,7 +160,7 @@ export const FIXTURE_MATCHES: FixtureMatch[] = [
   {
     id: "apertura-2027-f09",
     competition: "Torneo Apertura",
-    dateLabel: "Fecha 9 • Fin de semana",
+    dateLabel: "Fecha 9 • 21/03/2027",
     timeLabel: "Día y horario a confirmar",
     homeTeam: "Instituto",
     awayTeam: "Boca Juniors",
@@ -182,7 +182,7 @@ export const FIXTURE_MATCHES: FixtureMatch[] = [
   {
     id: "apertura-2027-f11",
     competition: "Torneo Apertura",
-    dateLabel: "Fecha 11 • Fin de semana",
+    dateLabel: "Fecha 11 • 11/04/2027",
     timeLabel: "Día y horario a confirmar",
     homeTeam: "Boca Juniors",
     awayTeam: "Independiente",
@@ -193,7 +193,7 @@ export const FIXTURE_MATCHES: FixtureMatch[] = [
   {
     id: "apertura-2027-f12",
     competition: "Torneo Apertura",
-    dateLabel: "Fecha 12 • Fin de semana",
+    dateLabel: "Fecha 12 • 18/04/2027",
     timeLabel: "Día y horario a confirmar",
     homeTeam: "Platense",
     awayTeam: "Boca Juniors",
@@ -204,7 +204,7 @@ export const FIXTURE_MATCHES: FixtureMatch[] = [
   {
     id: "apertura-2027-f13",
     competition: "Torneo Apertura",
-    dateLabel: "Fecha 13 • Fin de semana",
+    dateLabel: "Fecha 13 • 25/04/2027",
     timeLabel: "Día y horario a confirmar",
     homeTeam: "Boca Juniors",
     awayTeam: "Vélez Sarsfield",
@@ -215,7 +215,7 @@ export const FIXTURE_MATCHES: FixtureMatch[] = [
   {
     id: "apertura-2027-f14",
     competition: "Torneo Apertura",
-    dateLabel: "Fecha 14 • Fin de semana",
+    dateLabel: "Fecha 14 • 02/05/2027",
     timeLabel: "Día y horario a confirmar",
     homeTeam: "Independiente Rivadavia",
     awayTeam: "Boca Juniors",
@@ -226,7 +226,7 @@ export const FIXTURE_MATCHES: FixtureMatch[] = [
   {
     id: "apertura-2027-f15",
     competition: "Torneo Apertura",
-    dateLabel: "Fecha 15 • Fin de semana",
+    dateLabel: "Fecha 15 • 09/05/2027",
     timeLabel: "Día y horario a confirmar",
     homeTeam: "Boca Juniors",
     awayTeam: "Deportivo Madryn",
@@ -237,7 +237,7 @@ export const FIXTURE_MATCHES: FixtureMatch[] = [
   {
     id: "clausura-2027-f16",
     competition: "Torneo Clausura",
-    dateLabel: "Fecha 16 • Fin de semana",
+    dateLabel: "Fecha 16 • 04/07/2027",
     timeLabel: "Día y horario a confirmar",
     homeTeam: "Boca Juniors",
     awayTeam: "Gimnasia LP",
@@ -248,7 +248,7 @@ export const FIXTURE_MATCHES: FixtureMatch[] = [
   {
     id: "clausura-2027-f17",
     competition: "Torneo Clausura",
-    dateLabel: "Fecha 17 • Fin de semana",
+    dateLabel: "Fecha 17 • 11/07/2027",
     timeLabel: "Día y horario a confirmar",
     homeTeam: "Belgrano",
     awayTeam: "Boca Juniors",
@@ -259,7 +259,7 @@ export const FIXTURE_MATCHES: FixtureMatch[] = [
   {
     id: "clausura-2027-f18",
     competition: "Torneo Clausura",
-    dateLabel: "Fecha 18 • Fin de semana",
+    dateLabel: "Fecha 18 • 18/07/2027",
     timeLabel: "Día y horario a confirmar",
     homeTeam: "Huracán",
     awayTeam: "Boca Juniors",
@@ -270,7 +270,7 @@ export const FIXTURE_MATCHES: FixtureMatch[] = [
   {
     id: "clausura-2027-f19",
     competition: "Torneo Clausura",
-    dateLabel: "Fecha 19 • Fin de semana",
+    dateLabel: "Fecha 19 • 25/07/2027",
     timeLabel: "Día y horario a confirmar",
     homeTeam: "Boca Juniors",
     awayTeam: "Deportivo Riestra",
@@ -281,7 +281,7 @@ export const FIXTURE_MATCHES: FixtureMatch[] = [
   {
     id: "clausura-2027-f20",
     competition: "Torneo Clausura",
-    dateLabel: "Fecha 20 • Fin de semana",
+    dateLabel: "Fecha 20 • 01/08/2027",
     timeLabel: "Día y horario a confirmar",
     homeTeam: "Boca Juniors",
     awayTeam: "Defensa y Justicia",
@@ -292,7 +292,7 @@ export const FIXTURE_MATCHES: FixtureMatch[] = [
   {
     id: "clausura-2027-f21",
     competition: "Torneo Clausura",
-    dateLabel: "Fecha 21 • Fin de semana",
+    dateLabel: "Fecha 21 • 15/08/2027",
     timeLabel: "Día y horario a confirmar",
     homeTeam: "Central Córdoba",
     awayTeam: "Boca Juniors",
@@ -303,7 +303,7 @@ export const FIXTURE_MATCHES: FixtureMatch[] = [
   {
     id: "clausura-2027-f22",
     competition: "Torneo Clausura",
-    dateLabel: "Fecha 22 • Fin de semana",
+    dateLabel: "Fecha 22 • 22/08/2027",
     timeLabel: "Día y horario a confirmar",
     homeTeam: "Rosario Central",
     awayTeam: "Boca Juniors",
@@ -314,7 +314,7 @@ export const FIXTURE_MATCHES: FixtureMatch[] = [
   {
     id: "clausura-2027-f23",
     competition: "Torneo Clausura",
-    dateLabel: "Fecha 23 • Fin de semana",
+    dateLabel: "Fecha 23 • 29/08/2027",
     timeLabel: "Día y horario a confirmar",
     homeTeam: "Boca Juniors",
     awayTeam: "Banfield",
@@ -325,7 +325,7 @@ export const FIXTURE_MATCHES: FixtureMatch[] = [
   {
     id: "clausura-2027-f24",
     competition: "Torneo Clausura",
-    dateLabel: "Fecha 24 • Fin de semana",
+    dateLabel: "Fecha 24 • 05/09/2027",
     timeLabel: "Día y horario a confirmar",
     homeTeam: "Unión",
     awayTeam: "Boca Juniors",
@@ -336,7 +336,7 @@ export const FIXTURE_MATCHES: FixtureMatch[] = [
   {
     id: "clausura-2027-f25",
     competition: "Torneo Clausura",
-    dateLabel: "Fecha 25 • Fin de semana",
+    dateLabel: "Fecha 25 • 12/09/2027",
     timeLabel: "Día y horario a confirmar",
     homeTeam: "River Plate",
     awayTeam: "Boca Juniors",
@@ -347,7 +347,7 @@ export const FIXTURE_MATCHES: FixtureMatch[] = [
   {
     id: "clausura-2027-f26",
     competition: "Torneo Clausura",
-    dateLabel: "Fecha 26 • Fin de semana",
+    dateLabel: "Fecha 26 • 19/09/2027",
     timeLabel: "Día y horario a confirmar",
     homeTeam: "Boca Juniors",
     awayTeam: "Racing Club",
@@ -358,7 +358,7 @@ export const FIXTURE_MATCHES: FixtureMatch[] = [
   {
     id: "clausura-2027-f27",
     competition: "Torneo Clausura",
-    dateLabel: "Fecha 27 • Fin de semana",
+    dateLabel: "Fecha 27 • 10/10/2027",
     timeLabel: "Día y horario a confirmar",
     homeTeam: "Argentinos Juniors",
     awayTeam: "Boca Juniors",
@@ -369,7 +369,7 @@ export const FIXTURE_MATCHES: FixtureMatch[] = [
   {
     id: "clausura-2027-f28",
     competition: "Torneo Clausura",
-    dateLabel: "Fecha 28 • Fin de semana",
+    dateLabel: "Fecha 28 • 17/10/2027",
     timeLabel: "Día y horario a confirmar",
     homeTeam: "Boca Juniors",
     awayTeam: "Tigre",
@@ -380,7 +380,7 @@ export const FIXTURE_MATCHES: FixtureMatch[] = [
   {
     id: "clausura-2027-f29",
     competition: "Torneo Clausura",
-    dateLabel: "Fecha 29 • Fin de semana",
+    dateLabel: "Fecha 29 • 31/10/2027",
     timeLabel: "Día y horario a confirmar",
     homeTeam: "Gimnasia (M)",
     awayTeam: "Boca Juniors",
@@ -391,7 +391,7 @@ export const FIXTURE_MATCHES: FixtureMatch[] = [
   {
     id: "clausura-2027-f30",
     competition: "Torneo Clausura",
-    dateLabel: "Fecha 30 • Fin de semana",
+    dateLabel: "Fecha 30 • 07/11/2027",
     timeLabel: "Día y horario a confirmar",
     homeTeam: "Boca Juniors",
     awayTeam: "Godoy Cruz",
