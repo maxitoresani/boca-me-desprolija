@@ -262,8 +262,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       } else if (localStorage.getItem("bmd_subscriber") === "1") {
         setIsSubscriber(true);
       }
-      const seenManifesto = localStorage.getItem("bmd_seen_manifesto");
-      if (forceManifesto || !seenManifesto) {
+      if (forceManifesto) {
         setManifestoOpen(true);
       }
 
