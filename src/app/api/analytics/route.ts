@@ -12,6 +12,7 @@ export interface AnalyticsSummary {
     aiQuestions: number;
     supportClicks: number;
     pollVotes: number;
+    audioPlays?: number;
   };
   updatedAt: string;
 }
@@ -27,6 +28,7 @@ const DEFAULT_ANALYTICS: AnalyticsSummary = {
     aiQuestions: 0,
     supportClicks: 0,
     pollVotes: 0,
+    audioPlays: 0,
   },
   updatedAt: new Date().toISOString(),
 };
@@ -50,7 +52,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = (await req.json().catch(() => ({}))) as {
-      type?: "pageview" | "whatsapp_audio" | "ai_question" | "support_click" | "poll_vote";
+      type?: "pageview" | "whatsapp_audio" | "ai_question" | "support_click" | "poll_vote" | "audio_play";
       referrer?: string;
     };
 
@@ -120,6 +122,8 @@ export async function POST(req: NextRequest) {
       prev.events.supportClicks += 1;
     } else if (kind === "poll_vote") {
       prev.events.pollVotes += 1;
+    } else if (kind === "audio_play") {
+      prev.events.audioPlays = (prev.events.audioPlays || 0) + 1;
     }
 
     prev.updatedAt = new Date().toISOString();

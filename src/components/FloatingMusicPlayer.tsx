@@ -1,13 +1,23 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Music, X } from "lucide-react";
+import { trackAnalyticsEvent } from "@/lib/trackAnalytics";
 import { useAppPreferences } from "./ThemeProvider";
 import { MusicPlayerPanel } from "./modules/MusicPlayerPanel";
 
 export function FloatingMusicPlayer() {
   const { enabledModules } = useAppPreferences();
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const onOpenMusic = () => {
+      setOpen(true);
+      trackAnalyticsEvent("audio_play");
+    };
+    window.addEventListener("bmd-open-music", onOpenMusic);
+    return () => window.removeEventListener("bmd-open-music", onOpenMusic);
+  }, []);
 
   if (!enabledModules.music) return null;
 
@@ -42,7 +52,11 @@ export function FloatingMusicPlayer() {
 
       {/* Floating Launcher Button on bottom-left */}
       <button
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => {
+          const next = !open;
+          setOpen(next);
+          if (next) trackAnalyticsEvent("audio_play");
+        }}
         className="group flex items-center gap-2 rounded-full p-1 pr-3.5 bg-[#041024]/90 border border-yellow-400/50 shadow-2xl backdrop-blur transition hover:scale-105 cursor-pointer"
         aria-label="Abrir reproductor de música"
       >

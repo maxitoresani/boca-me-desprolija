@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { BarChart3, Check, Flame, Lock, Medal, Trophy } from "lucide-react";
 import { FIXTURE_MATCHES } from "@/data/clubData";
+import { trackAnalyticsEvent } from "@/lib/trackAnalytics";
 import { useAppPreferences } from "../ThemeProvider";
 
 function getOrCreateVoterId(userEmail: string | null): string {
@@ -86,6 +87,7 @@ export function FanPollsSection() {
       };
       if (res.ok && json.polls) {
         setCommunityPolls(json.polls);
+        trackAnalyticsEvent("poll_vote");
       } else {
         setPollError(json.error || "No se pudo registrar el voto.");
       }

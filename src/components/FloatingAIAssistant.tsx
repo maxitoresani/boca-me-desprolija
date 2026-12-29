@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Bot, CheckCircle2, Image as ImageIcon, Mail, Send, Sliders, X } from "lucide-react";
+import { trackAnalyticsEvent } from "@/lib/trackAnalytics";
 import { AiIconPreset, useAppPreferences } from "./ThemeProvider";
 
 interface ChatMsg {
@@ -116,9 +117,6 @@ export function FloatingAIAssistant() {
     },
   ]);
   const [input, setInput] = useState("");
-
-  if (!enabledModules.ai_assistant) return null;
-
   const freeUsed = messages.filter((m) => m.role === "user").length;
   const freeLimit = isSubscriber ? 50 : 3;
 
@@ -126,6 +124,7 @@ export function FloatingAIAssistant() {
     const query = (textToSend ?? input).trim();
     if (!query || freeUsed >= freeLimit || loading) return;
 
+    trackAnalyticsEvent("ai_question");
     setMessages((prev) => [...prev, { role: "user", text: query }]);
     if (!textToSend) setInput("");
     setLoading(true);
@@ -145,6 +144,22 @@ export function FloatingAIAssistant() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    const onAskBot = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ question?: string }>).detail;
+      setOpen(true);
+      setContactMode(false);
+      if (detail?.question) {
+        handleSend(detail.question);
+      }
+    };
+    window.addEventListener("bmd-ask-bot", onAskBot);
+    return () => window.removeEventListener("bmd-ask-bot", onAskBot);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [freeUsed, freeLimit, loading]);
+
+  if (!enabledModules.ai_assistant) return null;
 
   const handleSendToTelegram = async (e: React.FormEvent) => {
     e.preventDefault();

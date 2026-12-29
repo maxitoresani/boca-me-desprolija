@@ -36,6 +36,7 @@ import {
 } from "@/data/clubData";
 import { AUDIO_QUOTES } from "@/data/cultureData";
 import { shareAudioToWhatsApp } from "@/lib/shareAudio";
+import { trackAnalyticsEvent } from "@/lib/trackAnalytics";
 import { useAppPreferences } from "./ThemeProvider";
 import { CountdownBanner } from "./CountdownBanner";
 import { TopSupportBar } from "./modules/TopSupportBar";
@@ -172,6 +173,9 @@ export function HomePreview() {
       : liveQuotes.filter((q) => q.platform === quotePlatform);
 
   const matches = FIXTURE_MATCHES.filter((m) => m.status === matchTab);
+  const featuredAudio =
+    AUDIO_QUOTES.find((q) => q.id === "basile-cerrar-el-estadio") ?? AUDIO_QUOTES[0];
+  const isFeaturedPlaying = featuredAudio ? playingAudioQuoteId === featuredAudio.id : false;
   const players =
     posFilter === "Todos"
       ? SQUAD_PLAYERS
@@ -568,7 +572,136 @@ export function HomePreview() {
         </section>
       )}
 
-      {/* FILA 3: Tarjetas que se expanden IN-PLACE desde donde están */}
+      {/* FILA 2.5: Acceso Rápido — Audio del Día + Bot IA + Encuesta visible arriba */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        {featuredAudio && enabledModules.audio_quotes && (
+          <div className="lg:col-span-6 rounded-3xl border border-yellow-400/35 boca-glass p-5 shadow-xl flex flex-col justify-between gap-3">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl boca-gold-gradient text-[#041024]">
+                  <Volume2 className="h-5 w-5" />
+                </div>
+                <div>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-yellow-300">
+                    Audio del Día • Voces Eternas
+                  </span>
+                  <h3 className="text-sm sm:text-base font-extrabold text-[var(--text-primary)]">
+                    {featuredAudio.speaker} — {featuredAudio.title}
+                  </h3>
+                </div>
+              </div>
+              {enabledModules.music && (
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new CustomEvent("bmd-open-music"))}
+                  className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-yellow-400/35 bg-yellow-400/10 px-2.5 py-1.5 text-[11px] font-bold text-yellow-300 hover:bg-yellow-400/20 cursor-pointer"
+                >
+                  <Music className="h-3.5 w-3.5" />
+                  Música La 12
+                </button>
+              )}
+            </div>
+
+            <p className="text-xs italic text-[var(--text-secondary)] border-l-2 border-yellow-400 pl-3">
+              “{featuredAudio.transcript}”
+            </p>
+
+            {isFeaturedPlaying && featuredAudio.audioUrl && (
+              <audio controls autoPlay className="w-full h-9">
+                <source src={featuredAudio.audioUrl} type="audio/mpeg" />
+              </audio>
+            )}
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  const nextId = isFeaturedPlaying ? null : featuredAudio.id;
+                  setPlayingAudioQuoteId(nextId);
+                  if (nextId) trackAnalyticsEvent("audio_play");
+                }}
+                className="boca-gold-gradient inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-extrabold text-[#041024] cursor-pointer"
+              >
+                <Volume2 className="h-3.5 w-3.5" />
+                {isFeaturedPlaying ? "Cerrar audio" : "Escuchar ahora"}
+              </button>
+              <button
+                type="button"
+                onClick={() => shareAudioToWhatsApp(featuredAudio)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-2 text-xs font-bold text-emerald-300 hover:bg-emerald-500/25 cursor-pointer"
+              >
+                <Share2 className="h-3.5 w-3.5" />
+                Mandar por WhatsApp
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setExpandedCard("audio_quotes");
+                  setTimeout(() => {
+                    document.getElementById("modulo-audio_quotes")?.scrollIntoView({
+                      behavior: "smooth",
+                      block: "start",
+                    });
+                  }, 80);
+                }}
+                className="text-[11px] font-semibold text-[var(--accent-gold)] hover:underline cursor-pointer ml-auto"
+              >
+                Ver todos los audios →
+              </button>
+            </div>
+          </div>
+        )}
+
+        {enabledModules.ai_assistant && (
+          <div
+            className={`${
+              featuredAudio && enabledModules.audio_quotes ? "lg:col-span-6" : "lg:col-span-12"
+            } rounded-3xl border border-[var(--border-subtle)] boca-glass p-5 shadow-xl flex flex-col justify-between gap-3`}
+          >
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-yellow-400/15 text-[var(--accent-gold)]">
+                <Bot className="h-5 w-5" />
+              </div>
+              <div>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-yellow-300">
+                  Asistente IA Bostero
+                </span>
+                <h3 className="text-sm sm:text-base font-extrabold text-[var(--text-primary)]">
+                  Preguntale lo que quieras sobre Boca
+                </h3>
+              </div>
+            </div>
+
+            <p className="text-xs text-[var(--text-muted)]">
+              Tocá una pregunta rápida para probar el Bot ahora mismo o abrí el chat para consultarle sobre copas, ídolos o fixture:
+            </p>
+
+            <div className="flex flex-wrap gap-2">
+              {[
+                "¿Cuántos títulos tiene Boca?",
+                "¿Cuándo juega Boca con River?",
+                "¿Quién es el máximo goleador?",
+              ].map((q) => (
+                <button
+                  key={q}
+                  type="button"
+                  onClick={() =>
+                    window.dispatchEvent(new CustomEvent("bmd-ask-bot", { detail: { question: q } }))
+                  }
+                  className="rounded-xl border border-yellow-400/35 bg-yellow-400/10 px-3 py-1.5 text-[11px] font-bold text-yellow-200 hover:bg-yellow-400 hover:text-[#041024] transition cursor-pointer"
+                >
+                  {q}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* FILA 3: Encuesta Bostera visible arriba */}
+      <FanPollsSection />
+
+      {/* FILA 4: Tarjetas que se expanden IN-PLACE desde donde están */}
       <section id="modulos-grid" className="space-y-4">
         <div>
           <h2 className="text-lg sm:text-xl font-extrabold text-[var(--text-primary)]">
@@ -906,9 +1039,11 @@ export function HomePreview() {
                                     <div className="flex flex-col sm:flex-row gap-1.5 shrink-0">
                                       <button
                                         type="button"
-                                        onClick={() =>
-                                          setPlayingAudioQuoteId(isQuotePlaying ? null : aq.id)
-                                        }
+                                        onClick={() => {
+                                          const nextId = isQuotePlaying ? null : aq.id;
+                                          setPlayingAudioQuoteId(nextId);
+                                          if (nextId) trackAnalyticsEvent("audio_play");
+                                        }}
                                         className="boca-gold-gradient inline-flex shrink-0 items-center justify-center gap-1 rounded-xl px-3 py-1.5 text-[11px] font-extrabold text-[#041024] cursor-pointer"
                                       >
                                         <Volume2 className="h-3.5 w-3.5" />
@@ -1012,9 +1147,6 @@ export function HomePreview() {
           })}
         </div>
       </section>
-
-      {/* FILA 4: Interacción con el Hincha — Encuestas & Rankings */}
-      <FanPollsSection />
     </main>
   );
 }

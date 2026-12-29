@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { Globe, HeartHandshake, Sparkles } from "lucide-react";
+import { trackAnalyticsEvent } from "@/lib/trackAnalytics";
 import { useAppPreferences } from "../ThemeProvider";
 
 export function TopSupportBar() {
@@ -17,6 +18,7 @@ export function TopSupportBar() {
   if (!enabledModules.support) return null;
 
   const handleCheckout = async (type: "subscription" | "donation") => {
+    trackAnalyticsEvent("support_click");
     setLoadingType(type);
     setFeedback(null);
     try {
