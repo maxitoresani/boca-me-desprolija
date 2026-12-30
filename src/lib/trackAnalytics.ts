@@ -4,7 +4,8 @@ export type AnalyticsEventType =
   | "ai_question"
   | "support_click"
   | "poll_vote"
-  | "audio_play";
+  | "audio_play"
+  | "trivia_play";
 
 export function trackAnalyticsEvent(type: AnalyticsEventType): void {
   if (typeof window === "undefined") return;

@@ -42,6 +42,7 @@ import { CountdownBanner } from "./CountdownBanner";
 import { TopSupportBar } from "./modules/TopSupportBar";
 import { InstallAppButton } from "./InstallAppButton";
 import { FanPollsSection } from "./modules/FanPollsSection";
+import { BocaTriviaCard } from "./modules/BocaTriviaCard";
 import { ComingSoonLanding } from "./ComingSoonLanding";
 
 const MODULE_ICONS: Record<ModuleKey, React.ReactNode> = {
@@ -698,8 +699,9 @@ export function HomePreview() {
         )}
       </section>
 
-      {/* FILA 3: Encuesta Bostera visible arriba */}
+      {/* FILA 3: Encuesta Bostera + Trivia Oficial visible arriba */}
       <FanPollsSection />
+      <BocaTriviaCard />
 
       {/* FILA 4: Tarjetas que se expanden IN-PLACE desde donde están */}
       <section id="modulos-grid" className="space-y-4">
