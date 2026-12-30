@@ -1483,7 +1483,7 @@ export function AdminDashboard() {
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-4">
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
             <div className="rounded-2xl border border-[var(--border-subtle)] boca-glass p-4">
               <div className="text-[11px] font-bold text-[var(--text-muted)] uppercase">Preguntas Bot IA</div>
               <div className="mt-1 font-mono text-xl font-black text-sky-300">
@@ -1500,6 +1500,18 @@ export function AdminDashboard() {
               <div className="text-[11px] font-bold text-[var(--text-muted)] uppercase">Votos Encuestas</div>
               <div className="mt-1 font-mono text-xl font-black text-emerald-300">
                 {analyticsSummary?.events?.pollVotes ?? 0}
+              </div>
+            </div>
+            <div className="rounded-2xl border border-[var(--border-subtle)] boca-glass p-4">
+              <div className="text-[11px] font-bold text-[var(--text-muted)] uppercase">Jugadas Trivia</div>
+              <div className="mt-1 font-mono text-xl font-black text-yellow-300">
+                {analyticsSummary?.events?.triviaPlays ?? 0}
+              </div>
+            </div>
+            <div className="rounded-2xl border border-[var(--border-subtle)] boca-glass p-4">
+              <div className="text-[11px] font-bold text-[var(--text-muted)] uppercase">Audios / Música</div>
+              <div className="mt-1 font-mono text-xl font-black text-amber-300">
+                {analyticsSummary?.events?.audioPlays ?? 0}
               </div>
             </div>
           </div>
