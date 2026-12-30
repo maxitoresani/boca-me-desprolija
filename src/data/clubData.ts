@@ -43,7 +43,19 @@ export const CURRENT_MANAGER = {
 };
 
 export const FIXTURE_MATCHES: FixtureMatch[] = [
-  // Próximos partidos confirmados 2027 (Apertura, Recopa Sudamericana y Clausura)
+  // Próximos partidos confirmados 2027 (Copa Argentina, Apertura, Recopa Sudamericana y Clausura)
+  {
+    id: "copa-argentina-2027-atenas",
+    competition: "Copa Argentina",
+    dateLabel: "20/01/2027",
+    timeLabel: "A confirmar",
+    homeTeam: "Boca Juniors",
+    awayTeam: "Sportivo Atenas",
+    stadium: "A confirmar",
+    status: "upcoming",
+    isHomeBoca: true,
+    isoDate: "2027-01-20T20:00:00Z",
+  },
   {
     id: "apertura-2027-f01",
     competition: "Torneo Apertura",
